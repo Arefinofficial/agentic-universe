@@ -546,6 +546,27 @@ try {
     font-size:13px;color:var(--muted);margin-top:1px;
     white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
   }
+  /* "N new messages" pill: floats over the list while the
+     reader is up in history — new arrivals never yank them
+     down; the pill is the way back to the latest. */
+  .new-msg-pill{
+    position:absolute;left:50%;transform:translateX(-50%);bottom:86px;z-index:30;
+    background:var(--accent);color:var(--accent-ink);border:none;cursor:pointer;
+    font-size:12.5px;font-weight:700;padding:7px 14px;border-radius:999px;
+    box-shadow:0 6px 18px rgba(0,0,0,.35);animation:popIn .2s both;
+  }
+  /* Small reply button beside every message — for anyone who
+     can't (or doesn't want to) use the swipe gesture. */
+  .reply-btn{
+    position:absolute;top:50%;transform:translateY(-50%);
+    width:30px;height:30px;border-radius:50%;padding:0;cursor:pointer;
+    background:var(--surface);border:1px solid var(--line);color:var(--muted);
+    display:flex;align-items:center;justify-content:center;
+  }
+  .reply-btn svg{width:15px;height:15px}
+  .reply-btn:active{color:var(--accent);border-color:var(--accent)}
+  .msg.theirs .reply-btn{left:calc(100% + 8px)}
+  .msg.mine .reply-btn{right:calc(100% + 8px)}
   /* The quoted message inside a bubble */
   .msg-quote{
     background:rgba(0,0,0,.16);border-left:3px solid var(--accent);
@@ -703,6 +724,7 @@ try {
     </button>
   </header>
   <div id="messages"></div>
+  <button id="newMsgPill" class="new-msg-pill hidden" type="button">↓ 1 new message</button>
   <div id="attachChip" class="attach-chip hidden">
     <div class="chip-icon" id="chipIcon">FILE</div>
     <div class="chip-meta">
@@ -887,7 +909,7 @@ const APP_NAME = "Arefin's Agentic Universe";
    the first number moves only for a ground-up rewrite. Keep
    this in step with the CACHE_NAME in sw.js and the version
    history in README.md. */
-const APP_VERSION = "1.5.1";
+const APP_VERSION = "1.5.2";
 
 /* ---------- PWA: real manifest + service worker ----------
    The manifest is a real file (manifest.webmanifest, linked in
@@ -1086,6 +1108,18 @@ function showBanner(on){ $("connBanner").classList.toggle("show", !!on); }
    of --app-h), so nothing fights the variables once set. */
 var fitRaf = 0;
 var pinnedToBottom = true;   // reader is at (or near) the newest message
+var unseenCount = 0;         // arrivals while the reader is up in history
+function showNewMsgPill(){
+  var pill = $("newMsgPill");
+  if (!pill) return;
+  pill.textContent = "↓ " + unseenCount + (unseenCount === 1 ? " new message" : " new messages");
+  pill.classList.remove("hidden");
+}
+function hideNewMsgPill(){
+  unseenCount = 0;
+  var pill = $("newMsgPill");
+  if (pill) pill.classList.add("hidden");
+}
 function fitApp(){
   var vv = window.visualViewport;
   if (!vv) return;
@@ -1675,6 +1709,7 @@ async function roomCard(room){
 async function openRoom(room, navMode){
   currentRoom = room;
   pinnedToBottom = true;
+  hideNewMsgPill();
   seenIds = new Set();
   roomLatestId = 0;
   lastDayLabel = null;
@@ -1786,6 +1821,16 @@ function appendMessage(m, batch){
     wrap.appendChild(buildQuote(m.reply_to));
   }
   wrap.appendChild(el("div", "time", fmtTime(m.created_at)));
+  // Reply button beside the message — the tap alternative to
+  // swipe-to-reply, so the thread is clear either way.
+  var replyBtn = el("button", "reply-btn");
+  replyBtn.type = "button";
+  replyBtn.setAttribute("aria-label", "Reply to this message");
+  replyBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>';
+  (function(msg){
+    replyBtn.addEventListener("click", function(ev){ ev.stopPropagation(); setReply(msg); });
+  })(m);
+  wrap.appendChild(replyBtn);
   // Share to another room — only while this room's privacy mode
   // is OFF. In a sealed room the action simply doesn't exist.
   if (currentRoom && !currentRoom.is_private) {
@@ -1807,6 +1852,7 @@ function appendMessage(m, batch){
     // the bottom (or it's their own send). Someone scrolled up
     // into history is never yanked back down.
     if (mine || pinnedToBottom) scrollToBottom();
+    else { unseenCount++; showNewMsgPill(); }
     // A message that arrives while I'm inside the room is read
     // the moment it lands — it must never show up as "unread"
     // back on the room list.
@@ -2199,6 +2245,11 @@ function scrollToBottom(){
 $("messages").addEventListener("scroll", function(){
   var box = $("messages");
   pinnedToBottom = (box.scrollHeight - box.scrollTop - box.clientHeight) < 90;
+  if (pinnedToBottom) hideNewMsgPill();
+});
+$("newMsgPill").addEventListener("click", function(){
+  hideNewMsgPill();
+  scrollToBottom();
 });
 
 function subscribe(roomId){
