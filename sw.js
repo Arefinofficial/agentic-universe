@@ -11,7 +11,7 @@
    - Bump CACHE_NAME when the shell files change, so phones
      pick up the new version instead of serving the old one.
    ============================================================ */
-var CACHE_NAME = "agentic-universe-v1";
+var CACHE_NAME = "agentic-universe-v2";
 var APP_SHELL = [
   "./",
   "index.html",

@@ -613,6 +613,8 @@ var myProfile = null;        // my profiles row
 var currentRoom = null;      // open room object
 var roomMembers = {};        // user_id -> profile, for the open room
 var channel = null;          // realtime channel
+var subscribedRoomId = null; // room the live channel belongs to
+var resubTimer = null;       // pending reconnect retry, if any
 var seenIds = new Set();     // message ids already rendered in open room
 var lastDayLabel = null;
 var pendingFile = null;      // { file: File, isVoice: bool } chosen, not yet sent
@@ -1151,19 +1153,43 @@ function scrollToBottom(){
 function subscribe(roomId){
   unsubscribe();
   if (!sb) return;
+  subscribedRoomId = roomId;
   channel = sb.channel("room-" + roomId)
     .on("postgres_changes",
       { event: "INSERT", schema: "public", table: "messages", filter: "room_id=eq." + roomId },
       function(payload){ appendMessage(payload.new, false); })
     .subscribe(function(status){
-      if (status === "SUBSCRIBED") showBanner(false);
-      else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT" || status === "CLOSED") showBanner(true);
+      if (status === "SUBSCRIBED") {
+        showBanner(false);
+        if (resubTimer) { clearTimeout(resubTimer); resubTimer = null; }
+      } else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT" || status === "CLOSED") {
+        showBanner(true);
+        // Mobile connections drop often: retry the join ourselves
+        // after a few seconds while this room is still open.
+        if (!resubTimer && subscribedRoomId) {
+          resubTimer = setTimeout(function(){
+            resubTimer = null;
+            if (subscribedRoomId) subscribe(subscribedRoomId);
+          }, 3000);
+        }
+      }
     });
 }
 function unsubscribe(){
   if (channel && sb) { sb.removeChannel(channel); }
   channel = null;
+  subscribedRoomId = null;
+  if (resubTimer) { clearTimeout(resubTimer); resubTimer = null; }
+  showBanner(false);
 }
+// Coming back to the app (or back online) with a room open:
+// rebuild the live channel at once instead of waiting on timers.
+document.addEventListener("visibilitychange", function(){
+  if (!document.hidden && subscribedRoomId) subscribe(subscribedRoomId);
+});
+window.addEventListener("online", function(){
+  if (subscribedRoomId) subscribe(subscribedRoomId);
+});
 
 $("backBtn").addEventListener("click", async function(){
   if (recorder) finishRecording(false);
