@@ -51,6 +51,10 @@
 
   /* ---------- generic ---------- */
   .hidden{display:none !important}
+  .version-label{
+    text-align:center;color:var(--faint);font-size:12px;letter-spacing:.05em;
+    padding:10px 0 calc(10px + var(--safe-b));flex:none;
+  }
   .view{position:fixed;inset:0;top:var(--app-top);height:var(--app-h);display:flex;flex-direction:column;max-width:560px;margin:0 auto;background:transparent}
   @media(min-width:600px){ .view{border-left:1px solid var(--line);border-right:1px solid var(--line)} }
   .fade-in{animation:fadeUp .35s cubic-bezier(.2,.8,.25,1) both}
@@ -109,6 +113,15 @@
   .auth-switch{margin-top:16px;text-align:center;font-size:14px;color:var(--muted)}
   .auth-switch button{color:var(--accent);font-weight:700}
 
+  /* ---------- splash (startup) ----------
+     The first thing on screen while the saved session is
+     restored: brand mark, app name, a quiet spinner. The auth
+     form stays hidden until the session check has resolved,
+     so opening the app never flashes the sign-in screen. */
+  #splashView{align-items:center;justify-content:center;text-align:center;padding:28px 24px calc(28px + var(--safe-b))}
+  #splashView .brand{margin-bottom:0}
+  .splash-loading{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:14px;margin-top:24px}
+
   /* ---------- app chrome ---------- */
   .topbar{
     display:flex;align-items:center;gap:12px;padding:14px 16px 12px;
@@ -139,6 +152,11 @@
     width:50px;height:50px;border-radius:17px;flex:none;display:grid;place-items:center;
     font-weight:800;font-size:18px;color:#14100a;letter-spacing:.01em;
   }
+  /* A profile photo reuses the .avatar box (same size and
+     corners as the initials circle it replaces), cover-cropped. */
+  img.avatar{object-fit:cover;background:var(--surface-2)}
+  /* The small round icon beside a sender's name in chat. */
+  .avatar.chat-avatar{width:20px;height:20px;border-radius:50%;font-size:9px}
   .room-card .meta{flex:1;min-width:0}
   .room-card .name{font-weight:700;font-size:16px;display:flex;align-items:baseline;gap:8px}
   .room-card .name .time{margin-left:auto;font-size:11.5px;color:var(--faint);font-weight:500;flex:none}
@@ -308,6 +326,7 @@
     background:var(--bg-soft);border:1px solid var(--line);border-radius:var(--radius);
     padding:13px 15px;margin-bottom:10px;animation:popIn .3s both;transition:transform .12s, border-color .12s;
   }
+  .person-row{cursor:pointer}
   .person-row:active{transform:scale(.985);border-color:rgba(242,165,74,.4)}
   .person-row .avatar{width:46px;height:46px;border-radius:15px;font-size:16px}
   .person-row .meta{flex:1;min-width:0}
@@ -323,6 +342,30 @@
   }
   .row-btn:active{transform:scale(.95)}
   .row-btn[disabled]{opacity:.55;pointer-events:none}
+  /* Reject (owner, Members view): quiet red outline until the
+     first tap arms it, then a solid red "tap again" state. */
+  .row-btn.danger{background:transparent;border:1px solid rgba(255,122,114,.55);color:var(--danger)}
+  .row-btn.danger.armed{background:var(--danger);border-color:transparent;color:#2a0d0b}
+  .rej-badge{
+    font-size:9.5px;font-weight:800;letter-spacing:.08em;color:#ffb3ad;
+    background:rgba(255,122,114,.16);border:1px solid rgba(255,122,114,.4);
+    padding:2px 6px;border-radius:6px;vertical-align:1px;
+  }
+  /* The owner's own icon at the top of the room list — a
+     plain button wrapped around an .avatar box. */
+  .my-icon-btn{flex:none;padding:0;background:none;border-radius:15px}
+  .my-icon-btn .avatar{width:42px;height:42px;border-radius:15px;font-size:15px}
+  #roomsTitle.owner-tappable{cursor:pointer}
+  /* The big preview at the top of the icon sheet. */
+  .icon-preview{display:flex;justify-content:center;margin:4px 0 16px}
+  .icon-preview .avatar{width:84px;height:84px;border-radius:26px;font-size:30px}
+  /* Unread pill on a room card (amber, like the rest of the app) */
+  .unread-pill{
+    flex:none;align-self:center;font-size:11.5px;font-weight:800;color:var(--accent-ink);
+    background:linear-gradient(135deg,var(--accent-2),var(--accent));
+    padding:5px 10px;border-radius:99px;box-shadow:0 4px 12px rgba(242,165,74,.3);
+    white-space:nowrap;
+  }
   .row-x{
     flex:none;width:32px;height:32px;border-radius:11px;display:grid;place-items:center;
     background:var(--surface-2);color:var(--danger);
@@ -371,8 +414,24 @@
 
 <div id="connBanner"><span class="dot"></span>Connection lost — reconnecting…</div>
 
+<!-- ===================== SPLASH ===================== -->
+<!-- Shown from the very first paint until the saved session
+     has been checked (see boot()): the app opens on the brand,
+     then goes straight to the room list — or, only if there is
+     genuinely no session, swaps this for the sign-in screen.
+     The auth view below starts hidden so it can never flash. -->
+<section id="splashView" class="view">
+  <div class="brand">
+    <div class="brand-mark">
+      <svg width="38" height="38" viewBox="0 0 64 64" aria-hidden="true"><path d="M10 12h44v30H29l-11 11v-11h-8z" fill="#f2a54a"/><circle cx="22" cy="27" r="3.4" fill="#0e0e12"/><circle cx="32" cy="27" r="3.4" fill="#0e0e12"/><circle cx="42" cy="27" r="3.4" fill="#0e0e12"/></svg>
+    </div>
+    <h1 id="splashName">Arefin's Agentic Universe</h1>
+  </div>
+  <div class="splash-loading"><span class="spinner light"></span>Loading…</div>
+</section>
+
 <!-- ===================== AUTH ===================== -->
-<section id="authView" class="view fade-in">
+<section id="authView" class="view fade-in hidden">
   <div class="brand">
     <div class="brand-mark">
       <svg width="38" height="38" viewBox="0 0 64 64" aria-hidden="true"><path d="M10 12h44v30H29l-11 11v-11h-8z" fill="#f2a54a"/><circle cx="22" cy="27" r="3.4" fill="#0e0e12"/><circle cx="32" cy="27" r="3.4" fill="#0e0e12"/><circle cx="42" cy="27" r="3.4" fill="#0e0e12"/></svg>
@@ -408,12 +467,14 @@
     </form>
     <p class="auth-switch" id="authSwitchText">New here? <button type="button" id="switchMode">Create an account</button></p>
   </div>
+  <div class="version-label" id="versionLabelAuth"></div>
 </section>
 
 <!-- ===================== ROOM LIST ===================== -->
 <section id="roomsView" class="view hidden">
   <header class="topbar">
-    <div class="title">
+    <button class="my-icon-btn hidden" id="myIconBtn" type="button" title="Your profile icon" aria-label="Your profile icon — tap to change it"></button>
+    <div class="title" id="roomsTitle">
       <div class="wordmark" id="wordmark">Arefin's Agentic Universe<span>.</span></div>
       <div class="sub" id="roomsSub">Your rooms</div>
     </div>
@@ -428,6 +489,7 @@
     <button class="btn" id="newRoomBtn" type="button">＋ New room</button>
   </div>
   <div id="roomList"></div>
+  <div class="version-label" id="versionLabelRooms"></div>
 </section>
 
 <!-- ===================== ALL MEMBERS (owner) ===================== -->
@@ -488,9 +550,6 @@
     <textarea id="msgInput" rows="1" placeholder="Message…" maxlength="4000" aria-label="Message"></textarea>
     <button class="tool-btn hidden" id="dictateBtn" type="button" aria-label="Dictate — speak and see the words appear">
       <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="3" y="10" width="2.6" height="4" rx="1.3"/><rect x="8" y="7" width="2.6" height="10" rx="1.3"/><rect x="13" y="4" width="2.6" height="16" rx="1.3"/><rect x="18" y="8" width="2.6" height="8" rx="1.3"/></svg>
-    </button>
-    <button class="tool-btn" id="recordBtn" type="button" aria-label="Record a voice message">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
     </button>
     <button class="send-btn" id="sendBtn" type="submit" aria-label="Send">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2" fill="currentColor" stroke="none"/></svg>
@@ -575,6 +634,21 @@
   </div>
 </div>
 
+<!-- ===================== MY ICON (owner) ===================== -->
+<div id="iconWrap" class="sheet-wrap">
+  <div class="scrim"></div>
+  <div class="sheet">
+    <h3>Your profile icon</h3>
+    <p class="hint">This picture appears next to your name in chats and member lists, so people recognise you. You can change it any time.</p>
+    <div id="iconError" class="error-box hidden"></div>
+    <div id="iconNote" class="notice-box hidden"></div>
+    <div class="icon-preview" id="iconPreview"></div>
+    <button class="btn" id="changeIconBtn" type="button">Change my icon</button>
+    <button class="btn btn-ghost" id="iconCancel" type="button" style="margin-top:9px">Cancel</button>
+    <input type="file" id="iconInput" class="hidden" accept="image/*">
+  </div>
+</div>
+
 <script>
 /* ============================================================
    CONFIG — the owner edits these three values during setup.
@@ -584,6 +658,12 @@
 const SUPABASE_URL = "https://gbuwzseuhecfhmfmepin.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_SqRqFeIFhU69qZ7roI0rfg_W9K8C0Da";
 const APP_NAME = "Arefin's Agentic Universe";
+/* Release version, shown as a small label on the sign-in and
+   room-list screens. Minor increments only (1.1, 1.2, 1.3…) —
+   the first number moves only for a ground-up rewrite. Keep
+   this in step with the CACHE_NAME in sw.js and the version
+   history in README.md. */
+const APP_VERSION = "1.4";
 
 /* ---------- PWA: real manifest + service worker ----------
    The manifest is a real file (manifest.webmanifest, linked in
@@ -599,6 +679,9 @@ if ("serviceWorker" in navigator) {
 
 document.title = APP_NAME;
 document.getElementById("brandName").textContent = APP_NAME;
+document.getElementById("splashName").textContent = APP_NAME;
+document.getElementById("versionLabelAuth").textContent = "v" + APP_VERSION;
+document.getElementById("versionLabelRooms").textContent = "v" + APP_VERSION;
 document.getElementById("wordmark").innerHTML = "";
 document.getElementById("wordmark").appendChild(document.createTextNode(APP_NAME));
 var wmDot = document.createElement("span");
@@ -621,6 +704,7 @@ var channel = null;          // realtime channel
 var subscribedRoomId = null; // room the live channel belongs to
 var resubTimer = null;       // pending reconnect retry, if any
 var seenIds = new Set();     // message ids already rendered in open room
+var roomLatestId = 0;        // highest message id seen in the open room
 var lastDayLabel = null;
 var pendingFile = null;      // { file: File, isVoice: bool } chosen, not yet sent
 var uploading = false;       // an attachment upload is in flight
@@ -641,7 +725,7 @@ function el(tag, cls, text){
   return n;
 }
 function showView(id){
-  ["authView","roomsView","chatView","peopleView"].forEach(function(v){ $(v).classList.toggle("hidden", v !== id); });
+  ["splashView","authView","roomsView","chatView","peopleView"].forEach(function(v){ $(v).classList.toggle("hidden", v !== id); });
 }
 function showBanner(on){ $("connBanner").classList.toggle("show", !!on); }
 
@@ -652,18 +736,40 @@ function showBanner(on){ $("connBanner").classList.toggle("show", !!on); }
    shell to the visual viewport via the --app-h / --app-top CSS
    variables, so the header stays on screen, the message list
    compresses, and the composer rests right above the keyboard —
-   the way the Muse app behaves. */
+   the way the Muse app behaves.
+   Root causes this guards against (seen on the owner's phone):
+   in the WebView/APK the keyboard OVERLAYS instead of resizing
+   the layout, and the browser pans the page to keep the focused
+   input visible — a shell anchored to the raw layout viewport
+   then slides up under the top edge. Anchoring every .view and
+   sheet to vv.offsetTop / vv.height cancels the pan exactly.
+   But WebView fires visualViewport events sparsely (sometimes
+   only mid-animation), so fitApp is ALSO re-run on window
+   resize, on input focus, and once more ~300 ms after focus —
+   by then the keyboard animation has settled and the final
+   geometry is captured even if an event was missed. The shell
+   never uses 100vh for its own size (only the pre-JS default
+   of --app-h), so nothing fights the variables once set. */
+var fitRaf = 0;
 function fitApp(){
   var vv = window.visualViewport;
   if (!vv) return;
   document.documentElement.style.setProperty("--app-h", vv.height + "px");
   document.documentElement.style.setProperty("--app-top", vv.offsetTop + "px");
+  // The message list is the only scrolling region: when the
+  // shell shrinks/grows around it, keep the newest message
+  // pinned just above the composer.
+  if (currentRoom && !$("chatView").classList.contains("hidden")) {
+    if (fitRaf) cancelAnimationFrame(fitRaf);
+    fitRaf = requestAnimationFrame(function(){ fitRaf = 0; scrollToBottom(); });
+  }
 }
 if (window.visualViewport) {
   window.visualViewport.addEventListener("resize", fitApp);
   window.visualViewport.addEventListener("scroll", fitApp);
   fitApp();
 }
+window.addEventListener("resize", fitApp);
 
 /* ---------- In-app history: Android back stays inside ----------
    Every screen or sheet above the root (the room list) is one
@@ -899,12 +1005,25 @@ $("signOutBtn").addEventListener("click", async function(){
 async function afterSignIn(session){
   if (!session || !session.user) { showView("authView"); return; }
   me = session.user;
-  var prof = await sb.from("profiles").select("id, display_name, is_bot, is_owner").eq("id", me.id).single();
+  var prof = await sb.from("profiles").select("id, display_name, is_bot, is_owner, is_rejected, avatar_url").eq("id", me.id).single();
   if (prof.error) {
     // Profile is normally created by the database trigger on sign-up.
-    myProfile = { id: me.id, display_name: (me.user_metadata && me.user_metadata.display_name) || me.email.split("@")[0], is_bot: false, is_owner: false };
+    myProfile = { id: me.id, display_name: (me.user_metadata && me.user_metadata.display_name) || me.email.split("@")[0], is_bot: false, is_owner: false, is_rejected: false, avatar_url: null };
   } else {
     myProfile = prof.data;
+  }
+  if (myProfile && myProfile.is_rejected) {
+    // Rejected by the owner: the account is on its way out.
+    // Sign out on the spot and leave only the notice — the app
+    // itself never opens. (The database seals the data too:
+    // can_see_room() returns nothing for a rejected profile.)
+    try { await sb.auth.signOut(); } catch (e) {}
+    me = null; myProfile = null; currentRoom = null;
+    unsubscribe();
+    resetNav();
+    showView("authView");
+    authFail("This account was removed by the owner. Please sign up again to request access.");
+    return;
   }
   updateOwnerUI();
   await loadRooms();
@@ -919,7 +1038,78 @@ function updateOwnerUI(){
   var isOwner = !!(myProfile && myProfile.is_owner);
   $("ownerBar").classList.toggle("hidden", !isOwner);
   $("peopleBtn").classList.toggle("hidden", !isOwner);
+  $("myIconBtn").classList.toggle("hidden", !isOwner);
+  $("roomsTitle").classList.toggle("owner-tappable", isOwner);
+  if (isOwner) refreshMyIconBtn();
 }
+
+/* ---------- My profile icon (owner only) ----------
+   The owner's own icon sits at the top of the room list;
+   tapping it (or the name/title area beside it) opens a sheet
+   where he can swap the picture any time. The photo goes to
+   the public "avatars" bucket under his own id — the storage
+   policies let a user write only inside his own folder — and
+   the profile's avatar_url points at it with a cache-busting
+   ?v=, so the new picture shows immediately everywhere. */
+function refreshMyIconBtn(){
+  var btn = $("myIconBtn");
+  if (!btn) return;
+  btn.innerHTML = "";
+  if (myProfile) btn.appendChild(personAvatarEl(myProfile));
+}
+function renderIconPreview(){
+  var box = $("iconPreview");
+  box.innerHTML = "";
+  box.appendChild(personAvatarEl(myProfile || {}));
+}
+function openIconSheet(){
+  if (!myProfile || !myProfile.is_owner) return;
+  $("iconError").classList.add("hidden");
+  $("iconNote").classList.add("hidden");
+  renderIconPreview();
+  openSheetEl("iconWrap");
+}
+$("myIconBtn").addEventListener("click", openIconSheet);
+$("roomsTitle").addEventListener("click", function(){
+  if (myProfile && myProfile.is_owner) openIconSheet();
+});
+$("iconCancel").addEventListener("click", function(){ navCloseSheet("iconWrap"); });
+$("changeIconBtn").addEventListener("click", function(){ $("iconInput").click(); });
+$("iconInput").addEventListener("change", async function(){
+  var input = $("iconInput");
+  var file = input.files && input.files[0];
+  input.value = "";
+  if (!file || !me || !myProfile) return;
+  var errBox = $("iconError"), noteBox = $("iconNote");
+  errBox.classList.add("hidden");
+  noteBox.classList.add("hidden");
+  var btn = $("changeIconBtn");
+  btn.disabled = true;
+  btn.textContent = "Uploading…";
+  try {
+    var path = me.id + "/avatar.jpg";
+    var up = await sb.storage.from("avatars").upload(path, file, {
+      contentType: file.type || "image/jpeg",
+      upsert: true
+    });
+    if (up.error) throw up.error;
+    var url = SUPABASE_URL + "/storage/v1/object/public/avatars/" + path + "?v=" + Date.now();
+    var upd = await sb.from("profiles").update({ avatar_url: url }).eq("id", me.id);
+    if (upd.error) throw upd.error;
+    myProfile.avatar_url = url;
+    if (roomMembers[myProfile.id]) roomMembers[myProfile.id].avatar_url = url;
+    renderIconPreview();
+    refreshMyIconBtn();
+    noteBox.textContent = "Icon updated — it now appears next to your name in chats and member lists.";
+    noteBox.classList.remove("hidden");
+  } catch (err) {
+    errBox.textContent = "Couldn't update your icon: " + friendlyError(err);
+    errBox.classList.remove("hidden");
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Change my icon";
+  }
+});
 
 async function loadRooms(){
   var list = $("roomList");
@@ -974,6 +1164,34 @@ async function loadRooms(){
   }
 }
 
+/* ---------- Unread counts (room list badges) ----------
+   Per room, this device remembers the newest message id the
+   user has actually seen, in localStorage under a key that
+   names both the user and the room (so two accounts on one
+   phone never share read state). The room list counts newer
+   messages from OTHER people and shows an amber pill. A room
+   with no stored value is baselined to its current newest
+   message the first time it is listed — everything counts as
+   read — so installing the app never floods the list with
+   badges for old history. */
+function lastReadKey(roomId){
+  return me ? ("au_lastread_" + me.id + "_" + roomId) : null;
+}
+function getLastRead(roomId){
+  var k = lastReadKey(roomId);
+  if (!k) return null;
+  var v = null;
+  try { v = window.localStorage.getItem(k); } catch (e) {}
+  if (v == null) return null;
+  var n = Number(v);
+  return isNaN(n) ? null : n;
+}
+function setLastRead(roomId, msgId){
+  var k = lastReadKey(roomId);
+  if (!k) return;
+  try { window.localStorage.setItem(k, String(msgId)); } catch (e) {}
+}
+
 async function roomCard(room){
   var card = el("button", "room-card");
   card.type = "button";
@@ -995,19 +1213,38 @@ async function roomCard(room){
   meta.appendChild(preview);
   card.appendChild(meta);
 
-  // Last message preview (best effort — never blocks the list)
+  // Last message preview + unread pill (best effort — never
+  // blocks the list)
   try {
     var last = await sb.from("messages")
-      .select("body, created_at, sender_id, file_name, is_voice")
+      .select("id, body, created_at, sender_id, file_name, is_voice")
       .eq("room_id", room.id)
       .order("created_at", { ascending: false })
       .limit(1);
+    var latestId = 0;
     if (!last.error && last.data && last.data.length) {
       var m = last.data[0];
+      latestId = m.id;
       var lastText = m.body || (m.file_name ? (m.is_voice ? "🎙 Voice message" : "📎 " + m.file_name) : "");
       preview.textContent = (m.sender_id === me.id ? "You: " : "") + lastText;
       var t = el("span", "time", fmtRoomTime(m.created_at));
       nameRow.appendChild(t);
+    }
+    var seenUpTo = getLastRead(room.id);
+    if (seenUpTo === null) {
+      setLastRead(room.id, latestId); // first run: baseline, no badge
+    } else if (latestId > seenUpTo) {
+      var cnt = await sb.from("messages")
+        .select("id", { count: "exact", head: true })
+        .eq("room_id", room.id)
+        .gt("id", seenUpTo)
+        .neq("sender_id", me.id);
+      var nUnread = (!cnt.error && typeof cnt.count === "number") ? cnt.count : 0;
+      if (nUnread > 0) {
+        card.appendChild(el("div", "unread-pill",
+          nUnread > 9 ? "9+ new messages"
+                      : (nUnread + (nUnread === 1 ? " new message" : " new messages"))));
+      }
     }
   } catch (e) {}
   card.addEventListener("click", function(){ openRoom(room); });
@@ -1018,6 +1255,7 @@ async function roomCard(room){
 async function openRoom(room, navMode){
   currentRoom = room;
   seenIds = new Set();
+  roomLatestId = 0;
   lastDayLabel = null;
   clearPending();
   stopDictation();
@@ -1031,13 +1269,17 @@ async function openRoom(room, navMode){
   await loadMembers(room.id);
   await loadMessages(room.id);
   subscribe(room.id);
-  $("msgInput").focus();
+  // Opening a room marks it read up to the newest message seen.
+  // NOTE: the message input is deliberately NOT focused here —
+  // entering a room must never pop the keyboard open on its
+  // own; it opens only when the user taps the input.
+  if (roomLatestId) setLastRead(room.id, roomLatestId);
 }
 
 async function loadMembers(roomId){
   roomMembers = {};
   var res = await sb.from("memberships")
-    .select("role, profiles(id, display_name, is_bot)")
+    .select("role, profiles(id, display_name, is_bot, is_rejected, avatar_url)")
     .eq("room_id", roomId);
   if (!res.error && res.data) {
     res.data.forEach(function(row){
@@ -1084,6 +1326,7 @@ async function loadMessages(roomId){
 function appendMessage(m, batch){
   if (seenIds.has(m.id)) return;
   seenIds.add(m.id);
+  if (m.id > roomLatestId) roomLatestId = m.id;
   var emptyEl = $("chatEmpty");
   if (emptyEl) emptyEl.remove();
 
@@ -1099,6 +1342,7 @@ function appendMessage(m, batch){
   var wrap = el("div", "msg " + (mine ? "mine" : "theirs"));
   if (!mine) {
     var s = el("div", "sender");
+    s.appendChild(personAvatarEl(prof, "chat-avatar"));
     s.appendChild(document.createTextNode(prof.display_name));
     if (prof.is_bot) s.appendChild(el("span", "ai-badge", "AI"));
     wrap.appendChild(s);
@@ -1122,7 +1366,13 @@ function appendMessage(m, batch){
     wrap.appendChild(shareBtn);
   }
   box.appendChild(wrap);
-  if (!batch) scrollToBottom();
+  if (!batch) {
+    scrollToBottom();
+    // A message that arrives while I'm inside the room is read
+    // the moment it lands — it must never show up as "unread"
+    // back on the room list.
+    if (currentRoom) setLastRead(currentRoom.id, roomLatestId);
+  }
 }
 
 /* ---------- Attachments: rendering ----------
@@ -1310,6 +1560,17 @@ msgInput.addEventListener("input", function(){
   msgInput.style.height = "auto";
   msgInput.style.height = Math.min(msgInput.scrollHeight, 120) + "px";
 });
+/* Keyboard opening/closing: re-pin the shell (see fitApp).
+   The ~300 ms re-run catches the settled geometry in WebViews
+   that fire their visualViewport events early or not at all,
+   so the header is never left covered once the keyboard is up. */
+msgInput.addEventListener("focus", function(){
+  fitApp();
+  setTimeout(fitApp, 300);
+});
+msgInput.addEventListener("blur", function(){
+  setTimeout(fitApp, 50);
+});
 msgInput.addEventListener("keydown", function(ev){
   if (ev.key === "Enter" && !ev.shiftKey) {
     ev.preventDefault();
@@ -1422,7 +1683,11 @@ async function uploadAttachment(att){
 }
 
 /* ============================================================
-   VOICE RECORDING — MediaRecorder
+   VOICE RECORDING — MediaRecorder  (DORMANT: the record button
+   was removed from the composer, so nothing in the UI calls
+   startRecording() any more — see the note at the listeners
+   below. Kept intact because other code references `recorder`,
+   and because playback of existing voice notes is separate.)
    Tap the mic, speak, then send or cancel. The recording is
    uploaded exactly like any other attachment, but flagged
    is_voice so it renders with the voice-message player.
@@ -1502,7 +1767,14 @@ function onRecStop(){
   $("composer").requestSubmit();
 }
 
-$("recordBtn").addEventListener("click", startRecording);
+/* The composer's microphone (record) button was removed at the
+   owner's request — voice-message recording is not offered in
+   the UI any more, so startRecording() has no caller and the
+   recording bar below can never appear. The recording code is
+   left in place, dormant: other code still references the
+   `recorder` variable (always null now), and voice-message
+   PLAYBACK is a separate path (buildVoicePlayer) that keeps
+   working for existing voice notes, JARVIS's included. */
 $("recCancel").addEventListener("click", function(){ finishRecording(false); });
 $("recSend").addEventListener("click", function(){ finishRecording(true); });
 
@@ -1516,8 +1788,9 @@ $("recSend").addEventListener("click", function(){ finishRecording(true); });
    NOTE: SpeechRecognition is browser-dependent — it works in
    Chrome on Android, where it runs through Google's speech
    service and therefore needs internet. Where it isn't
-   available the button simply never appears, and voice
-   *recording* (MediaRecorder, above) still works.
+   available the button simply never appears. (Voice-message
+   *recording* was removed from the composer — see the note
+   above the recording section's listeners.)
    ============================================================ */
 var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 var recog = null, dictating = false, dictBase = "", dictFinal = "", dictLang = "bn-BD";
@@ -1606,9 +1879,7 @@ function renderMemberSheet(){
   });
   members.forEach(function(p){
     var row = el("div", "member-row");
-    var av = el("div", "avatar", initials(p.display_name));
-    av.style.background = avatarColor(p.display_name);
-    row.appendChild(av);
+    row.appendChild(personAvatarEl(p));
     var meta = el("div");
     meta.style.flex = "1";
     meta.style.minWidth = "0";
@@ -1680,22 +1951,39 @@ function wireSheet(wrapId){
   var scrim = w.querySelector(".scrim");
   if (scrim) scrim.addEventListener("click", function(){ navCloseSheet(wrapId); });
 }
-["createRoomWrap","shareWrap","assignWrap","addMembersWrap"].forEach(wireSheet);
+["createRoomWrap","shareWrap","assignWrap","addMembersWrap","iconWrap"].forEach(wireSheet);
 
 function personRowMeta(p, subText, subHot){
   var meta = el("div", "meta");
   var nm = el("div", "pname");
   nm.appendChild(document.createTextNode(p.display_name + (me && p.id === me.id ? " (you)" : "")));
   if (p.is_bot) nm.appendChild(el("span", "ai-badge", "AI"));
+  if (p.is_rejected) nm.appendChild(el("span", "rej-badge", "Rejected"));
   meta.appendChild(nm);
   var sub = el("div", "psub" + (subHot ? " hot" : ""), subText);
   meta.appendChild(sub);
   return meta;
 }
-function personAvatar(p){
-  var av = el("div", "avatar", initials(p.display_name));
-  av.style.background = avatarColor(p.display_name);
+/* A person's icon: their photo when one is set (avatar_url),
+   the coloured initials circle otherwise. Same .avatar box
+   either way — the photo is cover-cropped into it — so every
+   list keeps its layout. extraCls adds a size variant (the
+   small round "chat-avatar" beside a sender's name). */
+function personAvatarEl(p, extraCls){
+  var cls = "avatar" + (extraCls ? " " + extraCls : "");
+  if (p && p.avatar_url) {
+    var img = el("img", cls);
+    img.src = p.avatar_url;
+    img.alt = "";
+    img.loading = "lazy";
+    return img;
+  }
+  var av = el("div", cls, initials(p ? p.display_name : "?"));
+  av.style.background = avatarColor(p ? p.display_name : "?");
   return av;
+}
+function personAvatar(p){
+  return personAvatarEl(p);
 }
 
 /* ---------- Create a room (owner only) ---------- */
@@ -1706,13 +1994,13 @@ async function openCreateRoom(){
   list.innerHTML = "";
   list.appendChild(el("div", "hint", "Loading…"));
   openSheetEl("createRoomWrap");
-  var res = await sb.from("profiles").select("id, display_name, is_bot").order("display_name");
+  var res = await sb.from("profiles").select("id, display_name, is_bot, is_rejected, avatar_url").order("display_name");
   list.innerHTML = "";
   if (res.error) {
     list.appendChild(el("div", "hint", "Couldn't load the member list. " + friendlyError(res.error)));
     return;
   }
-  var others = (res.data || []).filter(function(p){ return p.id !== me.id; });
+  var others = (res.data || []).filter(function(p){ return p.id !== me.id && !p.is_rejected; });
   if (!others.length) {
     list.appendChild(el("div", "hint", "Nobody else has signed up yet — you can create the room now and add people later."));
     return;
@@ -1790,7 +2078,7 @@ async function loadPeople(){
   var list = $("peopleList");
   list.innerHTML = "";
   list.appendChild(el("div", "loading-screen", "Loading everyone…"));
-  var profs = await sb.from("profiles").select("id, display_name, is_bot, is_owner").order("display_name");
+  var profs = await sb.from("profiles").select("id, display_name, is_bot, is_owner, is_rejected, avatar_url").order("display_name");
   list.innerHTML = "";
   if (profs.error) {
     var e = el("div", "empty");
@@ -1811,17 +2099,49 @@ async function loadPeople(){
     if (!group.length) return;
     list.appendChild(el("div", "group-label" + (hot ? " hot" : ""), label));
     group.forEach(function(p){
-      var row = el("button", "person-row");
-      row.type = "button";
+      // A div, not a <button>: the row carries its own Reject
+      // button, and a button inside a button is invalid HTML.
+      var row = el("div", "person-row");
       row.appendChild(personAvatar(p));
       var n = counts[p.id] || 0;
       row.appendChild(personRowMeta(
         p,
-        n === 0 ? "Not in any room yet" : ("In " + n + (n === 1 ? " room" : " rooms") + " — tap to change"),
-        n === 0
+        p.is_rejected ? "Rejected — this account will be removed"
+          : (n === 0 ? "Not in any room yet" : ("In " + n + (n === 1 ? " room" : " rooms") + " — tap to change")),
+        n === 0 && !p.is_rejected
       ));
       (function(person){
-        row.addEventListener("click", function(){ openAssignSheet(person); });
+        if (!person.is_rejected) {
+          row.addEventListener("click", function(){ openAssignSheet(person); });
+        } else {
+          row.style.cursor = "default";
+        }
+        // Reject: owner only, and never on the owner's own row
+        // or on JARVIS's. Two-tap confirm — the first tap arms
+        // the button for 4 seconds, the second one does it.
+        if (!person.is_owner && !person.is_bot && !person.is_rejected
+            && !(me && person.id === me.id)) {
+          var rb = el("button", "row-btn danger", "Reject");
+          rb.type = "button";
+          var armTimer = null;
+          rb.addEventListener("click", function(ev){
+            ev.stopPropagation();
+            if (!rb.classList.contains("armed")) {
+              rb.classList.add("armed");
+              rb.textContent = "Tap again to reject " + person.display_name;
+              armTimer = setTimeout(function(){
+                rb.classList.remove("armed");
+                rb.textContent = "Reject";
+              }, 4000);
+              return;
+            }
+            if (armTimer) { clearTimeout(armTimer); armTimer = null; }
+            rb.disabled = true;
+            rb.textContent = "Rejecting…";
+            rejectPerson(person);
+          });
+          row.appendChild(rb);
+        }
       })(p);
       list.appendChild(row);
     });
@@ -1834,6 +2154,31 @@ async function loadPeople(){
     list.appendChild(empty);
   }
 }
+/* ---------- Reject a person (owner only) ----------
+   The flag comes first: from that moment the person's app
+   locks them out at sign-in and the database shows them
+   nothing (can_see_room). Then every membership row goes, so
+   they are out of all rooms at once. JARVIS's watcher spots
+   the flag and queues the account for permanent deletion
+   server-side; until that lands, the row stays here wearing
+   its Rejected badge. */
+async function rejectPerson(person){
+  var up = await sb.from("profiles")
+    .update({ is_rejected: true })
+    .eq("id", person.id);
+  if (up.error) {
+    alert("Couldn't reject " + person.display_name + ": " + friendlyError(up.error));
+    await loadPeople();
+    return;
+  }
+  var del = await sb.from("memberships").delete().eq("user_id", person.id);
+  if (del.error) {
+    alert(person.display_name + " is rejected, but removing them from their rooms failed: "
+      + friendlyError(del.error) + " — they stay locked out either way.");
+  }
+  await loadPeople();
+}
+
 $("peopleBtn").addEventListener("click", function(){
   navPush({ type: "view", id: "peopleView" });
   loadPeople();
@@ -1931,13 +2276,13 @@ async function openAddMembers(){
   list.innerHTML = "";
   list.appendChild(el("div", "hint", "Loading…"));
   openSheetEl("addMembersWrap");
-  var res = await sb.from("profiles").select("id, display_name, is_bot").order("display_name");
+  var res = await sb.from("profiles").select("id, display_name, is_bot, is_rejected, avatar_url").order("display_name");
   list.innerHTML = "";
   if (res.error) {
     list.appendChild(el("div", "hint", "Couldn't load the member list. " + friendlyError(res.error)));
     return;
   }
-  var candidates = (res.data || []).filter(function(p){ return !roomMembers[p.id]; });
+  var candidates = (res.data || []).filter(function(p){ return !roomMembers[p.id] && !p.is_rejected; });
   if (!candidates.length) {
     list.appendChild(el("div", "hint", "Everyone who has signed up is already in this room."));
     return;
@@ -2077,9 +2422,18 @@ async function doShare(targetRoom, btn){
   }
 }
 
-/* ---------- Boot ---------- */
+/* ---------- Boot ----------
+   The splash screen is the only visible view until the saved
+   session has been checked — Messenger-style. A signed-in user
+   goes straight to the room list and never sees the sign-in
+   form flash; a signed-out user gets the form only once it is
+   certain there is no session. afterSignIn() keeps the splash
+   up while the profile loads too, so there is no flash of an
+   empty room list either. No artificial delays anywhere: the
+   splash lasts exactly as long as the session check takes. */
 (async function boot(){
   if (!sb) {
+    showView("authView");
     $("setupNotice").classList.remove("hidden");
     return;
   }
