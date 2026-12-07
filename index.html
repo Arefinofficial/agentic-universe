@@ -887,7 +887,7 @@ const APP_NAME = "Arefin's Agentic Universe";
    the first number moves only for a ground-up rewrite. Keep
    this in step with the CACHE_NAME in sw.js and the version
    history in README.md. */
-const APP_VERSION = "1.5";
+const APP_VERSION = "1.5.1";
 
 /* ---------- PWA: real manifest + service worker ----------
    The manifest is a real file (manifest.webmanifest, linked in
@@ -1085,6 +1085,7 @@ function showBanner(on){ $("connBanner").classList.toggle("show", !!on); }
    never uses 100vh for its own size (only the pre-JS default
    of --app-h), so nothing fights the variables once set. */
 var fitRaf = 0;
+var pinnedToBottom = true;   // reader is at (or near) the newest message
 function fitApp(){
   var vv = window.visualViewport;
   if (!vv) return;
@@ -1095,7 +1096,7 @@ function fitApp(){
   // pinned just above the composer.
   if (currentRoom && !$("chatView").classList.contains("hidden")) {
     if (fitRaf) cancelAnimationFrame(fitRaf);
-    fitRaf = requestAnimationFrame(function(){ fitRaf = 0; scrollToBottom(); });
+    fitRaf = requestAnimationFrame(function(){ fitRaf = 0; if (pinnedToBottom) scrollToBottom(); });
   }
 }
 if (window.visualViewport) {
@@ -1673,6 +1674,7 @@ async function roomCard(room){
 /* ---------- Chat screen ---------- */
 async function openRoom(room, navMode){
   currentRoom = room;
+  pinnedToBottom = true;
   seenIds = new Set();
   roomLatestId = 0;
   lastDayLabel = null;
@@ -1801,7 +1803,10 @@ function appendMessage(m, batch){
   msgEls[m.id] = wrap;
   if (reactionsCache[m.id]) renderReactions(m.id);
   if (!batch) {
-    scrollToBottom();
+    // Follow a new arrival only when the reader is already at
+    // the bottom (or it's their own send). Someone scrolled up
+    // into history is never yanked back down.
+    if (mine || pinnedToBottom) scrollToBottom();
     // A message that arrives while I'm inside the room is read
     // the moment it lands — it must never show up as "unread"
     // back on the room list.
@@ -2189,7 +2194,12 @@ function buildVoicePlayer(m){
 function scrollToBottom(){
   var box = $("messages");
   box.scrollTop = box.scrollHeight;
+  pinnedToBottom = true;
 }
+$("messages").addEventListener("scroll", function(){
+  var box = $("messages");
+  pinnedToBottom = (box.scrollHeight - box.scrollTop - box.clientHeight) < 90;
+});
 
 function subscribe(roomId){
   unsubscribe();
