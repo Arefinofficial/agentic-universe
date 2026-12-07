@@ -277,8 +277,8 @@ try {
     border-top:1px solid var(--line);background:rgba(14,14,18,.9);backdrop-filter:blur(12px);
   }
   .composer textarea{
-    flex:1;background:var(--surface);border:1px solid var(--line);border-radius:16px;
-    padding:8px 12px;resize:none;max-height:120px;min-height:38px;outline:none;line-height:1.4;
+    flex:1;background:var(--surface);border:1px solid var(--line);border-radius:17px;
+    padding:5px 12px;resize:none;max-height:120px;min-height:34px;outline:none;line-height:1.4;
   }
   .composer textarea:focus{border-color:rgba(242,165,74,.55)}
   .send-btn{
@@ -972,7 +972,7 @@ const APP_NAME = "Arefin's Agentic Universe";
    the first number moves only for a ground-up rewrite. Keep
    this in step with the CACHE_NAME in sw.js and the version
    history in README.md. */
-const APP_VERSION = "1.6.2";
+const APP_VERSION = "1.6.3";
 
 /* ---------- PWA: real manifest + service worker ----------
    The manifest is a real file (manifest.webmanifest, linked in
@@ -2522,7 +2522,7 @@ $("backBtn").addEventListener("click", function(){
 var msgInput = $("msgInput");
 msgInput.addEventListener("input", function(){
   msgInput.style.height = "auto";
-  msgInput.style.height = Math.min(msgInput.scrollHeight, 120) + "px";
+  msgInput.style.height = Math.min(msgInput.scrollHeight + 2, 120) + "px";
 });
 /* Keyboard opening/closing: re-pin the shell (see fitApp).
    The ~300 ms re-run catches the settled geometry in WebViews
