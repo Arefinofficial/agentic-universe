@@ -512,7 +512,7 @@ try {
   .share-btn:active{color:var(--accent)}
 
   /* ---------- v1.5: mentions, quotes, reactions, swipe ---------- */
-  #messages{overflow-x:hidden}
+  #messages{overflow-x:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
   .msg{position:relative}
   /* @username inside a message body */
   .mention{color:var(--accent);font-weight:700}
@@ -993,7 +993,7 @@ const APP_NAME = "Arefin's Agentic Universe";
    the first number moves only for a ground-up rewrite. Keep
    this in step with the CACHE_NAME in sw.js and the version
    history in README.md. */
-const APP_VERSION = "1.7";
+const APP_VERSION = "1.7.1";
 
 /* ---------- PWA: real manifest + service worker ----------
    The manifest is a real file (manifest.webmanifest, linked in
