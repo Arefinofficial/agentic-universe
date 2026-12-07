@@ -1,0 +1,1290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0e0e12">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Arefin's Agentic Universe</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230e0e12'/%3E%3Cpath d='M14 16h36v24H28l-9 9v-9h-5z' fill='%23f2a54a'/%3E%3C/svg%3E">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+  :root{
+    --bg:#0e0e12;
+    --bg-soft:#15151b;
+    --surface:#1b1b23;
+    --surface-2:#23232e;
+    --line:rgba(255,255,255,.07);
+    --text:#f4f1ea;
+    --muted:#9a97a3;
+    --faint:#6b6875;
+    --accent:#f2a54a;
+    --accent-2:#ffcf87;
+    --accent-ink:#241503;
+    --danger:#ff7a72;
+    --radius:20px;
+    --safe-b: env(safe-area-inset-bottom, 0px);
+  }
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%}
+  body{
+    font-family:"Avenir Next","Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",sans-serif;
+    background:
+      radial-gradient(120% 60% at 85% -10%, rgba(242,165,74,.14), transparent 60%),
+      radial-gradient(90% 50% at -10% 110%, rgba(242,165,74,.07), transparent 55%),
+      var(--bg);
+    color:var(--text);
+    overflow:hidden;
+  }
+  button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
+  input,textarea{font:inherit;color:var(--text)}
+  ::placeholder{color:var(--faint)}
+
+  /* ---------- generic ---------- */
+  .hidden{display:none !important}
+  .view{position:fixed;inset:0;display:flex;flex-direction:column;max-width:560px;margin:0 auto;background:transparent}
+  @media(min-width:600px){ .view{border-left:1px solid var(--line);border-right:1px solid var(--line)} }
+  .fade-in{animation:fadeUp .35s cubic-bezier(.2,.8,.25,1) both}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  @keyframes popIn{from{opacity:0;transform:translateY(8px) scale(.97)}to{opacity:1;transform:none}}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    background:linear-gradient(135deg,var(--accent),#e08c2e);color:var(--accent-ink);
+    font-weight:700;border-radius:14px;padding:13px 18px;width:100%;
+    box-shadow:0 8px 22px rgba(242,165,74,.25);transition:transform .12s, box-shadow .12s, opacity .12s;
+  }
+  .btn:active{transform:scale(.98)}
+  .btn[disabled]{opacity:.55;pointer-events:none}
+  .btn-ghost{background:var(--surface);color:var(--text);box-shadow:none;border:1px solid var(--line)}
+  .field{margin-bottom:14px}
+  .field label{display:block;font-size:12.5px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin-bottom:7px}
+  .field input{
+    width:100%;background:var(--surface);border:1px solid var(--line);border-radius:14px;
+    padding:13px 15px;outline:none;transition:border-color .15s, box-shadow .15s;
+  }
+  .field input:focus{border-color:rgba(242,165,74,.6);box-shadow:0 0 0 3px rgba(242,165,74,.15)}
+  .error-box{
+    background:rgba(255,122,114,.1);border:1px solid rgba(255,122,114,.35);color:#ffb3ad;
+    border-radius:12px;padding:11px 13px;font-size:14px;margin-bottom:14px;line-height:1.45;
+  }
+  .notice-box{
+    background:rgba(242,165,74,.1);border:1px solid rgba(242,165,74,.35);color:var(--accent-2);
+    border-radius:12px;padding:11px 13px;font-size:14px;margin-bottom:14px;line-height:1.45;
+  }
+
+  /* ---------- connection banner ---------- */
+  #connBanner{
+    position:fixed;top:0;left:50%;transform:translateX(-50%);z-index:60;width:min(560px,100%);
+    background:#3a2320;color:#ffc9c2;font-size:13.5px;font-weight:600;text-align:center;
+    padding:9px 14px calc(9px + env(safe-area-inset-top,0px));display:none;
+  }
+  #connBanner.show{display:block;animation:fadeUp .25s both}
+  #connBanner .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--danger);margin-right:7px;animation:pulse 1.2s infinite}
+
+  /* ---------- auth ---------- */
+  #authView{justify-content:center;padding:28px 24px calc(28px + var(--safe-b));overflow-y:auto}
+  .brand{display:flex;flex-direction:column;align-items:center;text-align:center;margin-bottom:30px}
+  .brand-mark{
+    width:72px;height:72px;border-radius:22px;display:grid;place-items:center;margin-bottom:16px;
+    background:linear-gradient(145deg,#1e1e28,#14141a);border:1px solid var(--line);
+    box-shadow:0 14px 34px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.06);
+  }
+  .brand h1{font-size:32px;font-weight:800;letter-spacing:-.02em}
+  .brand p{color:var(--muted);font-size:14.5px;margin-top:6px;line-height:1.5;max-width:300px}
+  .auth-card{background:var(--bg-soft);border:1px solid var(--line);border-radius:24px;padding:22px 20px;box-shadow:0 20px 44px rgba(0,0,0,.35)}
+  .auth-tabs{display:flex;background:var(--surface);border-radius:12px;padding:4px;margin-bottom:20px}
+  .auth-tabs button{flex:1;padding:9px;border-radius:9px;font-weight:600;color:var(--muted);transition:all .15s}
+  .auth-tabs button.active{background:var(--surface-2);color:var(--text);box-shadow:0 2px 8px rgba(0,0,0,.3)}
+  .auth-switch{margin-top:16px;text-align:center;font-size:14px;color:var(--muted)}
+  .auth-switch button{color:var(--accent);font-weight:700}
+
+  /* ---------- app chrome ---------- */
+  .topbar{
+    display:flex;align-items:center;gap:12px;padding:14px 16px 12px;
+    padding-top:calc(14px + env(safe-area-inset-top,0px));
+    border-bottom:1px solid var(--line);background:rgba(14,14,18,.82);backdrop-filter:blur(12px);z-index:5;
+  }
+  .topbar .title{flex:1;min-width:0}
+  .topbar h2{font-size:19px;font-weight:800;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .topbar .sub{font-size:12.5px;color:var(--muted);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .icon-btn{
+    width:40px;height:40px;border-radius:13px;display:grid;place-items:center;flex:none;
+    background:var(--surface);border:1px solid var(--line);color:var(--text);transition:transform .12s;
+  }
+  .icon-btn:active{transform:scale(.94)}
+  .icon-btn svg{width:20px;height:20px}
+  .wordmark{font-size:22px;font-weight:800;letter-spacing:-.02em}
+  .wordmark span{color:var(--accent)}
+
+  /* ---------- room list ---------- */
+  #roomList{flex:1;overflow-y:auto;padding:14px 14px calc(20px + var(--safe-b))}
+  .room-card{
+    display:flex;gap:13px;align-items:center;width:100%;text-align:left;
+    background:var(--bg-soft);border:1px solid var(--line);border-radius:var(--radius);
+    padding:15px 16px;margin-bottom:11px;animation:popIn .3s both;transition:transform .12s, border-color .12s;
+  }
+  .room-card:active{transform:scale(.985);border-color:rgba(242,165,74,.4)}
+  .avatar{
+    width:50px;height:50px;border-radius:17px;flex:none;display:grid;place-items:center;
+    font-weight:800;font-size:18px;color:#14100a;letter-spacing:.01em;
+  }
+  .room-card .meta{flex:1;min-width:0}
+  .room-card .name{font-weight:700;font-size:16px;display:flex;align-items:baseline;gap:8px}
+  .room-card .name .time{margin-left:auto;font-size:11.5px;color:var(--faint);font-weight:500;flex:none}
+  .room-card .preview{color:var(--muted);font-size:13.5px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .empty{
+    text-align:center;color:var(--muted);padding:56px 28px;line-height:1.6;font-size:15px;
+  }
+  .empty .big{font-size:40px;margin-bottom:12px}
+  .empty strong{color:var(--text)}
+
+  /* ---------- chat ---------- */
+  #messages{flex:1;overflow-y:auto;padding:16px 14px 10px;display:flex;flex-direction:column;gap:3px;scroll-behavior:auto}
+  .day-sep{align-self:center;font-size:11.5px;font-weight:600;color:var(--muted);background:var(--surface);border:1px solid var(--line);padding:4px 11px;border-radius:99px;margin:12px 0 10px}
+  .msg{display:flex;flex-direction:column;max-width:82%;animation:popIn .22s both}
+  .msg.mine{align-self:flex-end;align-items:flex-end}
+  .msg.theirs{align-self:flex-start;align-items:flex-start}
+  .msg .sender{font-size:12px;font-weight:700;color:var(--accent-2);margin:7px 4px 3px;display:flex;align-items:center;gap:6px}
+  .msg.mine .sender{color:var(--muted)}
+  .bubble{padding:10px 14px;border-radius:19px;font-size:15.5px;line-height:1.45;word-break:break-word;white-space:pre-wrap}
+  .msg.theirs .bubble{background:var(--surface);border:1px solid var(--line);border-bottom-left-radius:7px}
+  .msg.mine .bubble{background:linear-gradient(135deg,var(--accent),#df8f2e);color:var(--accent-ink);border-bottom-right-radius:7px;font-weight:500;box-shadow:0 6px 16px rgba(242,165,74,.18)}
+  .msg .time{font-size:11px;color:var(--faint);margin:3px 5px 2px}
+  .ai-badge{
+    font-size:9.5px;font-weight:800;letter-spacing:.08em;color:var(--accent-ink);
+    background:linear-gradient(135deg,var(--accent-2),var(--accent));padding:2px 6px;border-radius:6px;vertical-align:1px;
+  }
+  .composer{
+    display:flex;gap:9px;align-items:flex-end;padding:11px 12px calc(11px + var(--safe-b));
+    border-top:1px solid var(--line);background:rgba(14,14,18,.9);backdrop-filter:blur(12px);
+  }
+  .composer textarea{
+    flex:1;background:var(--surface);border:1px solid var(--line);border-radius:16px;
+    padding:11px 14px;resize:none;max-height:120px;min-height:44px;outline:none;line-height:1.4;
+  }
+  .composer textarea:focus{border-color:rgba(242,165,74,.55)}
+  .send-btn{
+    width:44px;height:44px;border-radius:15px;flex:none;display:grid;place-items:center;
+    background:linear-gradient(135deg,var(--accent),#e08c2e);color:var(--accent-ink);
+    box-shadow:0 6px 16px rgba(242,165,74,.3);transition:transform .12s;
+  }
+  .send-btn:active{transform:scale(.92)}
+  .send-btn svg{width:20px;height:20px}
+  .tool-btn{
+    width:44px;height:44px;border-radius:15px;flex:none;display:grid;place-items:center;
+    background:var(--surface);border:1px solid var(--line);color:var(--muted);
+    transition:transform .12s, color .12s, background .12s;
+  }
+  .tool-btn:active{transform:scale(.92)}
+  .tool-btn svg{width:21px;height:21px}
+  .tool-btn.active{
+    color:var(--accent-ink);background:linear-gradient(135deg,var(--accent-2),var(--accent));
+    border-color:transparent;animation:pulse 1.4s infinite;
+  }
+  .spinner.light{border-color:rgba(255,255,255,.25);border-top-color:var(--accent)}
+
+  /* ---------- pending attachment chip ---------- */
+  .attach-chip{
+    display:flex;align-items:center;gap:11px;margin:10px 12px 0;
+    background:var(--surface);border:1px solid var(--line);border-radius:15px;
+    padding:9px 10px 9px 12px;animation:popIn .2s both;
+  }
+  .chip-icon{
+    flex:none;font-size:10.5px;font-weight:800;letter-spacing:.05em;color:var(--accent-ink);
+    background:linear-gradient(135deg,var(--accent-2),var(--accent));
+    border-radius:8px;padding:5px 7px;max-width:72px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  }
+  .chip-meta{flex:1;min-width:0}
+  .chip-name{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .chip-sub{font-size:12px;color:var(--muted);margin-top:1px;display:flex;align-items:center;gap:7px}
+  .chip-x{
+    flex:none;width:30px;height:30px;border-radius:10px;display:grid;place-items:center;
+    background:var(--surface-2);color:var(--muted);
+  }
+  .chip-x svg{width:15px;height:15px}
+
+  /* ---------- recording bar ---------- */
+  .rec-bar{
+    display:flex;align-items:center;gap:11px;
+    padding:11px 12px calc(11px + var(--safe-b));
+    border-top:1px solid var(--line);background:rgba(14,14,18,.9);backdrop-filter:blur(12px);
+  }
+  .rec-dot{width:11px;height:11px;border-radius:50%;background:var(--danger);animation:pulse 1s infinite;flex:none}
+  .rec-time{font-weight:700;font-size:16px;font-variant-numeric:tabular-nums}
+  .rec-label{color:var(--muted);font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+  /* ---------- attachments in messages ---------- */
+  .att-img-wrap{display:block;border-radius:16px;overflow:hidden;border:1px solid var(--line);max-width:300px;background:var(--surface)}
+  .att-img{display:block;width:100%;height:auto;max-height:340px;object-fit:cover}
+  .att-video{display:block;width:100%;max-width:300px;max-height:340px;border-radius:16px;border:1px solid var(--line);background:#000}
+  .att-audio{width:270px;max-width:100%;height:40px;display:block}
+  .att-file{
+    display:flex;align-items:center;gap:11px;max-width:300px;
+    background:var(--surface);border:1px solid var(--line);border-radius:15px;
+    padding:11px 13px;color:var(--text);text-decoration:none;
+  }
+  .att-file .fmeta{flex:1;min-width:0}
+  .att-file .fname{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .att-file .fsize{font-size:12px;color:var(--muted);margin-top:1px}
+  .att-file .dl{flex:none;color:var(--accent);display:grid;place-items:center}
+  .att-file .dl svg{width:20px;height:20px}
+  .att-note{font-size:12.5px;color:var(--muted);padding:2px 4px}
+
+  /* ---------- voice message player ---------- */
+  .voice-player{
+    display:flex;align-items:center;gap:11px;min-width:216px;max-width:300px;
+    background:var(--surface);border:1px solid var(--line);border-radius:16px;
+    padding:9px 13px 9px 9px;
+  }
+  .msg.mine .voice-player{
+    background:linear-gradient(135deg,var(--accent),#df8f2e);
+    border-color:transparent;color:var(--accent-ink);
+  }
+  .vp-btn{
+    width:42px;height:42px;border-radius:50%;flex:none;display:grid;place-items:center;
+    background:linear-gradient(135deg,var(--accent-2),var(--accent));color:var(--accent-ink);
+    box-shadow:0 4px 12px rgba(242,165,74,.3);transition:transform .12s;
+  }
+  .vp-btn:active{transform:scale(.93)}
+  .vp-btn svg{width:19px;height:19px}
+  .msg.mine .vp-btn{background:var(--accent-ink);color:var(--accent);box-shadow:none}
+  .vp-bars{display:flex;align-items:center;gap:2.5px;flex:1;height:30px;min-width:90px}
+  .vp-bars i{flex:1;border-radius:2px;background:rgba(255,255,255,.18);min-width:2px}
+  .vp-bars i.on{background:var(--accent)}
+  .msg.mine .vp-bars i{background:rgba(36,21,3,.22)}
+  .msg.mine .vp-bars i.on{background:var(--accent-ink)}
+  .vp-time{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;flex:none;min-width:34px;text-align:right}
+  .msg.mine .vp-time{color:var(--accent-ink)}
+
+  /* ---------- members sheet ---------- */
+  #sheetWrap{position:fixed;inset:0;z-index:50;display:none}
+  #sheetWrap.show{display:block}
+  #sheetWrap .scrim{position:absolute;inset:0;background:rgba(0,0,0,.55);animation:fadeUp .2s both}
+  .sheet{
+    position:absolute;left:50%;transform:translateX(-50%);bottom:0;width:min(560px,100%);
+    background:var(--bg-soft);border:1px solid var(--line);border-bottom:none;
+    border-radius:26px 26px 0 0;padding:20px 18px calc(20px + var(--safe-b));
+    max-height:76vh;overflow-y:auto;animation:sheetUp .3s cubic-bezier(.2,.8,.25,1) both;
+  }
+  @keyframes sheetUp{from{transform:translate(-50%,30px);opacity:0}to{transform:translate(-50%,0);opacity:1}}
+  .sheet h3{font-size:17px;font-weight:800;margin-bottom:4px}
+  .sheet .hint{font-size:13px;color:var(--muted);margin-bottom:14px}
+  .member-row{display:flex;align-items:center;gap:12px;padding:10px 4px;border-bottom:1px solid var(--line)}
+  .member-row:last-child{border-bottom:none}
+  .member-row .avatar{width:42px;height:42px;border-radius:14px;font-size:15px}
+  .member-row .mname{font-weight:700;font-size:15px;display:flex;align-items:center;gap:7px}
+  .member-row .mrole{font-size:12.5px;color:var(--muted)}
+  .spinner{width:18px;height:18px;border-radius:50%;border:2.5px solid rgba(36,21,3,.3);border-top-color:var(--accent-ink);animation:spin .7s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .loading-screen{flex:1;display:grid;place-items:center;color:var(--muted);gap:12px}
+</style>
+</head>
+<body>
+
+<div id="connBanner"><span class="dot"></span>Connection lost — reconnecting…</div>
+
+<!-- ===================== AUTH ===================== -->
+<section id="authView" class="view fade-in">
+  <div class="brand">
+    <div class="brand-mark">
+      <svg width="38" height="38" viewBox="0 0 64 64" aria-hidden="true"><path d="M10 12h44v30H29l-11 11v-11h-8z" fill="#f2a54a"/><circle cx="22" cy="27" r="3.4" fill="#0e0e12"/><circle cx="32" cy="27" r="3.4" fill="#0e0e12"/><circle cx="42" cy="27" r="3.4" fill="#0e0e12"/></svg>
+    </div>
+    <h1 id="brandName">Arefin's Agentic Universe</h1>
+    <p>A small, private room for your own circle. No social media — just email and the people you invite.</p>
+  </div>
+
+  <div class="auth-card">
+    <div id="setupNotice" class="notice-box hidden">
+      This app isn't connected to its database yet. The owner needs to finish the setup in <strong>index.html</strong> (see README.md) before anyone can sign in.
+    </div>
+    <div class="auth-tabs" role="tablist">
+      <button id="tabSignIn" class="active" type="button">Sign in</button>
+      <button id="tabSignUp" type="button">Create account</button>
+    </div>
+    <div id="authError" class="error-box hidden"></div>
+    <div id="authInfo" class="notice-box hidden"></div>
+    <form id="authForm" autocomplete="on">
+      <div class="field hidden" id="nameField">
+        <label for="displayName">Your name</label>
+        <input id="displayName" type="text" placeholder="e.g. Arefin Rahman" maxlength="40" autocomplete="name">
+      </div>
+      <div class="field">
+        <label for="email">Email</label>
+        <input id="email" type="email" placeholder="you@example.com" required autocomplete="email">
+      </div>
+      <div class="field">
+        <label for="password">Password</label>
+        <input id="password" type="password" placeholder="••••••••" required autocomplete="current-password">
+      </div>
+      <button class="btn" id="authSubmit" type="submit">Sign in</button>
+    </form>
+    <p class="auth-switch" id="authSwitchText">New here? <button type="button" id="switchMode">Create an account</button></p>
+  </div>
+</section>
+
+<!-- ===================== ROOM LIST ===================== -->
+<section id="roomsView" class="view hidden">
+  <header class="topbar">
+    <div class="title">
+      <div class="wordmark" id="wordmark">Arefin's Agentic Universe<span>.</span></div>
+      <div class="sub" id="roomsSub">Your rooms</div>
+    </div>
+    <button class="icon-btn" id="signOutBtn" title="Sign out" aria-label="Sign out">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+    </button>
+  </header>
+  <div id="roomList"></div>
+</section>
+
+<!-- ===================== CHAT ===================== -->
+<section id="chatView" class="view hidden">
+  <header class="topbar">
+    <button class="icon-btn" id="backBtn" aria-label="Back to rooms">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+    </button>
+    <div class="title">
+      <h2 id="chatRoomName">Room</h2>
+      <div class="sub" id="chatRoomSub">…</div>
+    </div>
+    <button class="icon-btn" id="membersBtn" aria-label="Room members">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+    </button>
+  </header>
+  <div id="messages"></div>
+  <div id="attachChip" class="attach-chip hidden">
+    <div class="chip-icon" id="chipIcon">FILE</div>
+    <div class="chip-meta">
+      <div class="chip-name" id="chipName"></div>
+      <div class="chip-sub" id="chipSub"></div>
+    </div>
+    <button type="button" class="chip-x" id="chipRemove" aria-label="Remove attachment">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+  </div>
+  <div id="recBar" class="rec-bar hidden">
+    <span class="rec-dot"></span>
+    <span class="rec-time" id="recTime">0:00</span>
+    <span class="rec-label">Recording…</span>
+    <div style="flex:1"></div>
+    <button type="button" class="tool-btn" id="recCancel" aria-label="Cancel recording">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+    <button type="button" class="send-btn" id="recSend" aria-label="Send recording">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2" fill="currentColor" stroke="none"/></svg>
+    </button>
+  </div>
+  <form class="composer" id="composer">
+    <button class="tool-btn" id="attachBtn" type="button" aria-label="Attach a file">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+    </button>
+    <textarea id="msgInput" rows="1" placeholder="Message…" maxlength="4000" aria-label="Message"></textarea>
+    <button class="tool-btn hidden" id="dictateBtn" type="button" aria-label="Dictate — speak and see the words appear">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="3" y="10" width="2.6" height="4" rx="1.3"/><rect x="8" y="7" width="2.6" height="10" rx="1.3"/><rect x="13" y="4" width="2.6" height="16" rx="1.3"/><rect x="18" y="8" width="2.6" height="8" rx="1.3"/></svg>
+    </button>
+    <button class="tool-btn" id="recordBtn" type="button" aria-label="Record a voice message">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+    </button>
+    <button class="send-btn" id="sendBtn" type="submit" aria-label="Send">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2" fill="currentColor" stroke="none"/></svg>
+    </button>
+  </form>
+  <input type="file" id="fileInput" class="hidden">
+</section>
+
+<!-- ===================== MEMBERS SHEET ===================== -->
+<div id="sheetWrap">
+  <div class="scrim" id="sheetScrim"></div>
+  <div class="sheet">
+    <h3 id="sheetTitle">Members</h3>
+    <p class="hint">Everyone here was invited by the room owner.</p>
+    <div id="memberList"></div>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   CONFIG — the owner edits these three values during setup.
+   See README.md. APP_NAME is the single place the app's name
+   lives; change it here and it changes everywhere.
+   ============================================================ */
+const SUPABASE_URL = "https://gbuwzseuhecfhmfmepin.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_SqRqFeIFhU69qZ7roI0rfg_W9K8C0Da";
+const APP_NAME = "Arefin's Agentic Universe";
+
+/* ---------- PWA manifest (generated inline, no extra file needed) ---------- */
+(function attachManifest(){
+  try {
+    var icon = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#0e0e12"/><path d="M10 12h44v30H29l-11 11v-11h-8z" fill="#f2a54a"/></svg>');
+    var manifest = {
+      name: APP_NAME, short_name: APP_NAME, start_url: ".", scope: ".",
+      display: "standalone", background_color: "#0e0e12", theme_color: "#0e0e12",
+      icons: [
+        { src: icon, sizes: "192x192", type: "image/svg+xml" },
+        { src: icon, sizes: "512x512", type: "image/svg+xml" }
+      ]
+    };
+    var link = document.createElement("link");
+    link.rel = "manifest";
+    link.href = URL.createObjectURL(new Blob([JSON.stringify(manifest)], { type: "application/json" }));
+    document.head.appendChild(link);
+  } catch (e) { /* manifest is a nicety, never block the app */ }
+})();
+
+document.title = APP_NAME;
+document.getElementById("brandName").textContent = APP_NAME;
+document.getElementById("wordmark").innerHTML = "";
+document.getElementById("wordmark").appendChild(document.createTextNode(APP_NAME));
+var wmDot = document.createElement("span");
+wmDot.textContent = ".";
+document.getElementById("wordmark").appendChild(wmDot);
+
+/* ---------- Supabase client ---------- */
+var configured = SUPABASE_URL.indexOf("YOUR-PROJECT") === -1 && SUPABASE_ANON_KEY !== "sb_publishable_SqRqFeIFhU69qZ7roI0rfg_W9K8C0Da";
+var sb = null;
+if (configured && window.supabase) {
+  sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+}
+
+/* ---------- State ---------- */
+var me = null;               // auth user
+var myProfile = null;        // my profiles row
+var currentRoom = null;      // open room object
+var roomMembers = {};        // user_id -> profile, for the open room
+var channel = null;          // realtime channel
+var seenIds = new Set();     // message ids already rendered in open room
+var lastDayLabel = null;
+var pendingFile = null;      // { file: File, isVoice: bool } chosen, not yet sent
+var uploading = false;       // an attachment upload is in flight
+var voiceAudio = null;       // the one voice message currently playing (if any)
+var voiceBtn = null;         // its play/pause button, to reset its icon
+var MAX_FILE_BYTES = 52428800; // 50 MB — the free plan's per-file limit
+
+/* ---------- DOM helpers ---------- */
+function $(id){ return document.getElementById(id); }
+function el(tag, cls, text){
+  var n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text != null) n.textContent = text;
+  return n;
+}
+function showView(id){
+  ["authView","roomsView","chatView"].forEach(function(v){ $(v).classList.toggle("hidden", v !== id); });
+}
+function showBanner(on){ $("connBanner").classList.toggle("show", !!on); }
+window.addEventListener("offline", function(){ showBanner(true); });
+window.addEventListener("online", function(){ showBanner(false); });
+
+function friendlyError(err){
+  var m = (err && err.message) ? err.message : String(err || "Something went wrong.");
+  if (/invalid login credentials/i.test(m)) return "Wrong email or password. Please check and try again.";
+  if (/email not confirmed/i.test(m)) return "Your email isn't confirmed yet. Please tap the link in the confirmation email first.";
+  if (/user already registered/i.test(m)) return "An account with this email already exists. Try signing in instead.";
+  if (/password should be at least/i.test(m)) return "Password is too short — please use at least 6 characters.";
+  if (/failed to fetch|network/i.test(m)) return "Can't reach the server. Check your internet connection and try again.";
+  if (/exceeded the maximum allowed size|entity too large|payload too large|\b413\b/i.test(m)) return "That file is too large — up to 50 MB per file on the free plan.";
+  return m;
+}
+function initials(name){
+  var parts = (name || "?").trim().split(/\s+/);
+  var s = parts[0].charAt(0);
+  if (parts.length > 1) s += parts[parts.length - 1].charAt(0);
+  return s.toUpperCase();
+}
+function avatarColor(seed){
+  var hues = [32, 18, 145, 200, 262, 340, 95, 174];
+  var h = 0;
+  var str = String(seed || "");
+  for (var i = 0; i < str.length; i++) h = (h * 31 + str.charCodeAt(i)) >>> 0;
+  var hue = hues[h % hues.length];
+  return "linear-gradient(135deg, hsl(" + hue + ",72%,68%), hsl(" + ((hue + 28) % 360) + ",70%,52%))";
+}
+function fmtTime(iso){
+  var d = new Date(iso);
+  return d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+}
+function fmtDay(iso){
+  var d = new Date(iso);
+  var today = new Date();
+  var yest = new Date(); yest.setDate(today.getDate() - 1);
+  if (d.toDateString() === today.toDateString()) return "Today";
+  if (d.toDateString() === yest.toDateString()) return "Yesterday";
+  return d.toLocaleDateString([], { day: "numeric", month: "short", year: "numeric" });
+}
+function fmtRoomTime(iso){
+  var d = new Date(iso);
+  if (d.toDateString() === new Date().toDateString()) return fmtTime(iso);
+  return d.toLocaleDateString([], { day: "numeric", month: "short" });
+}
+function fmtSize(bytes){
+  if (bytes == null || isNaN(bytes)) return "";
+  var units = ["B", "KB", "MB", "GB"];
+  var n = Number(bytes), i = 0;
+  while (n >= 1024 && i < units.length - 1) { n /= 1024; i++; }
+  return (i === 0 ? String(n) : n.toFixed(1)) + " " + units[i];
+}
+function fmtClock(seconds){
+  if (seconds == null || isNaN(seconds) || !isFinite(seconds)) return "0:00";
+  var s = Math.max(0, Math.floor(seconds));
+  return Math.floor(s / 60) + ":" + ("0" + (s % 60)).slice(-2);
+}
+function fileExtLabel(name){
+  var parts = String(name || "").split(".");
+  if (parts.length > 1) {
+    var ext = parts[parts.length - 1].trim().toUpperCase();
+    if (ext && ext.length <= 5) return ext;
+  }
+  return "FILE";
+}
+var MSG_SELECT = "id, sender_id, body, created_at, attachment_path, file_name, file_mime, file_size, is_voice";
+
+/* ============================================================
+   AUTH
+   ============================================================ */
+var authMode = "signin";
+function setAuthMode(mode){
+  authMode = mode;
+  $("tabSignIn").classList.toggle("active", mode === "signin");
+  $("tabSignUp").classList.toggle("active", mode === "signup");
+  $("nameField").classList.toggle("hidden", mode === "signin");
+  $("authSubmit").textContent = mode === "signin" ? "Sign in" : "Create account";
+  $("password").setAttribute("autocomplete", mode === "signin" ? "current-password" : "new-password");
+  $("authSwitchText").firstChild.textContent = mode === "signin" ? "New here? " : "Already have an account? ";
+  $("switchMode").textContent = mode === "signin" ? "Create an account" : "Sign in";
+  $("authError").classList.add("hidden");
+  $("authInfo").classList.add("hidden");
+}
+$("tabSignIn").addEventListener("click", function(){ setAuthMode("signin"); });
+$("tabSignUp").addEventListener("click", function(){ setAuthMode("signup"); });
+$("switchMode").addEventListener("click", function(){ setAuthMode(authMode === "signin" ? "signup" : "signin"); });
+
+function authFail(msg){
+  var box = $("authError");
+  box.textContent = msg;
+  box.classList.remove("hidden");
+  $("authInfo").classList.add("hidden");
+}
+function authNote(msg){
+  var box = $("authInfo");
+  box.textContent = msg;
+  box.classList.remove("hidden");
+  $("authError").classList.add("hidden");
+}
+function setBusy(busy){
+  var btn = $("authSubmit");
+  btn.disabled = busy;
+  btn.innerHTML = "";
+  if (busy) { btn.appendChild(el("span", "spinner")); }
+  else { btn.textContent = authMode === "signin" ? "Sign in" : "Create account"; }
+}
+
+$("authForm").addEventListener("submit", async function(ev){
+  ev.preventDefault();
+  if (!sb) { authFail("This app hasn't been set up yet — the database isn't connected."); return; }
+  var email = $("email").value.trim();
+  var password = $("password").value;
+  setBusy(true);
+  try {
+    if (authMode === "signup") {
+      var name = $("displayName").value.trim();
+      if (!name) { authFail("Please enter your name — that's how others in the room will see you."); setBusy(false); return; }
+      var res = await sb.auth.signUp({
+        email: email, password: password,
+        options: { data: { display_name: name } }
+      });
+      if (res.error) throw res.error;
+      if (!res.data.session) {
+        authNote("Account created. Please check your email and tap the confirmation link, then come back and sign in.");
+        setAuthMode("signin");
+        return;
+      }
+      // session exists -> onAuthStateChange / getSession flow below picks it up
+      await afterSignIn(res.data.session);
+    } else {
+      var res2 = await sb.auth.signInWithPassword({ email: email, password: password });
+      if (res2.error) throw res2.error;
+      await afterSignIn(res2.data.session);
+    }
+  } catch (err) {
+    authFail(friendlyError(err));
+  } finally {
+    setBusy(false);
+  }
+});
+
+$("signOutBtn").addEventListener("click", async function(){
+  try { if (sb) await sb.auth.signOut(); } catch (e) {}
+  me = null; myProfile = null; currentRoom = null;
+  unsubscribe();
+  showView("authView");
+});
+
+/* ============================================================
+   APP FLOW
+   ============================================================ */
+async function afterSignIn(session){
+  if (!session || !session.user) { showView("authView"); return; }
+  me = session.user;
+  var prof = await sb.from("profiles").select("id, display_name, is_bot").eq("id", me.id).single();
+  if (prof.error) {
+    // Profile is normally created by the database trigger on sign-up.
+    myProfile = { id: me.id, display_name: (me.user_metadata && me.user_metadata.display_name) || me.email.split("@")[0], is_bot: false };
+  } else {
+    myProfile = prof.data;
+  }
+  await loadRooms();
+  showView("roomsView");
+}
+
+async function loadRooms(){
+  var list = $("roomList");
+  list.innerHTML = "";
+  list.appendChild(el("div", "loading-screen", "Loading your rooms…"));
+
+  var mem = await sb.from("memberships")
+    .select("role, rooms(id, name, created_at)")
+    .eq("user_id", me.id);
+
+  list.innerHTML = "";
+  if (mem.error) {
+    var e = el("div", "empty");
+    e.appendChild(el("div", "big", "⚠️"));
+    e.appendChild(document.createTextNode("Couldn't load your rooms. " + friendlyError(mem.error)));
+    list.appendChild(e);
+    return;
+  }
+  var rooms = (mem.data || []).map(function(r){ return r.rooms; }).filter(Boolean);
+  $("roomsSub").textContent = "Signed in as " + (myProfile ? myProfile.display_name : me.email);
+
+  if (!rooms.length) {
+    var empty = el("div", "empty");
+    empty.appendChild(el("div", "big", "💬"));
+    var strong = el("strong", null, "You're not in any room yet.");
+    empty.appendChild(strong);
+    empty.appendChild(document.createElement("br"));
+    empty.appendChild(document.createTextNode(APP_NAME + " is invite-only. Ask the person who invited you to add this account to a room, then reopen the app."));
+    list.appendChild(empty);
+    return;
+  }
+
+  for (var i = 0; i < rooms.length; i++) {
+    list.appendChild(await roomCard(rooms[i]));
+  }
+}
+
+async function roomCard(room){
+  var card = el("button", "room-card");
+  card.type = "button";
+  var av = el("div", "avatar", initials(room.name));
+  av.style.background = avatarColor(room.name);
+  card.appendChild(av);
+
+  var meta = el("div", "meta");
+  var nameRow = el("div", "name", room.name);
+  meta.appendChild(nameRow);
+
+  var preview = el("div", "preview", "Tap to open");
+  meta.appendChild(preview);
+  card.appendChild(meta);
+
+  // Last message preview (best effort — never blocks the list)
+  try {
+    var last = await sb.from("messages")
+      .select("body, created_at, sender_id, file_name, is_voice")
+      .eq("room_id", room.id)
+      .order("created_at", { ascending: false })
+      .limit(1);
+    if (!last.error && last.data && last.data.length) {
+      var m = last.data[0];
+      var lastText = m.body || (m.file_name ? (m.is_voice ? "🎙 Voice message" : "📎 " + m.file_name) : "");
+      preview.textContent = (m.sender_id === me.id ? "You: " : "") + lastText;
+      var t = el("span", "time", fmtRoomTime(m.created_at));
+      nameRow.appendChild(t);
+    }
+  } catch (e) {}
+  card.addEventListener("click", function(){ openRoom(room); });
+  return card;
+}
+
+/* ---------- Chat screen ---------- */
+async function openRoom(room){
+  currentRoom = room;
+  seenIds = new Set();
+  lastDayLabel = null;
+  clearPending();
+  stopDictation();
+  $("chatRoomName").textContent = room.name;
+  $("chatRoomSub").textContent = "Loading…";
+  $("messages").innerHTML = "";
+  showView("chatView");
+  await loadMembers(room.id);
+  await loadMessages(room.id);
+  subscribe(room.id);
+  $("msgInput").focus();
+}
+
+async function loadMembers(roomId){
+  roomMembers = {};
+  var res = await sb.from("memberships")
+    .select("role, profiles(id, display_name, is_bot)")
+    .eq("room_id", roomId);
+  if (!res.error && res.data) {
+    res.data.forEach(function(row){
+      if (row.profiles) {
+        row.profiles.role = row.role;
+        roomMembers[row.profiles.id] = row.profiles;
+      }
+    });
+  }
+  if (myProfile) roomMembers[myProfile.id] = roomMembers[myProfile.id] || myProfile;
+  var n = Object.keys(roomMembers).length;
+  $("chatRoomSub").textContent = n + (n === 1 ? " member" : " members");
+}
+
+function profileOf(userId){
+  return roomMembers[userId] || { id: userId, display_name: "Member", is_bot: false };
+}
+
+async function loadMessages(roomId){
+  var box = $("messages");
+  var res = await sb.from("messages")
+    .select(MSG_SELECT)
+    .eq("room_id", roomId)
+    .order("created_at", { ascending: true })
+    .limit(200);
+  if (res.error) {
+    var e = el("div", "empty");
+    e.appendChild(document.createTextNode("Couldn't load messages. " + friendlyError(res.error)));
+    box.appendChild(e);
+    return;
+  }
+  if (!res.data.length) {
+    var empty = el("div", "empty");
+    empty.appendChild(el("div", "big", "👋"));
+    empty.appendChild(document.createTextNode("No messages yet. Say hello — you're the first one here."));
+    empty.id = "chatEmpty";
+    box.appendChild(empty);
+    return;
+  }
+  res.data.forEach(function(m){ appendMessage(m, true); });
+  scrollToBottom();
+}
+
+function appendMessage(m, batch){
+  if (seenIds.has(m.id)) return;
+  seenIds.add(m.id);
+  var emptyEl = $("chatEmpty");
+  if (emptyEl) emptyEl.remove();
+
+  var box = $("messages");
+  var day = fmtDay(m.created_at);
+  if (day !== lastDayLabel) {
+    lastDayLabel = day;
+    box.appendChild(el("div", "day-sep", day));
+  }
+  var mine = me && m.sender_id === me.id;
+  var prof = profileOf(m.sender_id);
+
+  var wrap = el("div", "msg " + (mine ? "mine" : "theirs"));
+  if (!mine) {
+    var s = el("div", "sender");
+    s.appendChild(document.createTextNode(prof.display_name));
+    if (prof.is_bot) s.appendChild(el("span", "ai-badge", "AI"));
+    wrap.appendChild(s);
+  }
+  if (m.attachment_path) wrap.appendChild(buildAttachment(m));
+  if (m.body) {
+    var bubble = el("div", "bubble", m.body);
+    wrap.appendChild(bubble);
+  }
+  wrap.appendChild(el("div", "time", fmtTime(m.created_at)));
+  box.appendChild(wrap);
+  if (!batch) scrollToBottom();
+}
+
+/* ---------- Attachments: rendering ----------
+   Files live in the private "attachments" storage bucket, so the
+   app first asks Supabase for a short-lived signed URL (1 hour),
+   then points the <img>/<video>/<audio>/<a> at it. */
+async function signedUrlFor(m, asDownload){
+  if (!sb || !m.attachment_path) return null;
+  var opts = asDownload ? { download: m.file_name || true } : undefined;
+  var res = await sb.storage.from("attachments").createSignedUrl(m.attachment_path, 3600, opts);
+  if (res.error || !res.data) return null;
+  return res.data.signedUrl;
+}
+
+function buildAttachment(m){
+  var mime = String(m.file_mime || "").toLowerCase();
+  if (mime.indexOf("image/") === 0) {
+    var link = el("a", "att-img-wrap");
+    link.target = "_blank";
+    link.rel = "noopener";
+    var img = el("img", "att-img");
+    img.alt = m.file_name || "Image";
+    img.loading = "lazy";
+    link.appendChild(img);
+    signedUrlFor(m, false).then(function(url){
+      if (url) { img.src = url; link.href = url; }
+    });
+    return link;
+  }
+  if (mime.indexOf("video/") === 0) {
+    var vid = el("video", "att-video");
+    vid.controls = true;
+    vid.playsInline = true;
+    vid.preload = "metadata";
+    signedUrlFor(m, false).then(function(url){ if (url) vid.src = url; });
+    return vid;
+  }
+  if (mime.indexOf("audio/") === 0 && m.is_voice) {
+    return buildVoicePlayer(m);
+  }
+  if (mime.indexOf("audio/") === 0) {
+    var aud = el("audio", "att-audio");
+    aud.controls = true;
+    aud.preload = "metadata";
+    signedUrlFor(m, false).then(function(url){ if (url) aud.src = url; });
+    return aud;
+  }
+  // Everything else: a download card.
+  var card = el("a", "att-file");
+  card.href = "#";
+  var chip = el("span", "chip-icon", fileExtLabel(m.file_name));
+  card.appendChild(chip);
+  var fmeta = el("div", "fmeta");
+  fmeta.appendChild(el("div", "fname", m.file_name || "File"));
+  fmeta.appendChild(el("div", "fsize", fmtSize(m.file_size)));
+  card.appendChild(fmeta);
+  var dl = el("span", "dl");
+  dl.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>';
+  card.appendChild(dl);
+  signedUrlFor(m, true).then(function(url){ if (url) card.href = url; });
+  return card;
+}
+
+/* ---------- Voice message player ----------
+   A round play/pause button, a row of bars that fill as the
+   message plays, and the duration. Bars get stable pseudo-random
+   heights from the message id, so every voice note "looks" a
+   little different but never changes between renders. */
+var VP_PLAY = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="7 4 20 12 7 20"/></svg>';
+var VP_PAUSE = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="5.5" y="4" width="4.6" height="16" rx="1.4"/><rect x="13.9" y="4" width="4.6" height="16" rx="1.4"/></svg>';
+
+function buildVoicePlayer(m){
+  var box = el("div", "voice-player");
+  var btn = el("button", "vp-btn");
+  btn.type = "button";
+  btn.setAttribute("aria-label", "Play voice message");
+  btn.innerHTML = VP_PLAY;
+
+  var bars = el("div", "vp-bars");
+  var NB = 26, barEls = [];
+  var seed = 0;
+  var seedStr = String(m.id != null ? m.id : (m.attachment_path || ""));
+  for (var c = 0; c < seedStr.length; c++) seed = (seed * 31 + seedStr.charCodeAt(c)) >>> 0;
+  for (var i = 0; i < NB; i++) {
+    seed = (seed * 1103515245 + 12345) >>> 0;
+    var bar = document.createElement("i");
+    bar.style.height = (6 + (seed % 15)) + "px"; // 6–20px
+    bars.appendChild(bar);
+    barEls.push(bar);
+  }
+
+  var timeLabel = el("div", "vp-time", "0:00");
+  var audio = el("audio");
+  audio.preload = "metadata";
+  signedUrlFor(m, false).then(function(url){ if (url) audio.src = url; });
+
+  function paintProgress(){
+    var dur = audio.duration;
+    var frac = (dur && isFinite(dur) && dur > 0) ? (audio.currentTime / dur) : 0;
+    var lit = Math.round(frac * NB);
+    barEls.forEach(function(b, idx){ b.classList.toggle("on", idx < lit); });
+    timeLabel.textContent = fmtClock(audio.paused && !audio.currentTime ? dur : audio.currentTime);
+  }
+  audio.addEventListener("loadedmetadata", paintProgress);
+  audio.addEventListener("timeupdate", paintProgress);
+  audio.addEventListener("ended", function(){
+    btn.innerHTML = VP_PLAY;
+    if (voiceAudio === audio) { voiceAudio = null; voiceBtn = null; }
+    paintProgress();
+  });
+  btn.addEventListener("click", function(){
+    if (voiceAudio && voiceAudio !== audio) {
+      voiceAudio.pause();
+      if (voiceBtn) voiceBtn.innerHTML = VP_PLAY;
+    }
+    if (audio.paused) {
+      audio.play().then(function(){
+        voiceAudio = audio; voiceBtn = btn;
+        btn.innerHTML = VP_PAUSE;
+      }).catch(function(){ /* signed URL may still be loading */ });
+    } else {
+      audio.pause();
+      btn.innerHTML = VP_PLAY;
+      if (voiceAudio === audio) { voiceAudio = null; voiceBtn = null; }
+    }
+  });
+
+  box.appendChild(btn);
+  box.appendChild(bars);
+  box.appendChild(timeLabel);
+  return box;
+}
+function scrollToBottom(){
+  var box = $("messages");
+  box.scrollTop = box.scrollHeight;
+}
+
+function subscribe(roomId){
+  unsubscribe();
+  if (!sb) return;
+  channel = sb.channel("room-" + roomId)
+    .on("postgres_changes",
+      { event: "INSERT", schema: "public", table: "messages", filter: "room_id=eq." + roomId },
+      function(payload){ appendMessage(payload.new, false); })
+    .subscribe(function(status){
+      if (status === "SUBSCRIBED") showBanner(false);
+      else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT" || status === "CLOSED") showBanner(true);
+    });
+}
+function unsubscribe(){
+  if (channel && sb) { sb.removeChannel(channel); }
+  channel = null;
+}
+
+$("backBtn").addEventListener("click", async function(){
+  if (recorder) finishRecording(false);
+  stopDictation();
+  clearPending();
+  unsubscribe();
+  currentRoom = null;
+  showView("roomsView");
+  await loadRooms();
+});
+
+var msgInput = $("msgInput");
+msgInput.addEventListener("input", function(){
+  msgInput.style.height = "auto";
+  msgInput.style.height = Math.min(msgInput.scrollHeight, 120) + "px";
+});
+msgInput.addEventListener("keydown", function(ev){
+  if (ev.key === "Enter" && !ev.shiftKey) {
+    ev.preventDefault();
+    $("composer").requestSubmit();
+  }
+});
+$("composer").addEventListener("submit", async function(ev){
+  ev.preventDefault();
+  if (uploading || !currentRoom || !sb) return;
+  stopDictation();
+  var body = msgInput.value.trim();
+  var att = pendingFile;
+  if (!body && !att) return;
+  if (att && att.file.size > MAX_FILE_BYTES) {
+    alert("That file is too large — up to 50 MB per file on the free plan.");
+    return;
+  }
+  msgInput.value = "";
+  msgInput.style.height = "auto";
+  try {
+    var payload = { room_id: currentRoom.id, sender_id: me.id, body: body || null };
+    if (att) {
+      var meta = await uploadAttachment(att);
+      for (var k in meta) payload[k] = meta[k];
+    }
+    var res = await sb.from("messages")
+      .insert(payload)
+      .select(MSG_SELECT)
+      .single();
+    if (res.error) throw res.error;
+    if (att) clearPending();
+    appendMessage(res.data, false); // realtime echo is de-duped by seenIds
+  } catch (err) {
+    msgInput.value = body; // give the text back so nothing is lost
+    msgInput.dispatchEvent(new Event("input"));
+    alert("Couldn't send: " + friendlyError(err));
+  }
+});
+
+/* ============================================================
+   ATTACHMENTS — picking, the pending chip, uploading
+   ============================================================ */
+function setPending(att){
+  pendingFile = att;
+  var f = att.file;
+  $("chipIcon").textContent = att.isVoice ? "VOICE" : fileExtLabel(f.name);
+  $("chipName").textContent = att.isVoice ? "Voice message" : f.name;
+  $("chipSub").textContent = fmtSize(f.size) + (att.isVoice ? " • tap send when ready" : "");
+  $("attachChip").classList.remove("hidden");
+}
+function clearPending(){
+  pendingFile = null;
+  uploading = false;
+  $("attachChip").classList.add("hidden");
+  $("chipSub").textContent = "";
+  $("fileInput").value = "";
+  $("sendBtn").disabled = false;
+}
+function setUploadingUI(on){
+  uploading = on;
+  $("sendBtn").disabled = on;
+  if (on) {
+    $("chipSub").innerHTML = "";
+    $("chipSub").appendChild(el("span", "spinner light"));
+    $("chipSub").appendChild(document.createTextNode("Uploading…"));
+  } else if (pendingFile) {
+    $("chipSub").textContent = fmtSize(pendingFile.file.size);
+  }
+}
+
+$("attachBtn").addEventListener("click", function(){ $("fileInput").click(); });
+$("fileInput").addEventListener("change", function(){
+  var f = $("fileInput").files && $("fileInput").files[0];
+  if (!f) return;
+  if (f.size > MAX_FILE_BYTES) {
+    alert("That file is too large — up to 50 MB per file on the free plan.");
+    $("fileInput").value = "";
+    return;
+  }
+  setPending({ file: f, isVoice: false });
+  msgInput.focus();
+});
+$("chipRemove").addEventListener("click", clearPending);
+
+/* Uploads go to <room_id>/<random-id>/<filename> in the private
+   "attachments" bucket — the storage policies in schema.sql key
+   off that first path segment. Returns the metadata columns for
+   the message row. */
+async function uploadAttachment(att){
+  var f = att.file;
+  var safeName = (f.name || "file").replace(/[^\w.\-]+/g, "_");
+  var mid = (window.crypto && crypto.randomUUID)
+    ? crypto.randomUUID()
+    : String(Date.now()) + "-" + Math.random().toString(36).slice(2);
+  var path = currentRoom.id + "/" + mid + "/" + safeName;
+  setUploadingUI(true);
+  var up = await sb.storage.from("attachments").upload(path, f, {
+    contentType: f.type || "application/octet-stream",
+    upsert: false
+  });
+  setUploadingUI(false);
+  if (up.error) throw up.error;
+  return {
+    attachment_path: path,
+    file_name: f.name,
+    file_mime: f.type || "application/octet-stream",
+    file_size: f.size,
+    is_voice: !!att.isVoice
+  };
+}
+
+/* ============================================================
+   VOICE RECORDING — MediaRecorder
+   Tap the mic, speak, then send or cancel. The recording is
+   uploaded exactly like any other attachment, but flagged
+   is_voice so it renders with the voice-message player.
+   The mime type is whatever the browser produces (webm/opus on
+   most Android Chrome, mp4 on some others) — we store the base
+   type and pick the file extension from it.
+   ============================================================ */
+var recorder = null, recChunks = [], recStream = null;
+var recTimer = null, recStartedAt = 0, recMime = "", recSendWanted = false;
+
+function pickRecMime(){
+  if (!window.MediaRecorder || !MediaRecorder.isTypeSupported) return "";
+  var prefs = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg;codecs=opus", "audio/ogg"];
+  for (var i = 0; i < prefs.length; i++) {
+    if (MediaRecorder.isTypeSupported(prefs[i])) return prefs[i];
+  }
+  return "";
+}
+
+async function startRecording(){
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) {
+    alert("Voice recording isn't supported in this browser.");
+    return;
+  }
+  stopDictation(); // the mic can't do both at once
+  try {
+    recStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+  } catch (e) {
+    alert("Microphone permission is needed to record a voice message.");
+    return;
+  }
+  recMime = pickRecMime();
+  try {
+    recorder = new MediaRecorder(recStream, recMime ? { mimeType: recMime } : undefined);
+  } catch (e) {
+    recorder = new MediaRecorder(recStream);
+    recMime = recorder.mimeType || "";
+  }
+  recChunks = [];
+  recorder.addEventListener("dataavailable", function(e){ if (e.data && e.data.size) recChunks.push(e.data); });
+  recorder.addEventListener("stop", onRecStop);
+  recSendWanted = false;
+  recorder.start();
+  recStartedAt = Date.now();
+  $("recTime").textContent = "0:00";
+  $("composer").classList.add("hidden");
+  clearPending();
+  $("recBar").classList.remove("hidden");
+  recTimer = setInterval(function(){
+    $("recTime").textContent = fmtClock((Date.now() - recStartedAt) / 1000);
+  }, 250);
+}
+
+function finishRecording(sendIt){
+  if (!recorder) return;
+  recSendWanted = sendIt;
+  try { recorder.stop(); } catch (e) { onRecStop(); }
+}
+
+function onRecStop(){
+  if (recTimer) { clearInterval(recTimer); recTimer = null; }
+  if (recStream) { recStream.getTracks().forEach(function(t){ t.stop(); }); recStream = null; }
+  recorder = null;
+  $("recBar").classList.add("hidden");
+  $("composer").classList.remove("hidden");
+  if (!recSendWanted) { recChunks = []; return; }
+  var baseMime = (recMime || "audio/webm").split(";")[0];
+  var exts = { "audio/webm": "webm", "audio/mp4": "m4a", "audio/ogg": "ogg", "audio/mpeg": "mp3" };
+  var blob = new Blob(recChunks, { type: baseMime });
+  recChunks = [];
+  var file = new File([blob], "voice-" + new Date().toISOString().replace(/[:.]/g, "-") + "." + (exts[baseMime] || "webm"), { type: baseMime });
+  if (file.size > MAX_FILE_BYTES) {
+    alert("That recording is too large — up to 50 MB per file on the free plan.");
+    return;
+  }
+  setPending({ file: file, isVoice: true });
+  $("composer").requestSubmit();
+}
+
+$("recordBtn").addEventListener("click", startRecording);
+$("recCancel").addEventListener("click", function(){ finishRecording(false); });
+$("recSend").addEventListener("click", function(){ finishRecording(true); });
+
+/* ============================================================
+   LIVE DICTATION — Web Speech API
+   Tap the waveform button and speak: interim results stream
+   into the message box live (the same feel as the Muse app's
+   voice input); final results commit in place. Language is
+   bn-BD first, with an automatic one-time fallback to en-US if
+   the browser says Bangla isn't supported.
+   NOTE: SpeechRecognition is browser-dependent — it works in
+   Chrome on Android, where it runs through Google's speech
+   service and therefore needs internet. Where it isn't
+   available the button simply never appears, and voice
+   *recording* (MediaRecorder, above) still works.
+   ============================================================ */
+var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+var recog = null, dictating = false, dictBase = "", dictFinal = "", dictLang = "bn-BD";
+
+if (SR) $("dictateBtn").classList.remove("hidden");
+
+function startDictation(lang){
+  recog = new SR();
+  recog.lang = lang;
+  recog.continuous = true;
+  recog.interimResults = true;
+  recog.onresult = function(e){
+    var interim = "";
+    for (var i = e.resultIndex; i < e.results.length; i++) {
+      var r = e.results[i];
+      if (r.isFinal) dictFinal += r[0].transcript;
+      else interim += r[0].transcript;
+    }
+    msgInput.value = (dictBase + dictFinal + interim).slice(0, 4000);
+    msgInput.dispatchEvent(new Event("input"));
+  };
+  recog.onerror = function(e){
+    if (e.error === "language-not-supported" && lang === "bn-BD" && dictating) {
+      dictLang = "en-US"; // remember for next time, and retry now
+      try { recog.stop(); } catch (err) {}
+      startDictation("en-US");
+      return;
+    }
+    if (e.error === "not-allowed" || e.error === "service-not-allowed") {
+      stopDictation();
+      alert("Microphone permission is needed for dictation.");
+    }
+  };
+  recog.onend = function(){
+    // Chrome stops listening after a pause; while the toggle is
+    // on, quietly restart so dictation feels continuous.
+    if (dictating) { try { recog.start(); } catch (err) {} }
+  };
+  try { recog.start(); } catch (err) {}
+}
+
+function stopDictation(){
+  if (!dictating) return;
+  dictating = false;
+  $("dictateBtn").classList.remove("active");
+  if (recog) { try { recog.stop(); } catch (e) {} recog = null; }
+}
+
+$("dictateBtn").addEventListener("click", function(){
+  if (dictating) { stopDictation(); return; }
+  if (recorder) return; // already recording a voice message
+  dictBase = msgInput.value;
+  if (dictBase && !/\s$/.test(dictBase)) dictBase += " ";
+  dictFinal = "";
+  dictating = true;
+  $("dictateBtn").classList.add("active");
+  startDictation(dictLang);
+  msgInput.focus();
+});
+
+/* ---------- Members sheet ---------- */
+$("membersBtn").addEventListener("click", function(){
+  var list = $("memberList");
+  list.innerHTML = "";
+  $("sheetTitle").textContent = (currentRoom ? currentRoom.name : "Room") + " — members";
+  var members = Object.values(roomMembers);
+  members.sort(function(a, b){
+    if (a.role === "admin" && b.role !== "admin") return -1;
+    if (b.role === "admin" && a.role !== "admin") return 1;
+    return a.display_name.localeCompare(b.display_name);
+  });
+  members.forEach(function(p){
+    var row = el("div", "member-row");
+    var av = el("div", "avatar", initials(p.display_name));
+    av.style.background = avatarColor(p.display_name);
+    row.appendChild(av);
+    var meta = el("div");
+    var nm = el("div", "mname");
+    nm.appendChild(document.createTextNode(p.display_name + (me && p.id === me.id ? " (you)" : "")));
+    if (p.is_bot) nm.appendChild(el("span", "ai-badge", "AI"));
+    meta.appendChild(nm);
+    meta.appendChild(el("div", "mrole", p.is_bot ? "Assistant" : (p.role === "admin" ? "Admin" : "Member")));
+    row.appendChild(meta);
+    list.appendChild(row);
+  });
+  $("sheetWrap").classList.add("show");
+});
+$("sheetScrim").addEventListener("click", function(){ $("sheetWrap").classList.remove("show"); });
+
+/* ---------- Boot ---------- */
+(async function boot(){
+  if (!sb) {
+    $("setupNotice").classList.remove("hidden");
+    return;
+  }
+  var sessionRes = await sb.auth.getSession();
+  if (sessionRes.data && sessionRes.data.session) {
+    await afterSignIn(sessionRes.data.session);
+  } else {
+    showView("authView");
+  }
+  sb.auth.onAuthStateChange(function(event, session){
+    if (event === "SIGNED_OUT") { showView("authView"); }
+  });
+})();
+</script>
+</body>
+</html>
