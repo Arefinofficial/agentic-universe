@@ -663,7 +663,7 @@ const APP_NAME = "Arefin's Agentic Universe";
    the first number moves only for a ground-up rewrite. Keep
    this in step with the CACHE_NAME in sw.js and the version
    history in README.md. */
-const APP_VERSION = "1.4";
+const APP_VERSION = "1.4.1";
 
 /* ---------- PWA: real manifest + service worker ----------
    The manifest is a real file (manifest.webmanifest, linked in
@@ -845,12 +845,44 @@ window.addEventListener("popstate", function(){
   } catch (e) {}
   navDepth = target;
   while (navStack.length > target) { if (!navPopTop()) break; }
+  // Self-heal: if a room is still on screen but the stack says
+  // nothing is open (the two drifted apart — e.g. a restored
+  // session), this back press must land on the room list, never
+  // strand the user inside the room with the app about to exit.
+  if (currentRoom && !navStack.length) leaveRoom();
 });
 function resetNav(){
   navStack = [];
   navDepth = 0;
   try { history.replaceState({ navDepth: 0 }, ""); } catch (e) {}
 }
+/* Resume heal: Android often keeps this page alive in the
+   background, and a restored session can hand back a history
+   stack that no longer matches what's on screen — the room is
+   open, but the entry beneath it is gone, so the next back
+   press leaves the app instead of returning to the room list.
+   Whenever the app becomes visible again, if a room is open
+   and the stack doesn't provably match it, rebuild the stack
+   in place: the current entry becomes the root and the open
+   room gets a fresh entry on top. Nothing on screen changes;
+   back simply works again. Sheets open above the room are
+   left untouched. */
+function healNavOnResume(){
+  if (!currentRoom) return;
+  if (document.querySelector(".sheet-wrap.show")) return;
+  var top = navStack[navStack.length - 1];
+  var st = null;
+  try { st = history.state; } catch (e) {}
+  var ok = navStack.length === 1 && top && top.type === "view" && top.id === "chatView"
+        && st && st.navDepth === 1 && navDepth === 1;
+  if (ok) return;
+  navStack = [{ type: "view", id: "chatView" }];
+  navDepth = 0;
+  try { history.replaceState({ navDepth: 0 }, ""); } catch (e) {}
+  navDepth = 1;
+  try { history.pushState({ navDepth: 1 }, ""); } catch (e) {}
+}
+window.addEventListener("pageshow", healNavOnResume);
 window.addEventListener("offline", function(){ showBanner(true); });
 window.addEventListener("online", function(){ showBanner(false); });
 
@@ -1027,6 +1059,7 @@ async function afterSignIn(session){
   }
   updateOwnerUI();
   await loadRooms();
+  resetNav();
   showView("roomsView");
 }
 
@@ -1545,7 +1578,9 @@ function unsubscribe(){
 // Coming back to the app (or back online) with a room open:
 // rebuild the live channel at once instead of waiting on timers.
 document.addEventListener("visibilitychange", function(){
-  if (!document.hidden && subscribedRoomId) subscribe(subscribedRoomId);
+  if (document.hidden) return;
+  healNavOnResume();
+  if (subscribedRoomId) subscribe(subscribedRoomId);
 });
 window.addEventListener("online", function(){
   if (subscribedRoomId) subscribe(subscribedRoomId);
