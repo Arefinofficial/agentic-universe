@@ -443,7 +443,7 @@ wmDot.textContent = ".";
 document.getElementById("wordmark").appendChild(wmDot);
 
 /* ---------- Supabase client ---------- */
-var configured = SUPABASE_URL.indexOf("YOUR-PROJECT") === -1 && SUPABASE_ANON_KEY !== "sb_publishable_SqRqFeIFhU69qZ7roI0rfg_W9K8C0Da";
+var configured = SUPABASE_URL.indexOf("YOUR-PROJECT") === -1 && SUPABASE_ANON_KEY.indexOf("YOUR-") === -1;
 var sb = null;
 if (configured && window.supabase) {
   sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
