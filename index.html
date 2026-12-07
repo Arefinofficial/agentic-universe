@@ -624,7 +624,13 @@ try {
   .msg-quote{
     background:rgba(0,0,0,.16);border-left:3px solid var(--accent);
     border-radius:9px;padding:6px 9px;margin-bottom:6px;font-size:13px;
+    min-width:0;max-width:100%;overflow:hidden;cursor:pointer;
   }
+  /* v1.6.1: a long quoted line must never stretch the message
+     past the screen edge — the flex chain may shrink below the
+     quote's content size, so the quote truncates with "…". */
+  .msg{min-width:0}
+  .bubble{min-width:0}
   .msg-quote .qname{font-weight:700;font-size:12.5px;color:var(--accent-2)}
   .msg-quote .qbody{color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
   .msg.mine .msg-quote{background:rgba(0,0,0,.14)}
@@ -966,7 +972,7 @@ const APP_NAME = "Arefin's Agentic Universe";
    the first number moves only for a ground-up rewrite. Keep
    this in step with the CACHE_NAME in sw.js and the version
    history in README.md. */
-const APP_VERSION = "1.6";
+const APP_VERSION = "1.6.1";
 
 /* ---------- PWA: real manifest + service worker ----------
    The manifest is a real file (manifest.webmanifest, linked in
@@ -1957,6 +1963,10 @@ function buildQuote(quotedId){
   q.appendChild(el("div", "qname", "…"));
   q.appendChild(el("div", "qbody", ""));
   fillQuote(q, quotedId);
+  // Messenger-style: tap the quote to jump to the original
+  // message and highlight it (loads it first if it has scrolled
+  // out of the loaded window).
+  q.addEventListener("click", function(){ jumpToMessage(quotedId); });
   return q;
 }
 async function fillQuote(qEl, quotedId){
