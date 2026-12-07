@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#0e0e12">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -28,6 +28,11 @@
     --danger:#ff7a72;
     --radius:20px;
     --safe-b: env(safe-area-inset-bottom, 0px);
+    /* Live shell size, kept in step with the visual viewport by
+       fitApp(): when the keyboard opens these shrink, so the app
+       compresses instead of being shoved up off-screen. */
+    --app-h: 100dvh;
+    --app-top: 0px;
   }
   *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{height:100%}
@@ -46,7 +51,7 @@
 
   /* ---------- generic ---------- */
   .hidden{display:none !important}
-  .view{position:fixed;inset:0;display:flex;flex-direction:column;max-width:560px;margin:0 auto;background:transparent}
+  .view{position:fixed;inset:0;top:var(--app-top);height:var(--app-h);display:flex;flex-direction:column;max-width:560px;margin:0 auto;background:transparent}
   @media(min-width:600px){ .view{border-left:1px solid var(--line);border-right:1px solid var(--line)} }
   .fade-in{animation:fadeUp .35s cubic-bezier(.2,.8,.25,1) both}
   @keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
@@ -80,7 +85,7 @@
 
   /* ---------- connection banner ---------- */
   #connBanner{
-    position:fixed;top:0;left:50%;transform:translateX(-50%);z-index:60;width:min(560px,100%);
+    position:fixed;top:var(--app-top);left:50%;transform:translateX(-50%);z-index:60;width:min(560px,100%);
     background:#3a2320;color:#ffc9c2;font-size:13.5px;font-weight:600;text-align:center;
     padding:9px 14px calc(9px + env(safe-area-inset-top,0px));display:none;
   }
@@ -263,7 +268,7 @@
   .msg.mine .vp-time{color:var(--accent-ink)}
 
   /* ---------- members sheet ---------- */
-  #sheetWrap{position:fixed;inset:0;z-index:50;display:none}
+  #sheetWrap{position:fixed;inset:0;top:var(--app-top);height:var(--app-h);z-index:50;display:none}
   #sheetWrap.show{display:block}
   #sheetWrap .scrim{position:absolute;inset:0;background:rgba(0,0,0,.55);animation:fadeUp .2s both}
   .sheet{
@@ -285,7 +290,7 @@
   .loading-screen{flex:1;display:grid;place-items:center;color:var(--muted);gap:12px}
 
   /* ---------- v3: sheets, owner tools, sharing ---------- */
-  .sheet-wrap{position:fixed;inset:0;z-index:50;display:none}
+  .sheet-wrap{position:fixed;inset:0;top:var(--app-top);height:var(--app-h);z-index:50;display:none}
   .sheet-wrap.show{display:block}
   .sheet-wrap .scrim{position:absolute;inset:0;background:rgba(0,0,0,.55);animation:fadeUp .2s both}
   .lock-ic{display:inline-grid;place-items:center;width:15px;height:15px;color:var(--muted);flex:none}
@@ -639,6 +644,107 @@ function showView(id){
   ["authView","roomsView","chatView","peopleView"].forEach(function(v){ $(v).classList.toggle("hidden", v !== id); });
 }
 function showBanner(on){ $("connBanner").classList.toggle("show", !!on); }
+
+/* ---------- Keyboard: shrink the app, don't shove it ----------
+   The viewport meta (interactive-widget=resizes-content) makes
+   modern Chrome resize the layout itself when the keyboard
+   opens. This handler covers everything else: it pins the app
+   shell to the visual viewport via the --app-h / --app-top CSS
+   variables, so the header stays on screen, the message list
+   compresses, and the composer rests right above the keyboard —
+   the way the Muse app behaves. */
+function fitApp(){
+  var vv = window.visualViewport;
+  if (!vv) return;
+  document.documentElement.style.setProperty("--app-h", vv.height + "px");
+  document.documentElement.style.setProperty("--app-top", vv.offsetTop + "px");
+}
+if (window.visualViewport) {
+  window.visualViewport.addEventListener("resize", fitApp);
+  window.visualViewport.addEventListener("scroll", fitApp);
+  fitApp();
+}
+
+/* ---------- In-app history: Android back stays inside ----------
+   Every screen or sheet above the root (the room list) is one
+   history entry, tracked in navStack. Android's back gesture /
+   button (or browser back) fires popstate, which closes exactly
+   the top layer. Programmatic closes — scrim taps, Cancel
+   buttons, the on-screen back buttons — go through
+   history.back() too, so the history stack and what's on screen
+   can never drift apart. At the root, with nothing open, there
+   is no layer to close and the browser default (leaving the
+   app) happens by itself. */
+var navStack = [];   // layers above the root: {type:"view"|"sheet", id}
+var navDepth = 0;    // navDepth of the current history entry
+try { history.replaceState({ navDepth: 0 }, ""); } catch (e) {}
+
+function navPush(layer){
+  navStack.push(layer);
+  navDepth++;
+  try { history.pushState({ navDepth: navDepth }, ""); } catch (e) {}
+}
+function navReplaceTop(layer){
+  // Swap the top layer for another without changing the depth —
+  // used when one gesture closes a sheet AND opens a screen
+  // (create-room submit: sheet out, new room in).
+  if (!navStack.length) { navPush(layer); return; }
+  navStack[navStack.length - 1] = layer;
+  try { history.replaceState({ navDepth: navDepth }, ""); } catch (e) {}
+}
+function navBack(){
+  if (!navStack.length) return false;
+  history.back();
+  return true;
+}
+function closeSheetEl(id){
+  var w = $(id);
+  if (w) w.classList.remove("show");
+}
+function openSheetEl(id){
+  var w = $(id);
+  if (!w || w.classList.contains("show")) return;
+  w.classList.add("show");
+  navPush({ type: "sheet", id: id });
+}
+function navCloseSheet(id){
+  var top = navStack[navStack.length - 1];
+  if (top && top.type === "sheet" && top.id === id) { history.back(); return; }
+  // Not the top layer (shouldn't happen in normal flows — the
+  // top sheet covers everything below it): hide it directly.
+  closeSheetEl(id);
+  navStack = navStack.filter(function(l){ return !(l.type === "sheet" && l.id === id); });
+}
+async function leaveRoom(){
+  if (recorder) finishRecording(false);
+  stopDictation();
+  clearPending();
+  unsubscribe();
+  currentRoom = null;
+  showView("roomsView");
+  await loadRooms();
+}
+function navPopTop(){
+  var layer = navStack.pop();
+  if (!layer) return false;
+  if (layer.type === "sheet") closeSheetEl(layer.id);
+  else if (layer.id === "chatView") leaveRoom();
+  else if (layer.id === "peopleView") { showView("roomsView"); loadRooms(); }
+  return true;
+}
+window.addEventListener("popstate", function(){
+  var target = 0;
+  try {
+    if (history.state && typeof history.state.navDepth === "number") target = history.state.navDepth;
+  } catch (e) {}
+  navDepth = target;
+  while (navStack.length > target) { if (!navPopTop()) break; }
+});
+function resetNav(){
+  navStack = [];
+  navDepth = 0;
+  try { history.replaceState({ navDepth: 0 }, ""); } catch (e) {}
+}
 window.addEventListener("offline", function(){ showBanner(true); });
 window.addEventListener("online", function(){ showBanner(false); });
 
@@ -783,6 +889,7 @@ $("signOutBtn").addEventListener("click", async function(){
   try { if (sb) await sb.auth.signOut(); } catch (e) {}
   me = null; myProfile = null; currentRoom = null;
   unsubscribe();
+  resetNav();
   showView("authView");
 });
 
@@ -908,7 +1015,7 @@ async function roomCard(room){
 }
 
 /* ---------- Chat screen ---------- */
-async function openRoom(room){
+async function openRoom(room, navMode){
   currentRoom = room;
   seenIds = new Set();
   lastDayLabel = null;
@@ -918,6 +1025,9 @@ async function openRoom(room){
   $("chatRoomSub").textContent = "Loading…";
   $("messages").innerHTML = "";
   showView("chatView");
+  // navMode "none": the caller already accounted for this room
+  // in the history stack (privacy re-open, create-room replace).
+  if (navMode !== "none") navPush({ type: "view", id: "chatView" });
   await loadMembers(room.id);
   await loadMessages(room.id);
   subscribe(room.id);
@@ -1191,14 +1301,8 @@ window.addEventListener("online", function(){
   if (subscribedRoomId) subscribe(subscribedRoomId);
 });
 
-$("backBtn").addEventListener("click", async function(){
-  if (recorder) finishRecording(false);
-  stopDictation();
-  clearPending();
-  unsubscribe();
-  currentRoom = null;
-  showView("roomsView");
-  await loadRooms();
+$("backBtn").addEventListener("click", function(){
+  if (!navBack()) leaveRoom();
 });
 
 var msgInput = $("msgInput");
@@ -1540,9 +1644,9 @@ async function removeMember(person){
 
 $("membersBtn").addEventListener("click", function(){
   renderMemberSheet();
-  $("sheetWrap").classList.add("show");
+  openSheetEl("sheetWrap");
 });
-$("sheetScrim").addEventListener("click", function(){ $("sheetWrap").classList.remove("show"); });
+$("sheetScrim").addEventListener("click", function(){ navCloseSheet("sheetWrap"); });
 
 /* Privacy toggle: one column on the room row. The database
    does the sealing (RLS) — this just flips the flag, then the
@@ -1559,8 +1663,8 @@ $("privacyToggle").addEventListener("change", async function(){
   }
   currentRoom.is_private = want;
   if (myRooms[currentRoom.id]) myRooms[currentRoom.id].is_private = want;
-  $("sheetWrap").classList.remove("show");
-  await openRoom(currentRoom);
+  navCloseSheet("sheetWrap");
+  await openRoom(currentRoom, "none");
 });
 
 $("addMembersBtn").addEventListener("click", function(){ openAddMembers(); });
@@ -1574,7 +1678,7 @@ function wireSheet(wrapId){
   var w = $(wrapId);
   if (!w) return;
   var scrim = w.querySelector(".scrim");
-  if (scrim) scrim.addEventListener("click", function(){ w.classList.remove("show"); });
+  if (scrim) scrim.addEventListener("click", function(){ navCloseSheet(wrapId); });
 }
 ["createRoomWrap","shareWrap","assignWrap","addMembersWrap"].forEach(wireSheet);
 
@@ -1601,7 +1705,7 @@ async function openCreateRoom(){
   var list = $("createMemberList");
   list.innerHTML = "";
   list.appendChild(el("div", "hint", "Loading…"));
-  $("createRoomWrap").classList.add("show");
+  openSheetEl("createRoomWrap");
   var res = await sb.from("profiles").select("id, display_name, is_bot").order("display_name");
   list.innerHTML = "";
   if (res.error) {
@@ -1634,7 +1738,7 @@ async function openCreateRoom(){
   });
 }
 $("newRoomBtn").addEventListener("click", openCreateRoom);
-$("createRoomCancel").addEventListener("click", function(){ $("createRoomWrap").classList.remove("show"); });
+$("createRoomCancel").addEventListener("click", function(){ navCloseSheet("createRoomWrap"); });
 $("createRoomSubmit").addEventListener("click", async function(){
   var name = $("createRoomName").value.trim();
   var errBox = $("createRoomError");
@@ -1659,9 +1763,14 @@ $("createRoomSubmit").addEventListener("click", async function(){
     });
     var memRes = await sb.from("memberships").insert(rows);
     if (memRes.error) throw memRes.error;
-    $("createRoomWrap").classList.remove("show");
+    // One gesture, two moves: the sheet closes and the new room
+    // opens. Swap the sheet's history layer for the room's
+    // (navReplaceTop) instead of pop + push, so a single back
+    // press from the room lands on the room list, not the sheet.
+    closeSheetEl("createRoomWrap");
+    navReplaceTop({ type: "view", id: "chatView" });
     await loadRooms();
-    await openRoom(room);
+    await openRoom(room, "none");
   } catch (err) {
     errBox.textContent = "Couldn't create the room: " + friendlyError(err);
     errBox.classList.remove("hidden");
@@ -1725,10 +1834,12 @@ async function loadPeople(){
     list.appendChild(empty);
   }
 }
-$("peopleBtn").addEventListener("click", loadPeople);
-$("peopleBackBtn").addEventListener("click", async function(){
-  showView("roomsView");
-  await loadRooms();
+$("peopleBtn").addEventListener("click", function(){
+  navPush({ type: "view", id: "peopleView" });
+  loadPeople();
+});
+$("peopleBackBtn").addEventListener("click", function(){
+  if (!navBack()) { showView("roomsView"); loadRooms(); }
 });
 
 /* ---------- Assign a person to rooms (owner only) ---------- */
@@ -1740,7 +1851,7 @@ async function openAssignSheet(person){
   var list = $("assignRoomList");
   list.innerHTML = "";
   list.appendChild(el("div", "hint", "Loading…"));
-  $("assignWrap").classList.add("show");
+  openSheetEl("assignWrap");
   var res = await sb.from("memberships").select("room_id").eq("user_id", person.id);
   if (!res.error && res.data) {
     res.data.forEach(function(r){ assignCurrent[r.room_id] = true; });
@@ -1778,7 +1889,7 @@ async function openAssignSheet(person){
     list.appendChild(row);
   });
 }
-$("assignCancel").addEventListener("click", function(){ $("assignWrap").classList.remove("show"); });
+$("assignCancel").addEventListener("click", function(){ navCloseSheet("assignWrap"); });
 $("assignSave").addEventListener("click", async function(){
   if (!assignPerson) return;
   var errBox = $("assignError");
@@ -1803,7 +1914,7 @@ $("assignSave").addEventListener("click", async function(){
         .eq("user_id", assignPerson.id).in("room_id", toRemove);
       if (delRes.error) throw delRes.error;
     }
-    $("assignWrap").classList.remove("show");
+    navCloseSheet("assignWrap");
     await loadPeople();
   } catch (err) {
     errBox.textContent = "Couldn't save: " + friendlyError(err);
@@ -1819,7 +1930,7 @@ async function openAddMembers(){
   var list = $("addMemberList");
   list.innerHTML = "";
   list.appendChild(el("div", "hint", "Loading…"));
-  $("addMembersWrap").classList.add("show");
+  openSheetEl("addMembersWrap");
   var res = await sb.from("profiles").select("id, display_name, is_bot").order("display_name");
   list.innerHTML = "";
   if (res.error) {
@@ -1865,7 +1976,7 @@ async function openAddMembers(){
     list.appendChild(row);
   });
 }
-$("addMembersCancel").addEventListener("click", function(){ $("addMembersWrap").classList.remove("show"); });
+$("addMembersCancel").addEventListener("click", function(){ navCloseSheet("addMembersWrap"); });
 
 /* ---------- Share / forward a message to another room ----------
    Available to everyone (not just JARVIS) while the SOURCE
@@ -1907,9 +2018,9 @@ function openShareSheet(m){
     })(r, row);
     list.appendChild(row);
   });
-  $("shareWrap").classList.add("show");
+  openSheetEl("shareWrap");
 }
-$("shareCancel").addEventListener("click", function(){ $("shareWrap").classList.remove("show"); });
+$("shareCancel").addEventListener("click", function(){ navCloseSheet("shareWrap"); });
 
 /* Copy a stored file into the target room's folder, keeping
    the same metadata. Tries the storage copy API first (one
@@ -1957,7 +2068,7 @@ async function doShare(targetRoom, btn){
     var res = await sb.from("messages").insert(payload);
     if (res.error) throw res.error;
     shareSource = null;
-    $("shareWrap").classList.remove("show");
+    navCloseSheet("shareWrap");
     alert("Shared to " + targetRoom.name + ".");
   } catch (err) {
     btn.disabled = false;
@@ -1979,7 +2090,7 @@ async function doShare(targetRoom, btn){
     showView("authView");
   }
   sb.auth.onAuthStateChange(function(event, session){
-    if (event === "SIGNED_OUT") { showView("authView"); }
+    if (event === "SIGNED_OUT") { resetNav(); showView("authView"); }
   });
 })();
 </script>
