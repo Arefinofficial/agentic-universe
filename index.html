@@ -665,9 +665,16 @@ try {
     opacity:0;pointer-events:none;z-index:3;
   }
   .reply-arrow svg{width:15px;height:15px}
-  /* Reaction chips under a bubble */
+  /* Reaction chips: Messenger-style — they hug the bubble's
+     bottom-right corner and overlap its edge. Messages with no
+     bubble (files, voice notes) keep the plain row underneath. */
   .reactions{display:flex;flex-wrap:wrap;gap:5px;margin:4px 2px 1px}
   .msg.mine .reactions{justify-content:flex-end}
+  .bubble{position:relative}
+  .bubble .reactions{position:absolute;bottom:-11px;margin:0;z-index:4;flex-wrap:nowrap}
+  .msg.theirs .bubble .reactions{left:calc(100% - 46px);right:auto}
+  .msg.mine .bubble .reactions{right:8px;left:auto}
+  .msg.has-reactions .bubble{margin-bottom:12px}
   .react-chip{
     display:inline-flex;align-items:center;gap:4px;font-size:12.5px;line-height:1;
     background:var(--surface);border:1px solid var(--line);border-radius:99px;
@@ -993,7 +1000,7 @@ const APP_NAME = "Arefin's Agentic Universe";
    the first number moves only for a ground-up rewrite. Keep
    this in step with the CACHE_NAME in sw.js and the version
    history in README.md. */
-const APP_VERSION = "1.7.1";
+const APP_VERSION = "1.7.2";
 
 /* ---------- PWA: real manifest + service worker ----------
    The manifest is a real file (manifest.webmanifest, linked in
@@ -2117,7 +2124,13 @@ $("replyBarClose").addEventListener("click", clearReply);
 function wireMessageGestures(m, wrap){
   // --- long-press → reactions ---
   var lpTimer = null, lpX = 0, lpY = 0, lpFiredAt = 0;
+  var activePtrs = 0;
   wrap.addEventListener("pointerdown", function(ev){
+    activePtrs++;
+    // A second finger — e.g. a multi-touch screenshot gesture —
+    // cancels any pending long-press: the reaction picker must
+    // never open from a multi-touch press.
+    if (activePtrs > 1) { lpCancel(); return; }
     if (ev.target.closest("button, a, input, textarea, select, video, audio")) return;
     lpX = ev.clientX; lpY = ev.clientY;
     lpTimer = setTimeout(function(){
@@ -2130,8 +2143,8 @@ function wireMessageGestures(m, wrap){
   wrap.addEventListener("pointermove", function(ev){
     if (lpTimer && (Math.abs(ev.clientX - lpX) > 10 || Math.abs(ev.clientY - lpY) > 10)) lpCancel();
   });
-  wrap.addEventListener("pointerup", lpCancel);
-  wrap.addEventListener("pointercancel", lpCancel);
+  wrap.addEventListener("pointerup", function(){ activePtrs = Math.max(0, activePtrs - 1); lpCancel(); });
+  wrap.addEventListener("pointercancel", function(){ activePtrs = 0; lpCancel(); });
   wrap.addEventListener("contextmenu", function(ev){
     // Android fires a context menu on long-press; swallow the
     // one that belongs to a press that just opened the picker.
@@ -2147,6 +2160,13 @@ function wireMessageGestures(m, wrap){
     // The popIn entry animation's fill would override the
     // inline transform used below — retire it on first touch.
     wrap.style.animation = "none";
+    if (ev.touches.length > 1) {
+      // Multi-touch (screenshot gestures and friends) is never
+      // a swipe-to-reply.
+      swiping = false; dx = 0;
+      wrap.style.transform = ""; arrow.style.opacity = "0";
+      return;
+    }
     var t = ev.touches[0];
     startX = t.clientX; startY = t.clientY;
     dx = 0; swiping = false;
@@ -2216,7 +2236,7 @@ function renderReactions(msgId){
   var old = wrap.querySelector(".reactions");
   if (old) old.remove();
   var rows = reactionsCache[msgId] || [];
-  if (!rows.length) return;
+  if (!rows.length) { wrap.classList.remove("has-reactions"); return; }
   var order = [], groups = {};
   rows.forEach(function(r){
     if (!groups[r.emoji]) { groups[r.emoji] = { count: 0, mine: false }; order.push(r.emoji); }
@@ -2233,7 +2253,14 @@ function renderReactions(msgId){
     })(emoji);
     box.appendChild(chip);
   });
-  wrap.appendChild(box);
+  var bubble = wrap.querySelector(".bubble");
+  if (bubble) {
+    bubble.appendChild(box);
+    wrap.classList.add("has-reactions");
+  } else {
+    wrap.appendChild(box);
+    wrap.classList.remove("has-reactions");
+  }
 }
 async function toggleReaction(msgId, emoji){
   if (!sb || !me) return;
