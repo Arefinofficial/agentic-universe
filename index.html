@@ -626,13 +626,13 @@ try {
     border-radius:9px;padding:6px 9px;margin-bottom:6px;font-size:13px;
     min-width:0;max-width:100%;overflow:hidden;cursor:pointer;
   }
-  /* v1.6.1: a long quoted line must never stretch the message
-     past the screen edge — the flex chain may shrink below the
-     quote's content size, so the quote truncates with "…". */
+  /* v1.6.1/1.6.2: a quoted message must never stretch the bubble
+     past the screen edge — the flex chain may shrink freely, and
+     the quote text wraps inside the bubble (max 2 lines). */
   .msg{min-width:0}
   .bubble{min-width:0}
   .msg-quote .qname{font-weight:700;font-size:12.5px;color:var(--accent-2)}
-  .msg-quote .qbody{color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+  .msg-quote .qbody{color:var(--muted);margin-top:1px;white-space:normal;word-break:break-word;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
   .msg.mine .msg-quote{background:rgba(0,0,0,.14)}
   .msg.mine .msg-quote .qname{color:var(--accent-ink)}
   .msg.mine .msg-quote .qbody{color:inherit;opacity:.72}
@@ -972,7 +972,7 @@ const APP_NAME = "Arefin's Agentic Universe";
    the first number moves only for a ground-up rewrite. Keep
    this in step with the CACHE_NAME in sw.js and the version
    history in README.md. */
-const APP_VERSION = "1.6.1";
+const APP_VERSION = "1.6.2";
 
 /* ---------- PWA: real manifest + service worker ----------
    The manifest is a real file (manifest.webmanifest, linked in
