@@ -555,6 +555,26 @@ try {
     font-size:12.5px;font-weight:700;padding:7px 14px;border-radius:999px;
     box-shadow:0 6px 18px rgba(0,0,0,.35);animation:popIn .2s both;
   }
+  /* Scroll-to-latest arrow: appears bottom-centre whenever the
+     reader is up in history (the new-message pill takes its
+     place when fresh messages are waiting). */
+  .scroll-down-btn{
+    position:absolute;left:50%;transform:translateX(-50%);bottom:86px;z-index:30;
+    width:38px;height:38px;border-radius:50%;display:grid;place-items:center;
+    background:var(--surface-2);color:var(--text);border:1px solid var(--line);
+    cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.35);animation:popIn .2s both;
+  }
+  /* Earned member titles (v1.7) — named badges beside a member's
+     name, never numbered ranks. */
+  .title-badge{
+    font-size:10px;font-weight:700;color:var(--accent-2);white-space:nowrap;
+    background:var(--surface-2);border:1px solid var(--line);
+    padding:2px 7px;border-radius:999px;
+  }
+  .title-badge.top{
+    background:linear-gradient(135deg,var(--accent),#df8f2e);
+    color:var(--accent-ink);border:none;
+  }
   /* Small reply button beside every message — for anyone who
      can't (or doesn't want to) use the swipe gesture. */
   .reply-btn{
@@ -784,6 +804,7 @@ try {
   </div>
   <div id="messages"></div>
   <button id="newMsgPill" class="new-msg-pill hidden" type="button">↓ 1 new message</button>
+  <button id="scrollDownBtn" class="scroll-down-btn hidden" type="button" aria-label="Go to the latest messages"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></button>
   <div id="attachChip" class="attach-chip hidden">
     <div class="chip-icon" id="chipIcon">FILE</div>
     <div class="chip-meta">
@@ -972,7 +993,7 @@ const APP_NAME = "Arefin's Agentic Universe";
    the first number moves only for a ground-up rewrite. Keep
    this in step with the CACHE_NAME in sw.js and the version
    history in README.md. */
-const APP_VERSION = "1.6.3";
+const APP_VERSION = "1.7";
 
 /* ---------- PWA: real manifest + service worker ----------
    The manifest is a real file (manifest.webmanifest, linked in
@@ -1174,11 +1195,24 @@ function showNewMsgPill(){
   if (!pill) return;
   pill.textContent = "↓ " + unseenCount + (unseenCount === 1 ? " new message" : " new messages");
   pill.classList.remove("hidden");
+  updateScrollDownBtn();
 }
 function hideNewMsgPill(){
   unseenCount = 0;
   var pill = $("newMsgPill");
   if (pill) pill.classList.add("hidden");
+  updateScrollDownBtn();
+}
+/* The down-arrow shows whenever the reader is well above the
+   latest message and no new-message pill is on screen. */
+function updateScrollDownBtn(){
+  var btn = $("scrollDownBtn");
+  if (!btn) return;
+  var box = $("messages");
+  var pill = $("newMsgPill");
+  var pillShown = !!(pill && !pill.classList.contains("hidden"));
+  var dist = box ? (box.scrollHeight - box.scrollTop - box.clientHeight) : 0;
+  btn.classList.toggle("hidden", !(currentRoom && !pillShown && dist > 240));
 }
 function fitApp(){
   var vv = window.visualViewport;
@@ -1795,6 +1829,7 @@ async function openRoom(room, navMode){
   // in the history stack (privacy re-open, create-room replace).
   if (navMode !== "none") navPush({ type: "view", id: "chatView" });
   await loadMembers(room.id);
+  await loadRoomTitles(room.id);
   await loadMessages(room.id);
   subscribe(room.id);
   // Opening a room marks it read up to the newest message seen.
@@ -1824,6 +1859,64 @@ async function loadMembers(roomId){
 
 function profileOf(userId){
   return roomMembers[userId] || { id: userId, display_name: "Member", is_bot: false };
+}
+
+/* Earned member titles for the open room (v1.7) — named badges,
+   never numbered ranks:
+   Top Contributor   = most messages in the room;
+   Conversation Starter = most conversation starts (the first
+     message after a quiet gap of 30+ minutes);
+   Engagement Bringer = most replies received from others.
+   Bots never earn titles, and one member holds at most one. */
+var roomTitles = {};
+async function loadRoomTitles(roomId){
+  roomTitles = {};
+  if (!sb) return;
+  try {
+    var counts = {}, starts = {}, repliesGot = {}, authorById = {};
+    var from = 0, prevTime = 0;
+    while (true) {
+      var res = await sb.from("messages")
+        .select("id,sender_id,created_at,reply_to")
+        .eq("room_id", roomId)
+        .order("created_at", { ascending: true })
+        .range(from, from + 999);
+      if (res.error || !res.data || !res.data.length) break;
+      res.data.forEach(function(m){
+        counts[m.sender_id] = (counts[m.sender_id] || 0) + 1;
+        authorById[m.id] = m.sender_id;
+        var t = new Date(m.created_at).getTime();
+        if (prevTime && (t - prevTime) >= 30 * 60 * 1000)
+          starts[m.sender_id] = (starts[m.sender_id] || 0) + 1;
+        prevTime = t;
+        if (m.reply_to && authorById[m.reply_to]) {
+          var a = authorById[m.reply_to];
+          if (a !== m.sender_id) repliesGot[a] = (repliesGot[a] || 0) + 1;
+        }
+      });
+      if (res.data.length < 1000) break;
+      from += 1000;
+    }
+    var taken = {};
+    function award(metric, min, title){
+      var best = null, bestVal = 0;
+      Object.keys(metric).forEach(function(uid){
+        if (taken[uid] || profileOf(uid).is_bot) return;
+        if (metric[uid] > bestVal) { bestVal = metric[uid]; best = uid; }
+      });
+      if (best && bestVal >= min) { roomTitles[best] = title; taken[best] = true; }
+    }
+    award(counts, 10, "top");
+    award(starts, 2, "starter");
+    award(repliesGot, 2, "bringer");
+  } catch (e) { /* titles are decoration — never break the room */ }
+}
+function titleBadgeEl(senderId){
+  var t = roomTitles[senderId];
+  if (!t || profileOf(senderId).is_bot) return null;
+  if (t === "top") return el("span", "title-badge top", "🏆 Top Contributor");
+  if (t === "starter") return el("span", "title-badge", "💬 Conversation Starter");
+  return el("span", "title-badge", "🔥 Engagement Bringer");
 }
 
 async function loadMessages(roomId){
@@ -1876,6 +1969,8 @@ function appendMessage(m, batch){
     s.appendChild(personAvatarEl(prof, "chat-avatar"));
     s.appendChild(document.createTextNode(prof.display_name));
     if (prof.is_bot) s.appendChild(el("span", "ai-badge", "AI"));
+    var titleB = titleBadgeEl(m.sender_id);
+    if (titleB) s.appendChild(titleB);
     wrap.appendChild(s);
   }
   if (m.attachment_path) wrap.appendChild(buildAttachment(m));
@@ -2318,10 +2413,16 @@ $("messages").addEventListener("scroll", function(){
   var box = $("messages");
   pinnedToBottom = (box.scrollHeight - box.scrollTop - box.clientHeight) < 90;
   if (pinnedToBottom) hideNewMsgPill();
+  updateScrollDownBtn();
 });
 $("newMsgPill").addEventListener("click", function(){
   hideNewMsgPill();
   scrollToBottom();
+});
+$("scrollDownBtn").addEventListener("click", function(){
+  hideNewMsgPill();
+  scrollToBottom();
+  updateScrollDownBtn();
 });
 
 /* ============================================================
@@ -2372,7 +2473,7 @@ $("roomsMenuBtn").addEventListener("click", function(){
 $("chatMenuBtn").addEventListener("click", function(){
   openTopMenu([
     { label: "Search in this room", action: toggleChatSearch },
-    { label: "Room members", action: function(){ renderMemberSheet(); openSheetEl("sheetWrap"); } }
+    { label: "Room members", action: function(){ renderMemberSheet(); openSheetEl("sheetWrap"); if (currentRoom) loadRoomTitles(currentRoom.id).then(function(){ renderMemberSheet(); }); } }
   ]);
 });
 function toggleRoomSearch(){
@@ -2944,6 +3045,8 @@ function renderMemberSheet(){
     var nm = el("div", "mname");
     nm.appendChild(document.createTextNode(p.display_name + (me && p.id === me.id ? " (you)" : "")));
     if (p.is_bot) nm.appendChild(el("span", "ai-badge", "AI"));
+    var titleB2 = titleBadgeEl(p.id);
+    if (titleB2) nm.appendChild(titleB2);
     meta.appendChild(nm);
     if (p.username) meta.appendChild(el("div", "uname", "@" + p.username));
     meta.appendChild(el("div", "mrole", p.is_bot ? "Assistant" : (p.role === "admin" ? "Admin" : "Member")));
