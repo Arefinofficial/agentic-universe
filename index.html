@@ -12,6 +12,16 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+/* Theme: apply the saved theme to <html data-theme> before the
+   stylesheet below is even parsed, so the first paint is already
+   in the right colours — no amber flash for mono/ocean/violet
+   users. The theme sheet in the app rewrites this value. */
+try {
+  var savedTheme = window.localStorage.getItem("au_theme");
+  if (savedTheme) document.documentElement.dataset.theme = savedTheme;
+} catch (e) { /* private mode etc. — default theme applies */ }
+</script>
 <style>
   :root{
     --bg:#0e0e12;
@@ -34,6 +44,80 @@
     --app-h: 100dvh;
     --app-top: 0px;
   }
+  /* ---------- themes ----------
+     The :root values above ARE the default "amber" theme.
+     Each other theme only re-points the same variables (plus
+     the few gradients/glows that hard-code the amber stops —
+     re-pointed at the accent variables so they follow along).
+     --danger is deliberately NOT themed: red means the same
+     thing in every theme. The picker lives in the rooms
+     topbar (palette button); the choice is per-device, saved
+     in localStorage "au_theme" and applied by the tiny script
+     in <head> before first paint. */
+  html[data-theme="mono"]{
+    --bg:#000000; --bg-soft:#0a0a0a; --surface:#101010; --surface-2:#1a1a1a;
+    --line:#262626; --text:#ffffff; --muted:#a8a8a8; --faint:#6e6e6e;
+    --accent:#ffffff; --accent-2:#f5f5f5; --accent-ink:#000000;
+  }
+  html[data-theme="ocean"]{
+    --bg:#0a111f; --bg-soft:#0e1830; --surface:#12203c; --surface-2:#182a4d;
+    --line:#1f3355; --text:#eaf2ff; --muted:#93a7c9; --faint:#5f7396;
+    --accent:#4da3ff; --accent-2:#8fc2ff; --accent-ink:#06121f;
+  }
+  html[data-theme="violet"]{
+    --bg:#120e1e; --bg-soft:#181128; --surface:#1f1736; --surface-2:#291e47;
+    --line:#2e2350; --text:#f2edff; --muted:#ada3cc; --faint:#6f6395;
+    --accent:#b18cff; --accent-2:#cdb2ff; --accent-ink:#170b2e;
+  }
+  html[data-theme="mono"] body{
+    background:
+      radial-gradient(120% 60% at 85% -10%, rgba(255,255,255,.07), transparent 60%),
+      radial-gradient(90% 50% at -10% 110%, rgba(255,255,255,.04), transparent 55%),
+      var(--bg);
+  }
+  html[data-theme="ocean"] body{
+    background:
+      radial-gradient(120% 60% at 85% -10%, rgba(77,163,255,.14), transparent 60%),
+      radial-gradient(90% 50% at -10% 110%, rgba(77,163,255,.07), transparent 55%),
+      var(--bg);
+  }
+  html[data-theme="violet"] body{
+    background:
+      radial-gradient(120% 60% at 85% -10%, rgba(177,140,255,.14), transparent 60%),
+      radial-gradient(90% 50% at -10% 110%, rgba(177,140,255,.07), transparent 55%),
+      var(--bg);
+  }
+  html[data-theme="mono"] .topbar, html[data-theme="ocean"] .topbar, html[data-theme="violet"] .topbar,
+  html[data-theme="mono"] .composer, html[data-theme="ocean"] .composer, html[data-theme="violet"] .composer,
+  html[data-theme="mono"] .rec-bar, html[data-theme="ocean"] .rec-bar, html[data-theme="violet"] .rec-bar{
+    background:color-mix(in srgb, var(--bg) 84%, transparent);
+  }
+  html[data-theme="mono"] .btn, html[data-theme="ocean"] .btn, html[data-theme="violet"] .btn,
+  html[data-theme="mono"] .msg.mine .bubble, html[data-theme="ocean"] .msg.mine .bubble, html[data-theme="violet"] .msg.mine .bubble,
+  html[data-theme="mono"] .send-btn, html[data-theme="ocean"] .send-btn, html[data-theme="violet"] .send-btn,
+  html[data-theme="mono"] .msg.mine .voice-player, html[data-theme="ocean"] .msg.mine .voice-player, html[data-theme="violet"] .msg.mine .voice-player{
+    background:linear-gradient(135deg,var(--accent-2),var(--accent));
+  }
+  html[data-theme="mono"] .btn, html[data-theme="ocean"] .btn, html[data-theme="violet"] .btn,
+  html[data-theme="mono"] .send-btn, html[data-theme="ocean"] .send-btn, html[data-theme="violet"] .send-btn,
+  html[data-theme="mono"] .msg.mine .bubble, html[data-theme="ocean"] .msg.mine .bubble, html[data-theme="violet"] .msg.mine .bubble{
+    box-shadow:0 8px 22px rgba(0,0,0,.35);
+  }
+  /* theme picker rows */
+  .theme-row{
+    display:flex;align-items:center;gap:12px;width:100%;text-align:left;
+    background:var(--surface);border:1px solid var(--line);border-radius:15px;
+    padding:13px 14px;margin-bottom:9px;transition:transform .12s, border-color .12s;
+  }
+  .theme-row:active{transform:scale(.985)}
+  .theme-row .tname{font-weight:700;font-size:15px;flex:1;min-width:0}
+  .theme-row .tdesc{font-weight:500;font-size:12.5px;color:var(--muted);margin-top:1px}
+  .theme-dots{display:flex;gap:5px;flex:none}
+  .theme-dots i{width:16px;height:16px;border-radius:50%;border:1px solid var(--line);display:block}
+  .theme-row .check{flex:none;color:var(--accent);display:none}
+  .theme-row .check svg{width:19px;height:19px}
+  .theme-row.active{border-color:var(--accent)}
+  .theme-row.active .check{display:block}
   *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{height:100%}
   body{
@@ -53,7 +137,11 @@
   .hidden{display:none !important}
   .version-label{
     text-align:center;color:var(--faint);font-size:12px;letter-spacing:.05em;
-    padding:10px 0 calc(10px + var(--safe-b));flex:none;
+    padding:10px 0 4px;flex:none;
+  }
+  .dev-credit{
+    text-align:center;color:var(--faint);font-size:11.5px;letter-spacing:.04em;
+    padding:0 0 calc(12px + var(--safe-b));flex:none;
   }
   .view{position:fixed;inset:0;top:var(--app-top);height:var(--app-h);display:flex;flex-direction:column;max-width:560px;margin:0 auto;background:transparent}
   @media(min-width:600px){ .view{border-left:1px solid var(--line);border-right:1px solid var(--line)} }
@@ -65,7 +153,7 @@
   .btn{
     display:inline-flex;align-items:center;justify-content:center;gap:8px;
     background:linear-gradient(135deg,var(--accent),#e08c2e);color:var(--accent-ink);
-    font-weight:700;border-radius:14px;padding:13px 18px;width:100%;
+    font-weight:700;border-radius:14px;padding:10px 14px;width:100%;
     box-shadow:0 8px 22px rgba(242,165,74,.25);transition:transform .12s, box-shadow .12s, opacity .12s;
   }
   .btn:active{transform:scale(.98)}
@@ -132,13 +220,14 @@
   .topbar h2{font-size:19px;font-weight:800;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .topbar .sub{font-size:12.5px;color:var(--muted);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .icon-btn{
-    width:40px;height:40px;border-radius:13px;display:grid;place-items:center;flex:none;
+    width:34px;height:34px;border-radius:11px;display:grid;place-items:center;flex:none;
     background:var(--surface);border:1px solid var(--line);color:var(--text);transition:transform .12s;
+    position:relative;
   }
   .icon-btn:active{transform:scale(.94)}
-  .icon-btn svg{width:20px;height:20px}
+  .icon-btn svg{width:19px;height:19px}
   .wordmark{font-size:22px;font-weight:800;letter-spacing:-.02em}
-  .wordmark span{color:var(--accent)}
+  .wordmark .wm-dot{color:var(--accent)}
 
   /* ---------- room list ---------- */
   #roomList{flex:1;overflow-y:auto;padding:14px 14px calc(20px + var(--safe-b))}
@@ -193,19 +282,19 @@
   }
   .composer textarea:focus{border-color:rgba(242,165,74,.55)}
   .send-btn{
-    width:44px;height:44px;border-radius:15px;flex:none;display:grid;place-items:center;
+    width:34px;height:34px;border-radius:50%;flex:none;display:grid;place-items:center;
     background:linear-gradient(135deg,var(--accent),#e08c2e);color:var(--accent-ink);
-    box-shadow:0 6px 16px rgba(242,165,74,.3);transition:transform .12s;
+    box-shadow:0 3px 9px rgba(0,0,0,.28);transition:transform .12s;
   }
-  .send-btn:active{transform:scale(.92)}
-  .send-btn svg{width:20px;height:20px}
+  .send-btn:active{transform:scale(.94)}
+  .send-btn svg{width:16px;height:16px}
   .tool-btn{
-    width:44px;height:44px;border-radius:15px;flex:none;display:grid;place-items:center;
+    width:34px;height:34px;border-radius:12px;flex:none;display:grid;place-items:center;
     background:var(--surface);border:1px solid var(--line);color:var(--muted);
     transition:transform .12s, color .12s, background .12s;
   }
   .tool-btn:active{transform:scale(.92)}
-  .tool-btn svg{width:21px;height:21px}
+  .tool-btn svg{width:18px;height:18px}
   .tool-btn.active{
     color:var(--accent-ink);background:linear-gradient(135deg,var(--accent-2),var(--accent));
     border-color:transparent;animation:pulse 1.4s infinite;
@@ -353,19 +442,32 @@
   }
   /* The owner's own icon at the top of the room list — a
      plain button wrapped around an .avatar box. */
-  .my-icon-btn{flex:none;padding:0;background:none;border-radius:15px}
-  .my-icon-btn .avatar{width:42px;height:42px;border-radius:15px;font-size:15px}
+  .my-icon-btn{flex:none;padding:0;background:none;border-radius:12px}
+  .my-icon-btn .avatar{width:34px;height:34px;border-radius:12px;font-size:13px}
   #roomsTitle.owner-tappable{cursor:pointer}
   /* The big preview at the top of the icon sheet. */
   .icon-preview{display:flex;justify-content:center;margin:4px 0 16px}
   .icon-preview .avatar{width:84px;height:84px;border-radius:26px;font-size:30px}
-  /* Unread pill on a room card (amber, like the rest of the app) */
+  /* Unread badge on a room card: just the count in a small
+     circle ("9+" above nine) — no words. */
   .unread-pill{
-    flex:none;align-self:center;font-size:11.5px;font-weight:800;color:var(--accent-ink);
+    flex:none;align-self:center;font-size:11px;font-weight:800;color:var(--accent-ink);
     background:linear-gradient(135deg,var(--accent-2),var(--accent));
-    padding:5px 10px;border-radius:99px;box-shadow:0 4px 12px rgba(242,165,74,.3);
-    white-space:nowrap;
+    min-width:20px;height:20px;border-radius:999px;padding:0 5px;
+    display:inline-flex;align-items:center;justify-content:center;
+    box-shadow:0 4px 12px rgba(0,0,0,.25);white-space:nowrap;
   }
+  /* "Someone new is here" dot (owner): on the Members button
+     and next to a not-yet-seen person's icon in the Members
+     view. Red in every theme — it means the same thing. */
+  .member-dot{
+    position:absolute;top:5px;right:5px;width:8px;height:8px;border-radius:50%;
+    background:var(--danger);pointer-events:none;z-index:2;
+  }
+  .avatar-wrap{position:relative;flex:none;display:inline-block}
+  .avatar-wrap .member-dot{top:-2px;right:-2px}
+  /* @username line under a display name in member lists */
+  .uname{color:var(--accent-2);font-size:12.5px;margin-top:1px}
   .row-x{
     flex:none;width:32px;height:32px;border-radius:11px;display:grid;place-items:center;
     background:var(--surface-2);color:var(--danger);
@@ -408,6 +510,80 @@
   }
   .share-btn svg{width:13px;height:13px}
   .share-btn:active{color:var(--accent)}
+
+  /* ---------- v1.5: mentions, quotes, reactions, swipe ---------- */
+  #messages{overflow-x:hidden}
+  .msg{position:relative}
+  /* @username inside a message body */
+  .mention{color:var(--accent);font-weight:700}
+  .msg.mine .mention{color:inherit;font-weight:800;text-decoration:underline}
+  /* The composer sits in an anchor wrapper so the @-mention
+     menu can float directly above it, whatever its height. */
+  .composer-anchor{position:relative;flex:none}
+  .mention-menu{
+    position:absolute;left:8px;right:8px;bottom:100%;margin-bottom:6px;z-index:40;
+    background:var(--bg-soft);border:1px solid var(--line);border-radius:16px;
+    padding:6px;box-shadow:0 14px 34px rgba(0,0,0,.4);
+    max-height:264px;overflow-y:auto;animation:popIn .18s both;
+  }
+  .mention-row{
+    display:flex;align-items:center;gap:10px;width:100%;text-align:left;
+    padding:7px 9px;border-radius:11px;
+  }
+  .mention-row:active{background:var(--surface)}
+  .mention-row .avatar{width:34px;height:34px;border-radius:11px;font-size:13px}
+  .mention-row .mm-name{font-weight:700;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mention-row .mm-user{color:var(--muted);font-size:12.5px}
+  /* Reply bar above the composer */
+  .reply-bar{
+    display:flex;align-items:center;gap:11px;margin:10px 12px 0;
+    background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--accent);
+    border-radius:13px;padding:8px 9px 8px 12px;animation:popIn .2s both;
+  }
+  .reply-bar .rb-meta{flex:1;min-width:0}
+  .reply-bar .rb-name{font-size:13px;font-weight:700;color:var(--accent-2)}
+  .reply-bar .rb-snippet{
+    font-size:13px;color:var(--muted);margin-top:1px;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  /* The quoted message inside a bubble */
+  .msg-quote{
+    background:rgba(0,0,0,.16);border-left:3px solid var(--accent);
+    border-radius:9px;padding:6px 9px;margin-bottom:6px;font-size:13px;
+  }
+  .msg-quote .qname{font-weight:700;font-size:12.5px;color:var(--accent-2)}
+  .msg-quote .qbody{color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+  .msg.mine .msg-quote{background:rgba(0,0,0,.14)}
+  .msg.mine .msg-quote .qname{color:var(--accent-ink)}
+  .msg.mine .msg-quote .qbody{color:inherit;opacity:.72}
+  .msg > .msg-quote{align-self:stretch}
+  /* Swipe-to-reply arrow, revealed at the bubble's left edge */
+  .reply-arrow{
+    position:absolute;left:0;top:50%;transform:translate(-50%,-50%);
+    width:28px;height:28px;border-radius:50%;display:grid;place-items:center;
+    background:var(--surface-2);border:1px solid var(--line);color:var(--muted);
+    opacity:0;pointer-events:none;z-index:3;
+  }
+  .reply-arrow svg{width:15px;height:15px}
+  /* Reaction chips under a bubble */
+  .reactions{display:flex;flex-wrap:wrap;gap:5px;margin:4px 2px 1px}
+  .msg.mine .reactions{justify-content:flex-end}
+  .react-chip{
+    display:inline-flex;align-items:center;gap:4px;font-size:12.5px;line-height:1;
+    background:var(--surface);border:1px solid var(--line);border-radius:99px;
+    padding:4px 8px;color:var(--text);transition:transform .12s;
+  }
+  .react-chip:active{transform:scale(.93)}
+  .react-chip.mine{border-color:var(--accent);color:var(--accent)}
+  /* Reaction picker sheet */
+  .react-grid{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;margin-bottom:14px}
+  .react-emoji{
+    font-size:26px;width:52px;height:52px;border-radius:16px;flex:none;
+    background:var(--surface);border:1px solid var(--line);display:grid;place-items:center;
+    transition:transform .12s;
+  }
+  .react-emoji:active{transform:scale(.92)}
+  .react-emoji.mine{border-color:var(--accent)}
 </style>
 </head>
 <body>
@@ -468,6 +644,7 @@
     <p class="auth-switch" id="authSwitchText">New here? <button type="button" id="switchMode">Create an account</button></p>
   </div>
   <div class="version-label" id="versionLabelAuth"></div>
+  <div class="dev-credit">Developed by Arefin Rahman · AREFIN CO.</div>
 </section>
 
 <!-- ===================== ROOM LIST ===================== -->
@@ -478,8 +655,12 @@
       <div class="wordmark" id="wordmark">Arefin's Agentic Universe<span>.</span></div>
       <div class="sub" id="roomsSub">Your rooms</div>
     </div>
+    <button class="icon-btn" id="themeBtn" title="Theme" aria-label="Change theme">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22a10 10 0 1 1 10-10c0 2.2-1.8 3.5-3.5 3.5h-2.3a2.5 2.5 0 0 0-1.9 4.1c.3.4.5.8.5 1.2 0 .7-.6 1.2-1.3 1.2H12z"/><circle cx="7.5" cy="10.5" r="1.15" fill="currentColor" stroke="none"/><circle cx="12" cy="7.5" r="1.15" fill="currentColor" stroke="none"/><circle cx="16.5" cy="10.5" r="1.15" fill="currentColor" stroke="none"/></svg>
+    </button>
     <button class="icon-btn hidden" id="peopleBtn" title="All members" aria-label="All members">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      <span class="member-dot hidden" id="peopleDot"></span>
     </button>
     <button class="icon-btn" id="signOutBtn" title="Sign out" aria-label="Sign out">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
@@ -490,6 +671,7 @@
   </div>
   <div id="roomList"></div>
   <div class="version-label" id="versionLabelRooms"></div>
+  <div class="dev-credit">Developed by Arefin Rahman · AREFIN CO.</div>
 </section>
 
 <!-- ===================== ALL MEMBERS (owner) ===================== -->
@@ -543,11 +725,22 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2" fill="currentColor" stroke="none"/></svg>
     </button>
   </div>
+  <div id="replyBar" class="reply-bar hidden">
+    <div class="rb-meta">
+      <div class="rb-name" id="replyBarName"></div>
+      <div class="rb-snippet" id="replyBarSnippet"></div>
+    </div>
+    <button type="button" class="chip-x" id="replyBarClose" aria-label="Cancel reply">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+  </div>
+  <div class="composer-anchor">
+  <div id="mentionMenu" class="mention-menu hidden"></div>
   <form class="composer" id="composer">
     <button class="tool-btn" id="attachBtn" type="button" aria-label="Attach a file">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
     </button>
-    <textarea id="msgInput" rows="1" placeholder="Message…" maxlength="4000" aria-label="Message"></textarea>
+    <textarea id="msgInput" rows="1" placeholder="" maxlength="4000" aria-label="Message"></textarea>
     <button class="tool-btn hidden" id="dictateBtn" type="button" aria-label="Dictate — speak and see the words appear">
       <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="3" y="10" width="2.6" height="4" rx="1.3"/><rect x="8" y="7" width="2.6" height="10" rx="1.3"/><rect x="13" y="4" width="2.6" height="16" rx="1.3"/><rect x="18" y="8" width="2.6" height="8" rx="1.3"/></svg>
     </button>
@@ -555,6 +748,7 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2" fill="currentColor" stroke="none"/></svg>
     </button>
   </form>
+  </div>
   <input type="file" id="fileInput" class="hidden">
 </section>
 
@@ -617,6 +811,14 @@
     <h3 id="assignTitle">Assign rooms</h3>
     <p class="hint">Tick the rooms this person belongs in, then save.</p>
     <div id="assignError" class="error-box hidden"></div>
+    <div class="field">
+      <label for="assignUsername">Username</label>
+      <input id="assignUsername" type="text" placeholder="@username" autocapitalize="none" autocomplete="off" spellcheck="false" maxlength="21">
+    </div>
+    <div id="assignUsernameError" class="error-box hidden"></div>
+    <div id="assignUsernameNote" class="notice-box hidden"></div>
+    <button class="btn btn-ghost" id="assignSaveUsername" type="button" style="margin-bottom:16px">Save username</button>
+    <div class="group-label">Rooms</div>
     <div id="assignRoomList"></div>
     <button class="btn" id="assignSave" type="button" style="margin-top:16px">Save</button>
     <button class="btn btn-ghost" id="assignCancel" type="button" style="margin-top:9px">Cancel</button>
@@ -649,6 +851,28 @@
   </div>
 </div>
 
+<!-- ===================== REACTION PICKER ===================== -->
+<div id="reactWrap" class="sheet-wrap">
+  <div class="scrim"></div>
+  <div class="sheet">
+    <h3>React</h3>
+    <p class="hint">Tap an emoji to react — tap it again to take it back.</p>
+    <div id="reactGrid" class="react-grid"></div>
+    <button class="btn btn-ghost" id="reactCancel" type="button">Cancel</button>
+  </div>
+</div>
+
+<!-- ===================== THEME PICKER ===================== -->
+<div id="themeWrap" class="sheet-wrap">
+  <div class="scrim"></div>
+  <div class="sheet">
+    <h3>Theme</h3>
+    <p class="hint">Pick a look — it applies instantly and is remembered on this device.</p>
+    <div id="themeList"></div>
+    <button class="btn btn-ghost" id="themeCancel" type="button" style="margin-top:6px">Done</button>
+  </div>
+</div>
+
 <script>
 /* ============================================================
    CONFIG — the owner edits these three values during setup.
@@ -663,7 +887,7 @@ const APP_NAME = "Arefin's Agentic Universe";
    the first number moves only for a ground-up rewrite. Keep
    this in step with the CACHE_NAME in sw.js and the version
    history in README.md. */
-const APP_VERSION = "1.4.1";
+const APP_VERSION = "1.5";
 
 /* ---------- PWA: real manifest + service worker ----------
    The manifest is a real file (manifest.webmanifest, linked in
@@ -683,10 +907,115 @@ document.getElementById("splashName").textContent = APP_NAME;
 document.getElementById("versionLabelAuth").textContent = "v" + APP_VERSION;
 document.getElementById("versionLabelRooms").textContent = "v" + APP_VERSION;
 document.getElementById("wordmark").innerHTML = "";
-document.getElementById("wordmark").appendChild(document.createTextNode(APP_NAME));
+var wmText = document.createElement("span");
+wmText.id = "wordmarkText";
+wmText.textContent = APP_NAME;
+document.getElementById("wordmark").appendChild(wmText);
 var wmDot = document.createElement("span");
+wmDot.className = "wm-dot";
 wmDot.textContent = ".";
 document.getElementById("wordmark").appendChild(wmDot);
+
+/* ============================================================
+   THEMES (v1.5)
+   The look is a set of CSS variables on <html data-theme>;
+   the :root values are the default "amber" theme. Picking a
+   theme here just re-points the attribute and remembers the
+   choice in localStorage ("au_theme") — the tiny script in
+   <head> applies it before first paint on the next load, so
+   there is never a flash of the wrong colours.
+   ============================================================ */
+var THEMES = [
+  { id: "amber",  name: "Amber",  desc: "Warm charcoal & amber — the original", dots: ["#15151b", "#f2a54a", "#f4f1ea"] },
+  { id: "mono",   name: "Mono",   desc: "Pure black & white",                    dots: ["#000000", "#ffffff", "#a8a8a8"] },
+  { id: "ocean",  name: "Ocean",  desc: "Deep blue, calm and cool",              dots: ["#0a111f", "#4da3ff", "#eaf2ff"] },
+  { id: "violet", name: "Violet", desc: "Dark purple, soft glow",                dots: ["#120e1e", "#b18cff", "#f2edff"] }
+];
+function currentTheme(){
+  var t = null;
+  try { t = window.localStorage.getItem("au_theme"); } catch (e) {}
+  return t || "amber";
+}
+function applyTheme(id){
+  document.documentElement.dataset.theme = id;
+  try { window.localStorage.setItem("au_theme", id); } catch (e) {}
+}
+function renderThemeList(){
+  var list = $("themeList");
+  list.innerHTML = "";
+  var active = currentTheme();
+  THEMES.forEach(function(t){
+    var row = el("button", "theme-row" + (t.id === active ? " active" : ""));
+    row.type = "button";
+    var dots = el("span", "theme-dots");
+    t.dots.forEach(function(c){
+      var d = document.createElement("i");
+      d.style.background = c;
+      dots.appendChild(d);
+    });
+    row.appendChild(dots);
+    var meta = el("span", "tname");
+    meta.appendChild(document.createTextNode(t.name));
+    meta.appendChild(el("div", "tdesc", t.desc));
+    row.appendChild(meta);
+    var check = el("span", "check");
+    check.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
+    row.appendChild(check);
+    (function(theme){
+      row.addEventListener("click", function(){
+        applyTheme(theme.id);
+        navCloseSheet("themeWrap");
+      });
+    })(t);
+    list.appendChild(row);
+  });
+}
+$("themeBtn").addEventListener("click", function(){
+  renderThemeList();
+  openSheetEl("themeWrap");
+});
+$("themeCancel").addEventListener("click", function(){ navCloseSheet("themeWrap"); });
+
+/* ---------- Animated wordmark (v1.5) ----------
+   Once per page load, the first time the room list shows:
+   the full name rests a moment, erases itself letter by
+   letter, and re-types as the short "AAU" — then settles
+   (the accent dot stays for the name, steps aside while the
+   short form types, and returns at the end). Pure theatre;
+   if the user leaves the room list mid-animation it simply
+   completes instantly instead of fighting them. */
+var wordmarkAnimated = false;
+function animateWordmarkOnce(){
+  if (wordmarkAnimated) return;
+  wordmarkAnimated = true;
+  var full = APP_NAME, short = "AAU";
+  function settled(){
+    wmText.textContent = short;
+    wmDot.style.visibility = "visible";
+  }
+  setTimeout(function(){
+    if ($("roomsView").classList.contains("hidden")) { settled(); return; }
+    var i = full.length;
+    var erase = setInterval(function(){
+      if ($("roomsView").classList.contains("hidden")) { clearInterval(erase); settled(); return; }
+      i--;
+      wmText.textContent = full.slice(0, Math.max(0, i));
+      if (i > 0) return;
+      clearInterval(erase);
+      wmDot.style.visibility = "hidden";
+      var j = 0;
+      var type = setInterval(function(){
+        if ($("roomsView").classList.contains("hidden")) { clearInterval(type); settled(); return; }
+        j++;
+        wmText.textContent = short.slice(0, j);
+        if (j >= short.length) {
+          clearInterval(type);
+          wmDot.style.visibility = "visible";
+        }
+      }, 110);
+    }, 30);
+  }, 900);
+}
 
 /* ---------- Supabase client ---------- */
 var configured = SUPABASE_URL.indexOf("YOUR-PROJECT") === -1 && SUPABASE_ANON_KEY.indexOf("YOUR-") === -1;
@@ -715,6 +1044,11 @@ var myRooms = {};            // room_id -> room, every room I can see
 var shareSource = null;      // message being shared to another room
 var assignPerson = null;     // profile open in the assign-rooms sheet
 var assignCurrent = {};      // room_id -> true, that person's memberships
+var msgById = {};            // message_id -> message, for the open room (quotes, reactions)
+var msgEls = {};             // message_id -> rendered .msg element, for the open room
+var reactionsCache = {};     // message_id -> [reaction rows], for the open room
+var replyTarget = null;      // message the composer is currently replying to
+var reactTarget = null;      // message open in the reaction picker
 
 /* ---------- DOM helpers ---------- */
 function $(id){ return document.getElementById(id); }
@@ -825,6 +1159,8 @@ async function leaveRoom(){
   if (recorder) finishRecording(false);
   stopDictation();
   clearPending();
+  clearReply();
+  hideMentionMenu();
   unsubscribe();
   currentRoom = null;
   showView("roomsView");
@@ -947,7 +1283,7 @@ function fileExtLabel(name){
   }
   return "FILE";
 }
-var MSG_SELECT = "id, sender_id, body, created_at, attachment_path, file_name, file_mime, file_size, is_voice";
+var MSG_SELECT = "id, sender_id, body, created_at, attachment_path, file_name, file_mime, file_size, is_voice, reply_to";
 
 /* ============================================================
    AUTH
@@ -1037,10 +1373,10 @@ $("signOutBtn").addEventListener("click", async function(){
 async function afterSignIn(session){
   if (!session || !session.user) { showView("authView"); return; }
   me = session.user;
-  var prof = await sb.from("profiles").select("id, display_name, is_bot, is_owner, is_rejected, avatar_url").eq("id", me.id).single();
+  var prof = await sb.from("profiles").select("id, display_name, is_bot, is_owner, is_rejected, avatar_url, username").eq("id", me.id).single();
   if (prof.error) {
     // Profile is normally created by the database trigger on sign-up.
-    myProfile = { id: me.id, display_name: (me.user_metadata && me.user_metadata.display_name) || me.email.split("@")[0], is_bot: false, is_owner: false, is_rejected: false, avatar_url: null };
+    myProfile = { id: me.id, display_name: (me.user_metadata && me.user_metadata.display_name) || me.email.split("@")[0], is_bot: false, is_owner: false, is_rejected: false, avatar_url: null, username: null };
   } else {
     myProfile = prof.data;
   }
@@ -1061,6 +1397,8 @@ async function afterSignIn(session){
   await loadRooms();
   resetNav();
   showView("roomsView");
+  animateWordmarkOnce();
+  refreshMemberDot();
 }
 
 /* Owner-only chrome: the New room bar and the Members button
@@ -1225,6 +1563,56 @@ function setLastRead(roomId, msgId){
   try { window.localStorage.setItem(k, String(msgId)); } catch (e) {}
 }
 
+/* ---------- "Someone new" activity dot (owner, v1.5) ----------
+   The owner notices new sign-ups without opening the Members
+   view: this device remembers which profile ids he has seen
+   (localStorage, per account), and anyone else lights a small
+   red dot on the Members button — and beside their own icon
+   in the Members view until he has been in and seen them.
+   First run on a device baselines silently (everyone current
+   counts as seen), the same philosophy as the unread badges:
+   the dot is for NEW arrivals, not for the whole history. */
+function seenProfilesKey(){
+  return me ? ("au_seen_profiles_" + me.id) : null;
+}
+function getSeenProfiles(){
+  var k = seenProfilesKey();
+  if (!k) return [];
+  try {
+    var v = JSON.parse(window.localStorage.getItem(k) || "null");
+    return Array.isArray(v) ? v : [];
+  } catch (e) { return []; }
+}
+function setSeenProfiles(ids){
+  var k = seenProfilesKey();
+  if (!k) return;
+  try { window.localStorage.setItem(k, JSON.stringify(ids)); } catch (e) {}
+}
+async function refreshMemberDot(){
+  var dot = $("peopleDot");
+  if (!dot || !sb || !me || !myProfile || !myProfile.is_owner) return;
+  try {
+    var res = await sb.from("profiles")
+      .select("id, display_name, is_bot, is_owner, is_rejected, avatar_url, username")
+      .order("display_name");
+    if (res.error || !res.data) return;
+    var k = seenProfilesKey();
+    var stored = null;
+    try { stored = window.localStorage.getItem(k); } catch (e) {}
+    if (stored === null) {
+      // First run on this device: baseline, no dot.
+      setSeenProfiles(res.data.map(function(p){ return p.id; }));
+      dot.classList.add("hidden");
+      return;
+    }
+    var seen = getSeenProfiles();
+    var unseen = res.data.some(function(p){
+      return p.id !== me.id && seen.indexOf(p.id) === -1;
+    });
+    dot.classList.toggle("hidden", !unseen);
+  } catch (e) {}
+}
+
 async function roomCard(room){
   var card = el("button", "room-card");
   card.type = "button";
@@ -1274,9 +1662,7 @@ async function roomCard(room){
         .neq("sender_id", me.id);
       var nUnread = (!cnt.error && typeof cnt.count === "number") ? cnt.count : 0;
       if (nUnread > 0) {
-        card.appendChild(el("div", "unread-pill",
-          nUnread > 9 ? "9+ new messages"
-                      : (nUnread + (nUnread === 1 ? " new message" : " new messages"))));
+        card.appendChild(el("div", "unread-pill", nUnread > 9 ? "9+" : String(nUnread)));
       }
     }
   } catch (e) {}
@@ -1290,6 +1676,11 @@ async function openRoom(room, navMode){
   seenIds = new Set();
   roomLatestId = 0;
   lastDayLabel = null;
+  msgById = {};
+  msgEls = {};
+  reactionsCache = {};
+  clearReply();
+  hideMentionMenu();
   clearPending();
   stopDictation();
   $("chatRoomName").textContent = room.name;
@@ -1312,7 +1703,7 @@ async function openRoom(room, navMode){
 async function loadMembers(roomId){
   roomMembers = {};
   var res = await sb.from("memberships")
-    .select("role, profiles(id, display_name, is_bot, is_rejected, avatar_url)")
+    .select("role, profiles(id, display_name, is_bot, is_rejected, avatar_url, username)")
     .eq("room_id", roomId);
   if (!res.error && res.data) {
     res.data.forEach(function(row){
@@ -1354,11 +1745,14 @@ async function loadMessages(roomId){
   }
   res.data.forEach(function(m){ appendMessage(m, true); });
   scrollToBottom();
+  // Reaction chips for the whole page in one batch fetch.
+  loadReactionsFor(res.data.map(function(m){ return m.id; }));
 }
 
 function appendMessage(m, batch){
   if (seenIds.has(m.id)) return;
   seenIds.add(m.id);
+  msgById[m.id] = m;
   if (m.id > roomLatestId) roomLatestId = m.id;
   var emptyEl = $("chatEmpty");
   if (emptyEl) emptyEl.remove();
@@ -1382,8 +1776,12 @@ function appendMessage(m, batch){
   }
   if (m.attachment_path) wrap.appendChild(buildAttachment(m));
   if (m.body) {
-    var bubble = el("div", "bubble", m.body);
+    var bubble = el("div", "bubble");
+    if (m.reply_to) bubble.appendChild(buildQuote(m.reply_to));
+    appendBodyContent(bubble, m.body);
     wrap.appendChild(bubble);
+  } else if (m.reply_to) {
+    wrap.appendChild(buildQuote(m.reply_to));
   }
   wrap.appendChild(el("div", "time", fmtTime(m.created_at)));
   // Share to another room — only while this room's privacy mode
@@ -1398,7 +1796,10 @@ function appendMessage(m, batch){
     })(m);
     wrap.appendChild(shareBtn);
   }
+  wireMessageGestures(m, wrap);
   box.appendChild(wrap);
+  msgEls[m.id] = wrap;
+  if (reactionsCache[m.id]) renderReactions(m.id);
   if (!batch) {
     scrollToBottom();
     // A message that arrives while I'm inside the room is read
@@ -1407,6 +1808,253 @@ function appendMessage(m, batch){
     if (currentRoom) setLastRead(currentRoom.id, roomLatestId);
   }
 }
+
+/* ---------- Message body: @mention highlighting ----------
+   The body is built from text nodes (never innerHTML, so a
+   message can never inject markup); the only elements created
+   are <span class="mention"> wrappers around @username tokens
+   that match a CURRENT room member's username. The known set
+   is rebuilt from roomMembers on every render, so a message
+   renders against the membership as it stands now. */
+function appendBodyContent(bubble, body){
+  var known = {};
+  Object.values(roomMembers).forEach(function(p){
+    if (p.username) known[p.username.toLowerCase()] = true;
+  });
+  String(body).split(/(@[a-z0-9_.]+)/gi).forEach(function(part){
+    if (!part) return;
+    if (part.charAt(0) === "@" && known[part.slice(1).toLowerCase()]) {
+      bubble.appendChild(el("span", "mention", part));
+    } else {
+      bubble.appendChild(document.createTextNode(part));
+    }
+  });
+}
+
+/* ---------- Reply quotes (swipe-to-reply, v1.5) ---------- */
+function snippetOf(m){
+  if (!m) return "";
+  if (m.body) return m.body.length > 90 ? m.body.slice(0, 90) + "…" : m.body;
+  if (m.is_voice) return "🎤 Voice message";
+  if (m.attachment_path) return "📎 Attachment";
+  return "";
+}
+function buildQuote(quotedId){
+  var q = el("div", "msg-quote");
+  q.appendChild(el("div", "qname", "…"));
+  q.appendChild(el("div", "qbody", ""));
+  fillQuote(q, quotedId);
+  return q;
+}
+async function fillQuote(qEl, quotedId){
+  var m = msgById[quotedId];
+  if (!m && sb) {
+    // Not in the loaded page (an old message beyond the fetch
+    // window): one-off lookup, then cache it like the rest.
+    try {
+      var res = await sb.from("messages")
+        .select("id, sender_id, body, is_voice, attachment_path, file_name")
+        .eq("id", quotedId)
+        .single();
+      if (!res.error && res.data) { m = res.data; msgById[quotedId] = m; }
+    } catch (e) {}
+  }
+  var nameEl = qEl.querySelector(".qname");
+  var bodyEl = qEl.querySelector(".qbody");
+  if (!m) {
+    if (nameEl) nameEl.textContent = "Message";
+    if (bodyEl) bodyEl.textContent = "";
+    return;
+  }
+  if (nameEl) nameEl.textContent = profileOf(m.sender_id).display_name;
+  if (bodyEl) bodyEl.textContent = snippetOf(m);
+}
+function setReply(m){
+  replyTarget = m;
+  $("replyBarName").textContent = "Replying to " + profileOf(m.sender_id).display_name;
+  $("replyBarSnippet").textContent = snippetOf(m);
+  $("replyBar").classList.remove("hidden");
+  msgInput.focus();
+}
+function clearReply(){
+  replyTarget = null;
+  var bar = $("replyBar");
+  if (bar) bar.classList.add("hidden");
+}
+$("replyBarClose").addEventListener("click", clearReply);
+
+/* ---------- Message gestures: long-press & swipe ----------
+   Two gestures live on every message, on separate event
+   families so they never fight:
+   - LONG-PRESS (pointer events): press and hold ~450 ms
+     without moving (>10 px cancels) → the reaction picker.
+     Interactive children (buttons, links, players) are
+     excluded — holding a play button is not a reaction.
+   - SWIPE-TO-REPLY (touch events): drag right, horizontally
+     dominant; the bubble follows up to 72 px with a reply
+     arrow fading in at its left edge; release past 64 px
+     and the composer becomes a reply to this message. The
+     pointer move-cancel above is what stops a swipe from
+     also opening the picker. */
+function wireMessageGestures(m, wrap){
+  // --- long-press → reactions ---
+  var lpTimer = null, lpX = 0, lpY = 0, lpFiredAt = 0;
+  wrap.addEventListener("pointerdown", function(ev){
+    if (ev.target.closest("button, a, input, textarea, select, video, audio")) return;
+    lpX = ev.clientX; lpY = ev.clientY;
+    lpTimer = setTimeout(function(){
+      lpTimer = null;
+      lpFiredAt = Date.now();
+      openReactionPicker(m);
+    }, 450);
+  });
+  function lpCancel(){ if (lpTimer) { clearTimeout(lpTimer); lpTimer = null; } }
+  wrap.addEventListener("pointermove", function(ev){
+    if (lpTimer && (Math.abs(ev.clientX - lpX) > 10 || Math.abs(ev.clientY - lpY) > 10)) lpCancel();
+  });
+  wrap.addEventListener("pointerup", lpCancel);
+  wrap.addEventListener("pointercancel", lpCancel);
+  wrap.addEventListener("contextmenu", function(ev){
+    // Android fires a context menu on long-press; swallow the
+    // one that belongs to a press that just opened the picker.
+    if (Date.now() - lpFiredAt < 700) ev.preventDefault();
+  });
+
+  // --- swipe right → reply ---
+  var arrow = el("span", "reply-arrow");
+  arrow.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 17 4 12 9 7"/><path d="M20 18v-2a4 4 0 0 0-4-4H4"/></svg>';
+  wrap.appendChild(arrow);
+  var startX = 0, startY = 0, dx = 0, swiping = false;
+  wrap.addEventListener("touchstart", function(ev){
+    // The popIn entry animation's fill would override the
+    // inline transform used below — retire it on first touch.
+    wrap.style.animation = "none";
+    var t = ev.touches[0];
+    startX = t.clientX; startY = t.clientY;
+    dx = 0; swiping = false;
+  }, { passive: true });
+  wrap.addEventListener("touchmove", function(ev){
+    var t = ev.touches[0];
+    var ddx = t.clientX - startX, ddy = t.clientY - startY;
+    if (!swiping) {
+      if (ddx > 8 && Math.abs(ddx) > Math.abs(ddy)) swiping = true;
+      else return;
+    }
+    if (ev.cancelable) ev.preventDefault();
+    dx = Math.max(0, ddx);
+    var capped = Math.min(dx, 72);
+    wrap.style.transform = "translateX(" + capped + "px)";
+    arrow.style.opacity = String(capped / 72);
+  }, { passive: false });
+  function endSwipe(){
+    if (swiping && dx >= 64) setReply(m);
+    wrap.style.transition = "transform .18s ease";
+    wrap.style.transform = "";
+    arrow.style.opacity = "0";
+    setTimeout(function(){ wrap.style.transition = ""; }, 200);
+    swiping = false;
+    dx = 0;
+  }
+  wrap.addEventListener("touchend", endSwipe);
+  wrap.addEventListener("touchcancel", endSwipe);
+}
+
+/* ---------- Reactions (v1.5) ----------
+   One row per (message, person, emoji) in public.reactions.
+   Chips under a bubble group the rows by emoji with counts;
+   your own are ringed in the accent colour, and tapping a
+   chip toggles yours. The picker (long-press) offers the
+   fixed set below. Everything refetches after a change —
+   and the realtime channel in subscribe() refetches on other
+   people's changes too — so the cache never has to guess. */
+var REACTION_EMOJIS = ["❤️", "😂", "😮", "😢", "👍", "🙏", "🔥", "😴"];
+async function loadReactionsFor(ids){
+  if (!ids || !ids.length || !sb) return;
+  try {
+    var res = await sb.from("reactions")
+      .select("message_id, user_id, emoji")
+      .in("message_id", ids);
+    if (res.error || !res.data) return;
+    res.data.forEach(function(r){
+      (reactionsCache[r.message_id] = reactionsCache[r.message_id] || []).push(r);
+    });
+    ids.forEach(function(id){ renderReactions(id); });
+  } catch (e) {}
+}
+async function refreshReactions(msgId){
+  if (!sb) return;
+  try {
+    var res = await sb.from("reactions")
+      .select("message_id, user_id, emoji")
+      .eq("message_id", msgId);
+    if (res.error) return;
+    reactionsCache[msgId] = res.data || [];
+    renderReactions(msgId);
+  } catch (e) {}
+}
+function renderReactions(msgId){
+  var wrap = msgEls[msgId];
+  if (!wrap) return;
+  var old = wrap.querySelector(".reactions");
+  if (old) old.remove();
+  var rows = reactionsCache[msgId] || [];
+  if (!rows.length) return;
+  var order = [], groups = {};
+  rows.forEach(function(r){
+    if (!groups[r.emoji]) { groups[r.emoji] = { count: 0, mine: false }; order.push(r.emoji); }
+    groups[r.emoji].count++;
+    if (me && r.user_id === me.id) groups[r.emoji].mine = true;
+  });
+  var box = el("div", "reactions");
+  order.forEach(function(emoji){
+    var g = groups[emoji];
+    var chip = el("button", "react-chip" + (g.mine ? " mine" : ""), emoji + " " + g.count);
+    chip.type = "button";
+    (function(e){
+      chip.addEventListener("click", function(){ toggleReaction(msgId, e); });
+    })(emoji);
+    box.appendChild(chip);
+  });
+  wrap.appendChild(box);
+}
+async function toggleReaction(msgId, emoji){
+  if (!sb || !me) return;
+  var rows = reactionsCache[msgId] || [];
+  var mine = rows.some(function(r){ return r.user_id === me.id && r.emoji === emoji; });
+  try {
+    if (mine) {
+      var del = await sb.from("reactions").delete()
+        .eq("message_id", msgId).eq("user_id", me.id).eq("emoji", emoji);
+      if (del.error) throw del.error;
+    } else {
+      var ins = await sb.from("reactions")
+        .insert({ message_id: msgId, user_id: me.id, emoji: emoji });
+      if (ins.error) throw ins.error;
+    }
+  } catch (err) { /* the refetch below settles the true state */ }
+  refreshReactions(msgId);
+}
+function openReactionPicker(m){
+  reactTarget = m;
+  var grid = $("reactGrid");
+  grid.innerHTML = "";
+  var rows = reactionsCache[m.id] || [];
+  REACTION_EMOJIS.forEach(function(emoji){
+    var mine = rows.some(function(r){ return me && r.user_id === me.id && r.emoji === emoji; });
+    var b = el("button", "react-emoji" + (mine ? " mine" : ""), emoji);
+    b.type = "button";
+    (function(e){
+      b.addEventListener("click", function(){
+        var target = reactTarget;
+        navCloseSheet("reactWrap");
+        if (target) toggleReaction(target.id, e);
+      });
+    })(emoji);
+    grid.appendChild(b);
+  });
+  openSheetEl("reactWrap");
+}
+$("reactCancel").addEventListener("click", function(){ navCloseSheet("reactWrap"); });
 
 /* ---------- Attachments: rendering ----------
    Files live in the private "attachments" storage bucket, so the
@@ -1551,6 +2199,15 @@ function subscribe(roomId){
     .on("postgres_changes",
       { event: "INSERT", schema: "public", table: "messages", filter: "room_id=eq." + roomId },
       function(payload){ appendMessage(payload.new, false); })
+    .on("postgres_changes",
+      { event: "*", schema: "public", table: "reactions" },
+      function(payload){
+        // Reactions carry no room_id, so this listens wide and
+        // ignores everything not on screen in the open room.
+        var row = (payload.new && payload.new.message_id) ? payload.new : payload.old;
+        var mid = row && row.message_id;
+        if (mid && msgEls[mid]) refreshReactions(mid);
+      })
     .subscribe(function(status){
       if (status === "SUBSCRIBED") {
         showBanner(false);
@@ -1612,10 +2269,82 @@ msgInput.addEventListener("keydown", function(ev){
     $("composer").requestSubmit();
   }
 });
+
+/* ---------- @-mention autocomplete (v1.5) ----------
+   Typing "@" in the composer pops a menu of the room members
+   who HAVE a username (only they can be mentioned). The list
+   follows the fragment after the "@" — matching the start of
+   the username, or the username/display name containing it —
+   up to 6 rows. Tapping a row replaces the fragment with the
+   full "@username ". The menu hides when the fragment stops
+   matching, on blur (a short delay, so a tap on a row lands
+   first — rows also act on mousedown, before blur), on send,
+   and on leaving the room. */
+var mentionState = null; // { start: index of "@", candidates: [...] }
+function hideMentionMenu(){
+  mentionState = null;
+  var mm = $("mentionMenu");
+  if (mm) { mm.classList.add("hidden"); mm.innerHTML = ""; }
+}
+function updateMentionMenu(){
+  var mm = $("mentionMenu");
+  if (!mm || !currentRoom) { hideMentionMenu(); return; }
+  var pos = msgInput.selectionStart;
+  if (pos == null) { hideMentionMenu(); return; }
+  var before = msgInput.value.slice(0, pos);
+  var m = before.match(/(?:^|\s)@([\w.]*)$/);
+  if (!m) { hideMentionMenu(); return; }
+  var frag = m[1].toLowerCase();
+  var cands = Object.values(roomMembers).filter(function(p){
+    if (!p.username) return false;
+    var un = p.username.toLowerCase();
+    return un.indexOf(frag) === 0
+        || un.indexOf(frag) !== -1
+        || p.display_name.toLowerCase().indexOf(frag) !== -1;
+  }).slice(0, 6);
+  if (!cands.length) { hideMentionMenu(); return; }
+  mentionState = { start: before.length - m[1].length - 1, candidates: cands };
+  mm.innerHTML = "";
+  cands.forEach(function(p){
+    var row = el("button", "mention-row");
+    row.type = "button";
+    row.appendChild(personAvatarEl(p));
+    var meta = el("div");
+    meta.style.flex = "1";
+    meta.style.minWidth = "0";
+    meta.appendChild(el("div", "mm-name", p.display_name));
+    meta.appendChild(el("div", "mm-user", "@" + p.username));
+    row.appendChild(meta);
+    (function(person){
+      row.addEventListener("mousedown", function(ev){
+        ev.preventDefault(); // keep the input focused
+        pickMention(person);
+      });
+    })(p);
+    mm.appendChild(row);
+  });
+  mm.classList.remove("hidden");
+}
+function pickMention(p){
+  if (!mentionState) return;
+  var pos = msgInput.selectionStart || msgInput.value.length;
+  var insert = "@" + p.username + " ";
+  msgInput.value = msgInput.value.slice(0, mentionState.start) + insert + msgInput.value.slice(pos);
+  var np = mentionState.start + insert.length;
+  hideMentionMenu();
+  msgInput.focus();
+  try { msgInput.setSelectionRange(np, np); } catch (e) {}
+  msgInput.dispatchEvent(new Event("input")); // re-run resize + (no-match) menu check
+}
+msgInput.addEventListener("input", updateMentionMenu);
+msgInput.addEventListener("blur", function(){
+  setTimeout(hideMentionMenu, 150);
+});
 $("composer").addEventListener("submit", async function(ev){
   ev.preventDefault();
   if (uploading || !currentRoom || !sb) return;
   stopDictation();
+  hideMentionMenu();
   var body = msgInput.value.trim();
   var att = pendingFile;
   if (!body && !att) return;
@@ -1627,6 +2356,7 @@ $("composer").addEventListener("submit", async function(ev){
   msgInput.style.height = "auto";
   try {
     var payload = { room_id: currentRoom.id, sender_id: me.id, body: body || null };
+    if (replyTarget) payload.reply_to = replyTarget.id;
     if (att) {
       var meta = await uploadAttachment(att);
       for (var k in meta) payload[k] = meta[k];
@@ -1637,6 +2367,7 @@ $("composer").addEventListener("submit", async function(ev){
       .single();
     if (res.error) throw res.error;
     if (att) clearPending();
+    clearReply();
     appendMessage(res.data, false); // realtime echo is de-duped by seenIds
   } catch (err) {
     msgInput.value = body; // give the text back so nothing is lost
@@ -1922,6 +2653,7 @@ function renderMemberSheet(){
     nm.appendChild(document.createTextNode(p.display_name + (me && p.id === me.id ? " (you)" : "")));
     if (p.is_bot) nm.appendChild(el("span", "ai-badge", "AI"));
     meta.appendChild(nm);
+    if (p.username) meta.appendChild(el("div", "uname", "@" + p.username));
     meta.appendChild(el("div", "mrole", p.is_bot ? "Assistant" : (p.role === "admin" ? "Admin" : "Member")));
     row.appendChild(meta);
     if (iAmOwner && me && p.id !== me.id) {
@@ -1986,7 +2718,7 @@ function wireSheet(wrapId){
   var scrim = w.querySelector(".scrim");
   if (scrim) scrim.addEventListener("click", function(){ navCloseSheet(wrapId); });
 }
-["createRoomWrap","shareWrap","assignWrap","addMembersWrap","iconWrap"].forEach(wireSheet);
+["createRoomWrap","shareWrap","assignWrap","addMembersWrap","iconWrap","reactWrap","themeWrap"].forEach(wireSheet);
 
 function personRowMeta(p, subText, subHot){
   var meta = el("div", "meta");
@@ -1995,6 +2727,7 @@ function personRowMeta(p, subText, subHot){
   if (p.is_bot) nm.appendChild(el("span", "ai-badge", "AI"));
   if (p.is_rejected) nm.appendChild(el("span", "rej-badge", "Rejected"));
   meta.appendChild(nm);
+  if (p.username) meta.appendChild(el("div", "uname", "@" + p.username));
   var sub = el("div", "psub" + (subHot ? " hot" : ""), subText);
   meta.appendChild(sub);
   return meta;
@@ -2029,7 +2762,7 @@ async function openCreateRoom(){
   list.innerHTML = "";
   list.appendChild(el("div", "hint", "Loading…"));
   openSheetEl("createRoomWrap");
-  var res = await sb.from("profiles").select("id, display_name, is_bot, is_rejected, avatar_url").order("display_name");
+  var res = await sb.from("profiles").select("id, display_name, is_bot, is_rejected, avatar_url, username").order("display_name");
   list.innerHTML = "";
   if (res.error) {
     list.appendChild(el("div", "hint", "Couldn't load the member list. " + friendlyError(res.error)));
@@ -2055,6 +2788,7 @@ async function openCreateRoom(){
     nm.appendChild(document.createTextNode(p.display_name));
     if (p.is_bot) nm.appendChild(el("span", "ai-badge", "AI"));
     meta.appendChild(nm);
+    if (p.username) meta.appendChild(el("div", "uname", "@" + p.username));
     meta.appendChild(el("div", "mrole", p.is_bot ? "Assistant" : "Member"));
     row.appendChild(meta);
     list.appendChild(row);
@@ -2113,7 +2847,7 @@ async function loadPeople(){
   var list = $("peopleList");
   list.innerHTML = "";
   list.appendChild(el("div", "loading-screen", "Loading everyone…"));
-  var profs = await sb.from("profiles").select("id, display_name, is_bot, is_owner, is_rejected, avatar_url").order("display_name");
+  var profs = await sb.from("profiles").select("id, display_name, is_bot, is_owner, is_rejected, avatar_url, username").order("display_name");
   list.innerHTML = "";
   if (profs.error) {
     var e = el("div", "empty");
@@ -2127,6 +2861,11 @@ async function loadPeople(){
     mems.data.forEach(function(r){ counts[r.user_id] = (counts[r.user_id] || 0) + 1; });
   }
   var people = profs.data || [];
+  // Snapshot of who was already "seen" BEFORE this visit marks
+  // everyone seen (below): rows render their new-person dots
+  // from the snapshot, so the dots stay visible for the whole
+  // visit even though opening this view is what clears them.
+  var seenSnapshot = getSeenProfiles();
   var noRoom = people.filter(function(p){ return !counts[p.id]; });
   var inRooms = people.filter(function(p){ return !!counts[p.id]; });
 
@@ -2137,7 +2876,12 @@ async function loadPeople(){
       // A div, not a <button>: the row carries its own Reject
       // button, and a button inside a button is invalid HTML.
       var row = el("div", "person-row");
-      row.appendChild(personAvatar(p));
+      var awrap = el("span", "avatar-wrap");
+      awrap.appendChild(personAvatar(p));
+      if (p.id !== me.id && seenSnapshot.indexOf(p.id) === -1) {
+        awrap.appendChild(el("span", "member-dot"));
+      }
+      row.appendChild(awrap);
       var n = counts[p.id] || 0;
       row.appendChild(personRowMeta(
         p,
@@ -2183,6 +2927,13 @@ async function loadPeople(){
   }
   renderGroup("Not in any room yet", noRoom, true);
   renderGroup("In rooms", inRooms, false);
+  // Everyone on screen has now been seen: remember them all
+  // and clear the Members-button dot. (The row dots above were
+  // rendered from the pre-visit snapshot, so they stay lit for
+  // this visit and are gone next time.)
+  setSeenProfiles(people.map(function(p){ return p.id; }));
+  var pd = $("peopleDot");
+  if (pd) pd.classList.add("hidden");
   if (!people.length) {
     var empty = el("div", "empty");
     empty.appendChild(document.createTextNode("Nobody has signed up yet. Share the app link — people who sign up will appear here."));
@@ -2228,6 +2979,9 @@ async function openAssignSheet(person){
   assignCurrent = {};
   $("assignTitle").textContent = person.display_name + " — rooms";
   $("assignError").classList.add("hidden");
+  $("assignUsername").value = person.username ? "@" + person.username : "";
+  $("assignUsernameError").classList.add("hidden");
+  $("assignUsernameNote").classList.add("hidden");
   var list = $("assignRoomList");
   list.innerHTML = "";
   list.appendChild(el("div", "hint", "Loading…"));
@@ -2270,6 +3024,50 @@ async function openAssignSheet(person){
   });
 }
 $("assignCancel").addEventListener("click", function(){ navCloseSheet("assignWrap"); });
+
+/* Save a person's username (owner, assign sheet). Handles are
+   stored bare (no "@"), lowercase, 3–20 chars of [a-z0-9_.] —
+   the same shape the composer autocomplete and the watcher
+   look for. Uniqueness is enforced by the database's
+   lower(username) unique index; a clash comes back as a
+   unique-violation and is reported as "taken", nothing more
+   alarming. */
+$("assignSaveUsername").addEventListener("click", async function(){
+  if (!assignPerson) return;
+  var errBox = $("assignUsernameError"), noteBox = $("assignUsernameNote");
+  errBox.classList.add("hidden");
+  noteBox.classList.add("hidden");
+  var raw = $("assignUsername").value.trim().replace(/^@+/, "").toLowerCase();
+  if (!/^[a-z0-9_.]{3,20}$/.test(raw)) {
+    errBox.textContent = "Usernames are 3–20 characters: lowercase letters, numbers, dots and underscores only.";
+    errBox.classList.remove("hidden");
+    return;
+  }
+  var btn = $("assignSaveUsername");
+  btn.disabled = true;
+  btn.textContent = "Saving…";
+  try {
+    var res = await sb.from("profiles").update({ username: raw }).eq("id", assignPerson.id);
+    if (res.error) throw res.error;
+    assignPerson.username = raw;
+    if (roomMembers[assignPerson.id]) roomMembers[assignPerson.id].username = raw;
+    if (myProfile && assignPerson.id === myProfile.id) myProfile.username = raw;
+    $("assignUsername").value = "@" + raw;
+    noteBox.textContent = "Username saved: @" + raw + " — they can now be mentioned with it in chat.";
+    noteBox.classList.remove("hidden");
+  } catch (err) {
+    var m = (err && err.message) ? err.message : String(err || "");
+    if ((err && err.code === "23505") || /duplicate key|unique constraint|already exists/i.test(m)) {
+      errBox.textContent = "That username is taken — please pick another.";
+    } else {
+      errBox.textContent = "Couldn't save the username: " + friendlyError(err);
+    }
+    errBox.classList.remove("hidden");
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Save username";
+  }
+});
 $("assignSave").addEventListener("click", async function(){
   if (!assignPerson) return;
   var errBox = $("assignError");
@@ -2311,7 +3109,7 @@ async function openAddMembers(){
   list.innerHTML = "";
   list.appendChild(el("div", "hint", "Loading…"));
   openSheetEl("addMembersWrap");
-  var res = await sb.from("profiles").select("id, display_name, is_bot, is_rejected, avatar_url").order("display_name");
+  var res = await sb.from("profiles").select("id, display_name, is_bot, is_rejected, avatar_url, username").order("display_name");
   list.innerHTML = "";
   if (res.error) {
     list.appendChild(el("div", "hint", "Couldn't load the member list. " + friendlyError(res.error)));
@@ -2332,6 +3130,7 @@ async function openAddMembers(){
     nm.appendChild(document.createTextNode(p.display_name));
     if (p.is_bot) nm.appendChild(el("span", "ai-badge", "AI"));
     meta.appendChild(nm);
+    if (p.username) meta.appendChild(el("div", "uname", "@" + p.username));
     meta.appendChild(el("div", "mrole", p.is_bot ? "Assistant" : "Member"));
     row.appendChild(meta);
     var add = el("button", "row-btn", "Add");
