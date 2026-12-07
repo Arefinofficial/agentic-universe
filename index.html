@@ -9,6 +9,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Arefin's Agentic Universe</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230e0e12'/%3E%3Cpath d='M14 16h36v24H28l-9 9v-9h-5z' fill='%23f2a54a'/%3E%3C/svg%3E">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
   :root{
@@ -281,6 +283,83 @@
   .spinner{width:18px;height:18px;border-radius:50%;border:2.5px solid rgba(36,21,3,.3);border-top-color:var(--accent-ink);animation:spin .7s linear infinite}
   @keyframes spin{to{transform:rotate(360deg)}}
   .loading-screen{flex:1;display:grid;place-items:center;color:var(--muted);gap:12px}
+
+  /* ---------- v3: sheets, owner tools, sharing ---------- */
+  .sheet-wrap{position:fixed;inset:0;z-index:50;display:none}
+  .sheet-wrap.show{display:block}
+  .sheet-wrap .scrim{position:absolute;inset:0;background:rgba(0,0,0,.55);animation:fadeUp .2s both}
+  .lock-ic{display:inline-grid;place-items:center;width:15px;height:15px;color:var(--muted);flex:none}
+  .lock-ic svg{width:100%;height:100%}
+  #ownerBar{padding:14px 14px 0}
+  #peopleList{flex:1;overflow-y:auto;padding:14px 14px calc(20px + var(--safe-b))}
+  .group-label{
+    font-size:12px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;
+    color:var(--muted);margin:16px 4px 8px;
+  }
+  .group-label:first-child{margin-top:2px}
+  .group-label.hot{color:var(--accent)}
+  .person-row{
+    display:flex;gap:13px;align-items:center;width:100%;text-align:left;
+    background:var(--bg-soft);border:1px solid var(--line);border-radius:var(--radius);
+    padding:13px 15px;margin-bottom:10px;animation:popIn .3s both;transition:transform .12s, border-color .12s;
+  }
+  .person-row:active{transform:scale(.985);border-color:rgba(242,165,74,.4)}
+  .person-row .avatar{width:46px;height:46px;border-radius:15px;font-size:16px}
+  .person-row .meta{flex:1;min-width:0}
+  .person-row .pname{font-weight:700;font-size:15.5px;display:flex;align-items:center;gap:7px}
+  .person-row .psub{color:var(--muted);font-size:13px;margin-top:2px}
+  .person-row .psub.hot{color:var(--accent-2)}
+  .pick-check{width:22px;height:22px;accent-color:var(--accent);flex:none;cursor:pointer}
+  label.member-row{cursor:pointer}
+  .row-btn{
+    flex:none;font-size:13px;font-weight:700;color:var(--accent-ink);
+    background:linear-gradient(135deg,var(--accent-2),var(--accent));
+    border-radius:10px;padding:8px 13px;transition:transform .12s, opacity .12s;
+  }
+  .row-btn:active{transform:scale(.95)}
+  .row-btn[disabled]{opacity:.55;pointer-events:none}
+  .row-x{
+    flex:none;width:32px;height:32px;border-radius:11px;display:grid;place-items:center;
+    background:var(--surface-2);color:var(--danger);
+  }
+  .row-x svg{width:15px;height:15px}
+  .row-x:active{transform:scale(.93)}
+  .target-row{
+    display:flex;align-items:center;gap:12px;width:100%;text-align:left;
+    background:var(--surface);border:1px solid var(--line);border-radius:15px;
+    padding:13px 14px;margin-bottom:9px;font-weight:700;font-size:15px;transition:transform .12s, border-color .12s;
+  }
+  .target-row:active{transform:scale(.985);border-color:rgba(242,165,74,.4)}
+  .target-row[disabled]{opacity:.55;pointer-events:none}
+  .target-row .avatar{width:40px;height:40px;border-radius:13px;font-size:14px}
+  /* privacy toggle switch */
+  .privacy-box{
+    background:var(--surface);border:1px solid var(--line);border-radius:16px;
+    padding:13px 14px;margin-bottom:14px;
+  }
+  .privacy-row{display:flex;align-items:center;gap:12px}
+  .privacy-text{flex:1;min-width:0}
+  .privacy-title{font-weight:800;font-size:15px}
+  .privacy-sub{font-size:12.5px;color:var(--muted);margin-top:2px;line-height:1.45}
+  .switch{position:relative;display:inline-block;width:50px;height:29px;flex:none;cursor:pointer}
+  .switch input{opacity:0;width:0;height:0;position:absolute}
+  .switch .track{
+    position:absolute;inset:0;border-radius:99px;background:var(--surface-2);
+    border:1px solid var(--line);transition:background .18s, border-color .18s;
+  }
+  .switch .track::after{
+    content:"";position:absolute;top:3px;left:3px;width:21px;height:21px;border-radius:50%;
+    background:var(--muted);transition:transform .18s, background .18s;
+  }
+  .switch input:checked + .track{background:linear-gradient(135deg,var(--accent-2),var(--accent));border-color:transparent}
+  .switch input:checked + .track::after{transform:translateX(21px);background:var(--accent-ink)}
+  /* per-message share action */
+  .share-btn{
+    display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;
+    color:var(--faint);padding:3px 7px;margin:1px 2px 3px;border-radius:8px;transition:color .12s;
+  }
+  .share-btn svg{width:13px;height:13px}
+  .share-btn:active{color:var(--accent)}
 </style>
 </head>
 <body>
@@ -333,11 +412,31 @@
       <div class="wordmark" id="wordmark">Arefin's Agentic Universe<span>.</span></div>
       <div class="sub" id="roomsSub">Your rooms</div>
     </div>
+    <button class="icon-btn hidden" id="peopleBtn" title="All members" aria-label="All members">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+    </button>
     <button class="icon-btn" id="signOutBtn" title="Sign out" aria-label="Sign out">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
     </button>
   </header>
+  <div id="ownerBar" class="hidden">
+    <button class="btn" id="newRoomBtn" type="button">＋ New room</button>
+  </div>
   <div id="roomList"></div>
+</section>
+
+<!-- ===================== ALL MEMBERS (owner) ===================== -->
+<section id="peopleView" class="view hidden">
+  <header class="topbar">
+    <button class="icon-btn" id="peopleBackBtn" aria-label="Back to rooms">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+    </button>
+    <div class="title">
+      <h2>Members</h2>
+      <div class="sub">Everyone who has signed up — tap a person to place them in rooms</div>
+    </div>
+  </header>
+  <div id="peopleList"></div>
 </section>
 
 <!-- ===================== CHAT ===================== -->
@@ -401,7 +500,73 @@
   <div class="sheet">
     <h3 id="sheetTitle">Members</h3>
     <p class="hint">Everyone here was invited by the room owner.</p>
+    <div id="privacyBox" class="privacy-box hidden">
+      <div class="privacy-row">
+        <div class="privacy-text">
+          <div class="privacy-title">Privacy mode</div>
+          <div class="privacy-sub" id="privacyHint">On: only you can see this room.</div>
+        </div>
+        <label class="switch" aria-label="Privacy mode">
+          <input type="checkbox" id="privacyToggle">
+          <span class="track"></span>
+        </label>
+      </div>
+    </div>
+    <button class="btn btn-ghost hidden" id="addMembersBtn" type="button" style="margin-bottom:12px">＋ Add members</button>
     <div id="memberList"></div>
+  </div>
+</div>
+
+<!-- ===================== CREATE ROOM (owner) ===================== -->
+<div id="createRoomWrap" class="sheet-wrap">
+  <div class="scrim"></div>
+  <div class="sheet">
+    <h3>New room</h3>
+    <p class="hint">Only you can create rooms. Pick who is in it — you can change members any time.</p>
+    <div id="createRoomError" class="error-box hidden"></div>
+    <div class="field">
+      <label for="createRoomName">Room name</label>
+      <input id="createRoomName" type="text" placeholder="e.g. Family" maxlength="60" autocomplete="off">
+    </div>
+    <div class="group-label">Add members</div>
+    <div id="createMemberList"></div>
+    <button class="btn" id="createRoomSubmit" type="button" style="margin-top:16px">Create room</button>
+    <button class="btn btn-ghost" id="createRoomCancel" type="button" style="margin-top:9px">Cancel</button>
+  </div>
+</div>
+
+<!-- ===================== SHARE TO ROOM ===================== -->
+<div id="shareWrap" class="sheet-wrap">
+  <div class="scrim"></div>
+  <div class="sheet">
+    <h3>Share to room…</h3>
+    <p class="hint">A copy of this message will be posted in the room you pick, marked as forwarded from here.</p>
+    <div id="shareRoomList"></div>
+    <button class="btn btn-ghost" id="shareCancel" type="button" style="margin-top:6px">Cancel</button>
+  </div>
+</div>
+
+<!-- ===================== ASSIGN ROOMS (owner) ===================== -->
+<div id="assignWrap" class="sheet-wrap">
+  <div class="scrim"></div>
+  <div class="sheet">
+    <h3 id="assignTitle">Assign rooms</h3>
+    <p class="hint">Tick the rooms this person belongs in, then save.</p>
+    <div id="assignError" class="error-box hidden"></div>
+    <div id="assignRoomList"></div>
+    <button class="btn" id="assignSave" type="button" style="margin-top:16px">Save</button>
+    <button class="btn btn-ghost" id="assignCancel" type="button" style="margin-top:9px">Cancel</button>
+  </div>
+</div>
+
+<!-- ===================== ADD MEMBERS TO ROOM (owner) ===================== -->
+<div id="addMembersWrap" class="sheet-wrap">
+  <div class="scrim"></div>
+  <div class="sheet">
+    <h3>Add members</h3>
+    <p class="hint">Everyone who has signed up and isn't in this room yet.</p>
+    <div id="addMemberList"></div>
+    <button class="btn btn-ghost" id="addMembersCancel" type="button" style="margin-top:6px">Done</button>
   </div>
 </div>
 
@@ -415,24 +580,17 @@ const SUPABASE_URL = "https://gbuwzseuhecfhmfmepin.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_SqRqFeIFhU69qZ7roI0rfg_W9K8C0Da";
 const APP_NAME = "Arefin's Agentic Universe";
 
-/* ---------- PWA manifest (generated inline, no extra file needed) ---------- */
-(function attachManifest(){
+/* ---------- PWA: real manifest + service worker ----------
+   The manifest is a real file (manifest.webmanifest, linked in
+   the <head>) — Chrome's install prompt needs that, plus real
+   PNG icons and a service worker (sw.js). Registration is
+   best-effort: if it fails (old browser, file missing), the
+   app simply runs as a normal web page. */
+if ("serviceWorker" in navigator) {
   try {
-    var icon = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#0e0e12"/><path d="M10 12h44v30H29l-11 11v-11h-8z" fill="#f2a54a"/></svg>');
-    var manifest = {
-      name: APP_NAME, short_name: APP_NAME, start_url: ".", scope: ".",
-      display: "standalone", background_color: "#0e0e12", theme_color: "#0e0e12",
-      icons: [
-        { src: icon, sizes: "192x192", type: "image/svg+xml" },
-        { src: icon, sizes: "512x512", type: "image/svg+xml" }
-      ]
-    };
-    var link = document.createElement("link");
-    link.rel = "manifest";
-    link.href = URL.createObjectURL(new Blob([JSON.stringify(manifest)], { type: "application/json" }));
-    document.head.appendChild(link);
-  } catch (e) { /* manifest is a nicety, never block the app */ }
-})();
+    navigator.serviceWorker.register("sw.js").catch(function(){ /* never block the app */ });
+  } catch (e) { /* never block the app */ }
+}
 
 document.title = APP_NAME;
 document.getElementById("brandName").textContent = APP_NAME;
@@ -462,6 +620,10 @@ var uploading = false;       // an attachment upload is in flight
 var voiceAudio = null;       // the one voice message currently playing (if any)
 var voiceBtn = null;         // its play/pause button, to reset its icon
 var MAX_FILE_BYTES = 52428800; // 50 MB — the free plan's per-file limit
+var myRooms = {};            // room_id -> room, every room I can see
+var shareSource = null;      // message being shared to another room
+var assignPerson = null;     // profile open in the assign-rooms sheet
+var assignCurrent = {};      // room_id -> true, that person's memberships
 
 /* ---------- DOM helpers ---------- */
 function $(id){ return document.getElementById(id); }
@@ -472,7 +634,7 @@ function el(tag, cls, text){
   return n;
 }
 function showView(id){
-  ["authView","roomsView","chatView"].forEach(function(v){ $(v).classList.toggle("hidden", v !== id); });
+  ["authView","roomsView","chatView","peopleView"].forEach(function(v){ $(v).classList.toggle("hidden", v !== id); });
 }
 function showBanner(on){ $("connBanner").classList.toggle("show", !!on); }
 window.addEventListener("offline", function(){ showBanner(true); });
@@ -628,15 +790,26 @@ $("signOutBtn").addEventListener("click", async function(){
 async function afterSignIn(session){
   if (!session || !session.user) { showView("authView"); return; }
   me = session.user;
-  var prof = await sb.from("profiles").select("id, display_name, is_bot").eq("id", me.id).single();
+  var prof = await sb.from("profiles").select("id, display_name, is_bot, is_owner").eq("id", me.id).single();
   if (prof.error) {
     // Profile is normally created by the database trigger on sign-up.
-    myProfile = { id: me.id, display_name: (me.user_metadata && me.user_metadata.display_name) || me.email.split("@")[0], is_bot: false };
+    myProfile = { id: me.id, display_name: (me.user_metadata && me.user_metadata.display_name) || me.email.split("@")[0], is_bot: false, is_owner: false };
   } else {
     myProfile = prof.data;
   }
+  updateOwnerUI();
   await loadRooms();
   showView("roomsView");
+}
+
+/* Owner-only chrome: the New room bar and the Members button
+   exist only for the platform owner. Everyone else's app is
+   exactly as before — the database enforces the same rule, so
+   this is presentation, not the security boundary. */
+function updateOwnerUI(){
+  var isOwner = !!(myProfile && myProfile.is_owner);
+  $("ownerBar").classList.toggle("hidden", !isOwner);
+  $("peopleBtn").classList.toggle("hidden", !isOwner);
 }
 
 async function loadRooms(){
@@ -645,7 +818,7 @@ async function loadRooms(){
   list.appendChild(el("div", "loading-screen", "Loading your rooms…"));
 
   var mem = await sb.from("memberships")
-    .select("role, rooms(id, name, created_at)")
+    .select("role, rooms(id, name, created_at, is_private, created_by)")
     .eq("user_id", me.id);
 
   list.innerHTML = "";
@@ -657,6 +830,23 @@ async function loadRooms(){
     return;
   }
   var rooms = (mem.data || []).map(function(r){ return r.rooms; }).filter(Boolean);
+  myRooms = {};
+  rooms.forEach(function(r){ myRooms[r.id] = r; });
+  // The owner also sees rooms he created even if he isn't a
+  // member row in them (the database allows the creator to see
+  // his rooms regardless) — merge those in.
+  if (myProfile && myProfile.is_owner) {
+    try {
+      var own = await sb.from("rooms")
+        .select("id, name, created_at, is_private, created_by")
+        .eq("created_by", me.id);
+      if (!own.error && own.data) {
+        own.data.forEach(function(r){
+          if (!myRooms[r.id]) { myRooms[r.id] = r; rooms.push(r); }
+        });
+      }
+    } catch (e) {}
+  }
   $("roomsSub").textContent = "Signed in as " + (myProfile ? myProfile.display_name : me.email);
 
   if (!rooms.length) {
@@ -684,6 +874,12 @@ async function roomCard(room){
 
   var meta = el("div", "meta");
   var nameRow = el("div", "name", room.name);
+  if (room.is_private) {
+    var lock = el("span", "lock-ic");
+    lock.title = "Privacy mode is on";
+    lock.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
+    nameRow.appendChild(lock);
+  }
   meta.appendChild(nameRow);
 
   var preview = el("div", "preview", "Tap to open");
@@ -801,6 +997,18 @@ function appendMessage(m, batch){
     wrap.appendChild(bubble);
   }
   wrap.appendChild(el("div", "time", fmtTime(m.created_at)));
+  // Share to another room — only while this room's privacy mode
+  // is OFF. In a sealed room the action simply doesn't exist.
+  if (currentRoom && !currentRoom.is_private) {
+    var shareBtn = el("button", "share-btn");
+    shareBtn.type = "button";
+    shareBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 14 20 9 15 4"/><path d="M4 20v-7a4 4 0 0 1 4-4h12"/></svg>';
+    shareBtn.appendChild(document.createTextNode("Share to room…"));
+    (function(msg){
+      shareBtn.addEventListener("click", function(){ openShareSheet(msg); });
+    })(m);
+    wrap.appendChild(shareBtn);
+  }
   box.appendChild(wrap);
   if (!batch) scrollToBottom();
 }
@@ -1240,11 +1448,26 @@ $("dictateBtn").addEventListener("click", function(){
   msgInput.focus();
 });
 
-/* ---------- Members sheet ---------- */
-$("membersBtn").addEventListener("click", function(){
+/* ---------- Members sheet ----------
+   For everyone it lists the room's members. For the owner it
+   also carries the room's Privacy mode toggle, an Add members
+   button, and a remove control on each member. */
+function renderMemberSheet(){
   var list = $("memberList");
   list.innerHTML = "";
   $("sheetTitle").textContent = (currentRoom ? currentRoom.name : "Room") + " — members";
+  var iAmOwner = !!(myProfile && myProfile.is_owner);
+
+  // Privacy mode — owner only.
+  $("privacyBox").classList.toggle("hidden", !(iAmOwner && currentRoom));
+  $("addMembersBtn").classList.toggle("hidden", !(iAmOwner && currentRoom));
+  if (iAmOwner && currentRoom) {
+    $("privacyToggle").checked = !!currentRoom.is_private;
+    $("privacyHint").textContent = currentRoom.is_private
+      ? "On: only you can see this room. Members and JARVIS are shut out until you turn it off."
+      : "Off: members and JARVIS can see this room, and its content can be shared to other rooms.";
+  }
+
   var members = Object.values(roomMembers);
   members.sort(function(a, b){
     if (a.role === "admin" && b.role !== "admin") return -1;
@@ -1257,17 +1480,465 @@ $("membersBtn").addEventListener("click", function(){
     av.style.background = avatarColor(p.display_name);
     row.appendChild(av);
     var meta = el("div");
+    meta.style.flex = "1";
+    meta.style.minWidth = "0";
     var nm = el("div", "mname");
     nm.appendChild(document.createTextNode(p.display_name + (me && p.id === me.id ? " (you)" : "")));
     if (p.is_bot) nm.appendChild(el("span", "ai-badge", "AI"));
     meta.appendChild(nm);
     meta.appendChild(el("div", "mrole", p.is_bot ? "Assistant" : (p.role === "admin" ? "Admin" : "Member")));
     row.appendChild(meta);
+    if (iAmOwner && me && p.id !== me.id) {
+      var x = el("button", "row-x");
+      x.type = "button";
+      x.title = "Remove from room";
+      x.setAttribute("aria-label", "Remove " + p.display_name + " from this room");
+      x.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
+      (function(person){
+        x.addEventListener("click", function(){ removeMember(person); });
+      })(p);
+      row.appendChild(x);
+    }
     list.appendChild(row);
   });
+}
+
+async function removeMember(person){
+  if (!currentRoom) return;
+  var res = await sb.from("memberships").delete()
+    .eq("room_id", currentRoom.id).eq("user_id", person.id);
+  if (res.error) { alert("Couldn't remove: " + friendlyError(res.error)); return; }
+  await loadMembers(currentRoom.id);
+  renderMemberSheet();
+}
+
+$("membersBtn").addEventListener("click", function(){
+  renderMemberSheet();
   $("sheetWrap").classList.add("show");
 });
 $("sheetScrim").addEventListener("click", function(){ $("sheetWrap").classList.remove("show"); });
+
+/* Privacy toggle: one column on the room row. The database
+   does the sealing (RLS) — this just flips the flag, then the
+   room is reopened so everything on screen matches the new
+   state (share actions appear/disappear, the lock shows). */
+$("privacyToggle").addEventListener("change", async function(){
+  if (!currentRoom) return;
+  var want = $("privacyToggle").checked;
+  var res = await sb.from("rooms").update({ is_private: want }).eq("id", currentRoom.id);
+  if (res.error) {
+    alert("Couldn't change privacy mode: " + friendlyError(res.error));
+    $("privacyToggle").checked = !!currentRoom.is_private;
+    return;
+  }
+  currentRoom.is_private = want;
+  if (myRooms[currentRoom.id]) myRooms[currentRoom.id].is_private = want;
+  $("sheetWrap").classList.remove("show");
+  await openRoom(currentRoom);
+});
+
+$("addMembersBtn").addEventListener("click", function(){ openAddMembers(); });
+
+/* ============================================================
+   V3 — OWNER TOOLS, SHARING, MEMBER MANAGEMENT
+   ============================================================ */
+
+/* Close any .sheet-wrap sheet by tapping its scrim. */
+function wireSheet(wrapId){
+  var w = $(wrapId);
+  if (!w) return;
+  var scrim = w.querySelector(".scrim");
+  if (scrim) scrim.addEventListener("click", function(){ w.classList.remove("show"); });
+}
+["createRoomWrap","shareWrap","assignWrap","addMembersWrap"].forEach(wireSheet);
+
+function personRowMeta(p, subText, subHot){
+  var meta = el("div", "meta");
+  var nm = el("div", "pname");
+  nm.appendChild(document.createTextNode(p.display_name + (me && p.id === me.id ? " (you)" : "")));
+  if (p.is_bot) nm.appendChild(el("span", "ai-badge", "AI"));
+  meta.appendChild(nm);
+  var sub = el("div", "psub" + (subHot ? " hot" : ""), subText);
+  meta.appendChild(sub);
+  return meta;
+}
+function personAvatar(p){
+  var av = el("div", "avatar", initials(p.display_name));
+  av.style.background = avatarColor(p.display_name);
+  return av;
+}
+
+/* ---------- Create a room (owner only) ---------- */
+async function openCreateRoom(){
+  $("createRoomName").value = "";
+  $("createRoomError").classList.add("hidden");
+  var list = $("createMemberList");
+  list.innerHTML = "";
+  list.appendChild(el("div", "hint", "Loading…"));
+  $("createRoomWrap").classList.add("show");
+  var res = await sb.from("profiles").select("id, display_name, is_bot").order("display_name");
+  list.innerHTML = "";
+  if (res.error) {
+    list.appendChild(el("div", "hint", "Couldn't load the member list. " + friendlyError(res.error)));
+    return;
+  }
+  var others = (res.data || []).filter(function(p){ return p.id !== me.id; });
+  if (!others.length) {
+    list.appendChild(el("div", "hint", "Nobody else has signed up yet — you can create the room now and add people later."));
+    return;
+  }
+  others.forEach(function(p){
+    var row = el("label", "member-row");
+    var check = document.createElement("input");
+    check.type = "checkbox";
+    check.className = "pick-check";
+    check.dataset.userId = p.id;
+    check.checked = !!p.is_bot; // JARVIS is in by default
+    row.appendChild(check);
+    row.appendChild(personAvatar(p));
+    var meta = el("div");
+    meta.style.flex = "1";
+    var nm = el("div", "mname");
+    nm.appendChild(document.createTextNode(p.display_name));
+    if (p.is_bot) nm.appendChild(el("span", "ai-badge", "AI"));
+    meta.appendChild(nm);
+    meta.appendChild(el("div", "mrole", p.is_bot ? "Assistant" : "Member"));
+    row.appendChild(meta);
+    list.appendChild(row);
+  });
+}
+$("newRoomBtn").addEventListener("click", openCreateRoom);
+$("createRoomCancel").addEventListener("click", function(){ $("createRoomWrap").classList.remove("show"); });
+$("createRoomSubmit").addEventListener("click", async function(){
+  var name = $("createRoomName").value.trim();
+  var errBox = $("createRoomError");
+  if (!name) {
+    errBox.textContent = "Give the room a name first.";
+    errBox.classList.remove("hidden");
+    return;
+  }
+  var btn = $("createRoomSubmit");
+  btn.disabled = true;
+  btn.textContent = "Creating…";
+  try {
+    var roomRes = await sb.from("rooms")
+      .insert({ name: name, created_by: me.id })
+      .select("id, name, created_at, is_private, created_by")
+      .single();
+    if (roomRes.error) throw roomRes.error;
+    var room = roomRes.data;
+    var rows = [{ room_id: room.id, user_id: me.id, role: "admin" }];
+    $("createMemberList").querySelectorAll("input.pick-check").forEach(function(c){
+      if (c.checked) rows.push({ room_id: room.id, user_id: c.dataset.userId, role: "member" });
+    });
+    var memRes = await sb.from("memberships").insert(rows);
+    if (memRes.error) throw memRes.error;
+    $("createRoomWrap").classList.remove("show");
+    await loadRooms();
+    await openRoom(room);
+  } catch (err) {
+    errBox.textContent = "Couldn't create the room: " + friendlyError(err);
+    errBox.classList.remove("hidden");
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Create room";
+  }
+});
+
+/* ---------- All members view (owner only) ----------
+   The invite flow: the owner shares the app link, people sign
+   up themselves, and land in zero rooms. This view lists every
+   signed-up profile; people in no room yet sit at the top so
+   new sign-ups are impossible to miss. */
+async function loadPeople(){
+  showView("peopleView");
+  var list = $("peopleList");
+  list.innerHTML = "";
+  list.appendChild(el("div", "loading-screen", "Loading everyone…"));
+  var profs = await sb.from("profiles").select("id, display_name, is_bot, is_owner").order("display_name");
+  list.innerHTML = "";
+  if (profs.error) {
+    var e = el("div", "empty");
+    e.appendChild(document.createTextNode("Couldn't load members. " + friendlyError(profs.error)));
+    list.appendChild(e);
+    return;
+  }
+  var mems = await sb.from("memberships").select("user_id, room_id");
+  var counts = {};
+  if (!mems.error && mems.data) {
+    mems.data.forEach(function(r){ counts[r.user_id] = (counts[r.user_id] || 0) + 1; });
+  }
+  var people = profs.data || [];
+  var noRoom = people.filter(function(p){ return !counts[p.id]; });
+  var inRooms = people.filter(function(p){ return !!counts[p.id]; });
+
+  function renderGroup(label, group, hot){
+    if (!group.length) return;
+    list.appendChild(el("div", "group-label" + (hot ? " hot" : ""), label));
+    group.forEach(function(p){
+      var row = el("button", "person-row");
+      row.type = "button";
+      row.appendChild(personAvatar(p));
+      var n = counts[p.id] || 0;
+      row.appendChild(personRowMeta(
+        p,
+        n === 0 ? "Not in any room yet" : ("In " + n + (n === 1 ? " room" : " rooms") + " — tap to change"),
+        n === 0
+      ));
+      (function(person){
+        row.addEventListener("click", function(){ openAssignSheet(person); });
+      })(p);
+      list.appendChild(row);
+    });
+  }
+  renderGroup("Not in any room yet", noRoom, true);
+  renderGroup("In rooms", inRooms, false);
+  if (!people.length) {
+    var empty = el("div", "empty");
+    empty.appendChild(document.createTextNode("Nobody has signed up yet. Share the app link — people who sign up will appear here."));
+    list.appendChild(empty);
+  }
+}
+$("peopleBtn").addEventListener("click", loadPeople);
+$("peopleBackBtn").addEventListener("click", async function(){
+  showView("roomsView");
+  await loadRooms();
+});
+
+/* ---------- Assign a person to rooms (owner only) ---------- */
+async function openAssignSheet(person){
+  assignPerson = person;
+  assignCurrent = {};
+  $("assignTitle").textContent = person.display_name + " — rooms";
+  $("assignError").classList.add("hidden");
+  var list = $("assignRoomList");
+  list.innerHTML = "";
+  list.appendChild(el("div", "hint", "Loading…"));
+  $("assignWrap").classList.add("show");
+  var res = await sb.from("memberships").select("room_id").eq("user_id", person.id);
+  if (!res.error && res.data) {
+    res.data.forEach(function(r){ assignCurrent[r.room_id] = true; });
+  }
+  list.innerHTML = "";
+  var rooms = Object.values(myRooms);
+  rooms.sort(function(a, b){ return a.name.localeCompare(b.name); });
+  if (!rooms.length) {
+    list.appendChild(el("div", "hint", "There are no rooms yet. Create one first."));
+    return;
+  }
+  rooms.forEach(function(r){
+    var row = el("label", "member-row");
+    var check = document.createElement("input");
+    check.type = "checkbox";
+    check.className = "pick-check";
+    check.dataset.roomId = r.id;
+    check.checked = !!assignCurrent[r.id];
+    row.appendChild(check);
+    var av = el("div", "avatar", initials(r.name));
+    av.style.background = avatarColor(r.name);
+    row.appendChild(av);
+    var meta = el("div");
+    meta.style.flex = "1";
+    var nm = el("div", "mname");
+    nm.appendChild(document.createTextNode(r.name));
+    if (r.is_private) {
+      var lock = el("span", "lock-ic");
+      lock.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
+      nm.appendChild(lock);
+    }
+    meta.appendChild(nm);
+    meta.appendChild(el("div", "mrole", r.is_private ? "Private room" : "Room"));
+    row.appendChild(meta);
+    list.appendChild(row);
+  });
+}
+$("assignCancel").addEventListener("click", function(){ $("assignWrap").classList.remove("show"); });
+$("assignSave").addEventListener("click", async function(){
+  if (!assignPerson) return;
+  var errBox = $("assignError");
+  var wanted = {};
+  $("assignRoomList").querySelectorAll("input.pick-check").forEach(function(c){
+    if (c.checked) wanted[c.dataset.roomId] = true;
+  });
+  var toAdd = Object.keys(wanted).filter(function(id){ return !assignCurrent[id]; });
+  var toRemove = Object.keys(assignCurrent).filter(function(id){ return !wanted[id]; });
+  var btn = $("assignSave");
+  btn.disabled = true;
+  btn.textContent = "Saving…";
+  try {
+    if (toAdd.length) {
+      var role = (me && assignPerson.id === me.id) ? "admin" : "member";
+      var rows = toAdd.map(function(id){ return { room_id: id, user_id: assignPerson.id, role: role }; });
+      var addRes = await sb.from("memberships").insert(rows);
+      if (addRes.error) throw addRes.error;
+    }
+    if (toRemove.length) {
+      var delRes = await sb.from("memberships").delete()
+        .eq("user_id", assignPerson.id).in("room_id", toRemove);
+      if (delRes.error) throw delRes.error;
+    }
+    $("assignWrap").classList.remove("show");
+    await loadPeople();
+  } catch (err) {
+    errBox.textContent = "Couldn't save: " + friendlyError(err);
+    errBox.classList.remove("hidden");
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Save";
+  }
+});
+
+/* ---------- Add members to the open room (owner only) ---------- */
+async function openAddMembers(){
+  var list = $("addMemberList");
+  list.innerHTML = "";
+  list.appendChild(el("div", "hint", "Loading…"));
+  $("addMembersWrap").classList.add("show");
+  var res = await sb.from("profiles").select("id, display_name, is_bot").order("display_name");
+  list.innerHTML = "";
+  if (res.error) {
+    list.appendChild(el("div", "hint", "Couldn't load the member list. " + friendlyError(res.error)));
+    return;
+  }
+  var candidates = (res.data || []).filter(function(p){ return !roomMembers[p.id]; });
+  if (!candidates.length) {
+    list.appendChild(el("div", "hint", "Everyone who has signed up is already in this room."));
+    return;
+  }
+  candidates.forEach(function(p){
+    var row = el("div", "member-row");
+    row.appendChild(personAvatar(p));
+    var meta = el("div");
+    meta.style.flex = "1";
+    meta.style.minWidth = "0";
+    var nm = el("div", "mname");
+    nm.appendChild(document.createTextNode(p.display_name));
+    if (p.is_bot) nm.appendChild(el("span", "ai-badge", "AI"));
+    meta.appendChild(nm);
+    meta.appendChild(el("div", "mrole", p.is_bot ? "Assistant" : "Member"));
+    row.appendChild(meta);
+    var add = el("button", "row-btn", "Add");
+    add.type = "button";
+    (function(person, btn){
+      add.addEventListener("click", async function(){
+        btn.disabled = true;
+        btn.textContent = "Adding…";
+        var ins = await sb.from("memberships").insert({ room_id: currentRoom.id, user_id: person.id, role: "member" });
+        if (ins.error) {
+          alert("Couldn't add: " + friendlyError(ins.error));
+          btn.disabled = false;
+          btn.textContent = "Add";
+          return;
+        }
+        await loadMembers(currentRoom.id);
+        renderMemberSheet();
+        openAddMembers(); // re-render: the person just added drops off this list
+      });
+    })(p, add);
+    row.appendChild(add);
+    list.appendChild(row);
+  });
+}
+$("addMembersCancel").addEventListener("click", function(){ $("addMembersWrap").classList.remove("show"); });
+
+/* ---------- Share / forward a message to another room ----------
+   Available to everyone (not just JARVIS) while the SOURCE
+   room's privacy mode is off — appendMessage doesn't even
+   render the button in a sealed room. Targets: rooms I belong
+   to whose privacy is off; the owner may also forward into
+   his own private rooms (only he can see them anyway — the
+   seal keeps everyone else out, it doesn't lock him out). */
+function shareTargets(){
+  return Object.values(myRooms).filter(function(r){
+    if (currentRoom && r.id === currentRoom.id) return false;
+    if (!r.is_private) return true;
+    return !!(myProfile && myProfile.is_owner && r.created_by === me.id);
+  });
+}
+function openShareSheet(m){
+  shareSource = m;
+  var list = $("shareRoomList");
+  list.innerHTML = "";
+  var targets = shareTargets();
+  targets.sort(function(a, b){ return a.name.localeCompare(b.name); });
+  if (!targets.length) {
+    list.appendChild(el("div", "hint", "You're not in any other room you can share this to."));
+  }
+  targets.forEach(function(r){
+    var row = el("button", "target-row");
+    row.type = "button";
+    var av = el("div", "avatar", initials(r.name));
+    av.style.background = avatarColor(r.name);
+    row.appendChild(av);
+    row.appendChild(document.createTextNode(r.name));
+    if (r.is_private) {
+      var lock = el("span", "lock-ic");
+      lock.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
+      row.appendChild(lock);
+    }
+    (function(room, btn){
+      row.addEventListener("click", function(){ doShare(room, btn); });
+    })(r, row);
+    list.appendChild(row);
+  });
+  $("shareWrap").classList.add("show");
+}
+$("shareCancel").addEventListener("click", function(){ $("shareWrap").classList.remove("show"); });
+
+/* Copy a stored file into the target room's folder, keeping
+   the same metadata. Tries the storage copy API first (one
+   server-side call); falls back to download + upload, which
+   the same policies allow. */
+async function copyAttachmentToRoom(m, targetRoom){
+  var mid = (window.crypto && crypto.randomUUID)
+    ? crypto.randomUUID()
+    : String(Date.now()) + "-" + Math.random().toString(36).slice(2);
+  var safeName = (m.file_name || "file").replace(/[^\w.\-]+/g, "_");
+  var newPath = targetRoom.id + "/" + mid + "/" + safeName;
+  var copied = await sb.storage.from("attachments").copy(m.attachment_path, newPath);
+  if (copied.error) {
+    var dl = await sb.storage.from("attachments").download(m.attachment_path);
+    if (dl.error) throw dl.error;
+    var up = await sb.storage.from("attachments").upload(newPath, dl.data, {
+      contentType: m.file_mime || "application/octet-stream",
+      upsert: false
+    });
+    if (up.error) throw up.error;
+  }
+  return {
+    attachment_path: newPath,
+    file_name: m.file_name,
+    file_mime: m.file_mime,
+    file_size: m.file_size,
+    is_voice: !!m.is_voice
+  };
+}
+
+async function doShare(targetRoom, btn){
+  var m = shareSource;
+  if (!m) return;
+  var origHTML = btn.innerHTML;
+  btn.disabled = true;
+  btn.textContent = "Sharing…";
+  try {
+    var label = "↪ Forwarded from " + (currentRoom ? currentRoom.name : "another room");
+    var body = m.body ? label + "\n" + m.body : label;
+    var payload = { room_id: targetRoom.id, sender_id: me.id, body: body };
+    if (m.attachment_path) {
+      var meta = await copyAttachmentToRoom(m, targetRoom);
+      for (var k in meta) payload[k] = meta[k];
+    }
+    var res = await sb.from("messages").insert(payload);
+    if (res.error) throw res.error;
+    shareSource = null;
+    $("shareWrap").classList.remove("show");
+    alert("Shared to " + targetRoom.name + ".");
+  } catch (err) {
+    btn.disabled = false;
+    btn.innerHTML = origHTML;
+    alert("Couldn't share: " + friendlyError(err));
+  }
+}
 
 /* ---------- Boot ---------- */
 (async function boot(){
