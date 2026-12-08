@@ -1000,7 +1000,7 @@ const APP_NAME = "Arefin's Agentic Universe";
    the first number moves only for a ground-up rewrite. Keep
    this in step with the CACHE_NAME in sw.js and the version
    history in README.md. */
-const APP_VERSION = "1.7.2";
+const APP_VERSION = "1.7.3";
 
 /* ---------- PWA: real manifest + service worker ----------
    The manifest is a real file (manifest.webmanifest, linked in
@@ -1928,10 +1928,14 @@ function titleBadgeEl(senderId){
 
 async function loadMessages(roomId){
   var box = $("messages");
+  // The LATEST page, not the oldest: descending + limit, then
+  // reversed for display. (Ascending + limit returned the
+  // first 200 messages ever — once a room passed 200, newer
+  // messages silently never loaded on open.)
   var res = await sb.from("messages")
     .select(MSG_SELECT)
     .eq("room_id", roomId)
-    .order("created_at", { ascending: true })
+    .order("id", { ascending: false })
     .limit(200);
   if (res.error) {
     var e = el("div", "empty");
@@ -1947,10 +1951,11 @@ async function loadMessages(roomId){
     box.appendChild(empty);
     return;
   }
-  res.data.forEach(function(m){ appendMessage(m, true); });
+  var rows = res.data.slice().reverse();
+  rows.forEach(function(m){ appendMessage(m, true); });
   scrollToBottom();
   // Reaction chips for the whole page in one batch fetch.
-  loadReactionsFor(res.data.map(function(m){ return m.id; }));
+  loadReactionsFor(rows.map(function(m){ return m.id; }));
 }
 
 function appendMessage(m, batch){
