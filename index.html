@@ -213,7 +213,7 @@ try {
     text-align:center;color:var(--faint);font-size:11.5px;letter-spacing:.04em;
     padding:0 0 calc(12px + var(--safe-b));flex:none;
   }
-  .view{position:fixed;inset:0;top:var(--app-top);height:var(--app-h);display:flex;flex-direction:column;max-width:560px;margin:0 auto;background:transparent}
+  .view{position:fixed;inset:0;top:var(--app-top);height:var(--app-h);display:flex;flex-direction:column;max-width:560px;margin:0 auto;background:transparent;animation:fadeUp .3s cubic-bezier(.2,.8,.25,1) both}
   @media(min-width:600px){ .view{border-left:1px solid var(--line);border-right:1px solid var(--line)} }
   .fade-in{animation:fadeUp .35s cubic-bezier(.2,.8,.25,1) both}
   @keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
@@ -334,7 +334,14 @@ try {
   /* ---------- chat ---------- */
   #messages{flex:1;overflow-y:auto;padding:12px 12px 8px;display:flex;flex-direction:column;gap:2px;scroll-behavior:auto}
   .day-sep{align-self:center;font-size:11.5px;font-weight:600;color:var(--muted);background:var(--surface);border:1px solid var(--line);padding:3px 10px;border-radius:99px;margin:10px 0 8px}
-  .msg{display:flex;flex-direction:column;max-width:82%;animation:popIn .22s both}
+  .msg{display:flex;flex-direction:column;max-width:82%}
+  /* v1.8: a genuinely NEW message (sent or received while the
+     reader is at the bottom) glides in — a soft rise + fade
+     with a spring settle, the way normal chat apps do it.
+     History/page loads render with no animation at all:
+     appendMessage only adds .arrive on the live path. */
+  .msg.arrive{animation:msgIn .38s var(--spring-soft) both}
+  @keyframes msgIn{0%{opacity:0;transform:translateY(14px) scale(.97)}60%{opacity:1;transform:translateY(-2px) scale(1.004)}100%{opacity:1;transform:none}}
   .msg.mine{align-self:flex-end;align-items:flex-end}
   .msg.theirs{align-self:flex-start;align-items:flex-start}
   .msg .sender{font-size:12px;font-weight:700;color:var(--accent-2);margin:5px 4px 2px;display:flex;align-items:center;gap:6px;min-width:0}
@@ -757,23 +764,34 @@ try {
   @keyframes msgFlash{0%,55%{box-shadow:0 0 0 3px var(--accent)}100%{box-shadow:none}}
   /* v1.6: reaction picker — big scrollable grid */
   .react-grid{justify-content:flex-start;max-height:252px;overflow-y:auto}
-  /* The quoted message inside a bubble */
+  /* The quoted original — v1.8 Messenger style: a small,
+     muted preview line ABOVE the reply bubble, tucked under
+     its edge (negative bottom margin) so the two read as one
+     connected thread. It is a sibling of the bubble, never
+     inside it. Tapping it still jumps to the original. */
   .msg-quote{
-    background:rgba(0,0,0,.16);border-left:3px solid var(--accent);
-    border-radius:9px;padding:6px 9px;margin-bottom:6px;font-size:13px;
-    min-width:0;max-width:100%;overflow:hidden;cursor:pointer;
+    display:flex;align-items:center;gap:7px;max-width:94%;min-width:0;
+    background:var(--surface-2);border:1px solid var(--line);
+    border-radius:13px;padding:5px 10px 9px;margin:0 8px -5px;
+    font-size:12.5px;cursor:pointer;position:relative;z-index:0;overflow:hidden;
   }
+  .msg-quote .q-ic{flex:none;display:grid;place-items:center;color:var(--faint)}
+  .msg-quote .q-ic svg{width:13px;height:13px}
+  .msg-quote .q-txt{flex:1;min-width:0}
   /* v1.6.1/1.6.2: a quoted message must never stretch the bubble
      past the screen edge — the flex chain may shrink freely, and
      the quote text wraps inside the bubble (max 2 lines). */
   .msg{min-width:0}
   .bubble{min-width:0}
-  .msg-quote .qname{font-weight:700;font-size:12.5px;color:var(--accent-2)}
-  .msg-quote .qbody{color:var(--muted);margin-top:1px;white-space:normal;word-break:break-word;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-  .msg.mine .msg-quote{background:rgba(0,0,0,.14)}
-  .msg.mine .msg-quote .qname{color:var(--accent-ink)}
-  .msg.mine .msg-quote .qbody{color:inherit;opacity:.72}
-  .msg > .msg-quote{align-self:stretch}
+  .msg-quote .qname{font-weight:700;font-size:12px;color:var(--accent-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .msg-quote .qbody{color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .msg.mine .msg-quote{
+    background:color-mix(in srgb, var(--accent) 38%, var(--surface));
+    border-color:color-mix(in srgb, var(--accent) 40%, transparent);
+  }
+  .msg.mine .msg-quote .q-ic{color:inherit;opacity:.75}
+  .msg.mine .msg-quote .qname{color:inherit}
+  .msg.mine .msg-quote .qbody{color:inherit;opacity:.75}
   /* Swipe-to-reply arrow, revealed at the bubble's left edge */
   .reply-arrow{
     position:absolute;left:0;top:50%;transform:translate(-50%,-50%);
@@ -796,7 +814,9 @@ try {
     display:inline-flex;align-items:center;gap:4px;font-size:12.5px;line-height:1;
     background:var(--surface);border:1px solid var(--line);border-radius:99px;
     padding:4px 8px;color:var(--text);transition:transform .12s;
+    animation:chipIn .24s var(--spring-soft) both;
   }
+  @keyframes chipIn{0%{opacity:0;transform:scale(.55)}60%{opacity:1;transform:scale(1.08)}100%{opacity:1;transform:scale(1)}}
   .react-chip:active{transform:scale(.93)}
   .react-chip.mine{border-color:var(--accent);color:var(--accent)}
   /* Reaction picker sheet */
@@ -2565,14 +2585,14 @@ function appendMessage(m, batch){
     if (titleB) s.appendChild(titleB);
     wrap.appendChild(s);
   }
+  // Reply preview first (Messenger style): it sits above
+  // whatever the reply itself carries — bubble or attachment.
+  if (m.reply_to) wrap.appendChild(buildQuote(m.reply_to));
   if (m.attachment_path) wrap.appendChild(buildAttachment(m));
   if (m.body) {
     var bubble = el("div", "bubble");
-    if (m.reply_to) bubble.appendChild(buildQuote(m.reply_to));
     appendBodyContent(bubble, m.body);
     wrap.appendChild(bubble);
-  } else if (m.reply_to) {
-    wrap.appendChild(buildQuote(m.reply_to));
   }
   wrap.appendChild(el("div", "time", fmtTime(m.created_at)));
   // Reply button beside the message — the tap alternative to
@@ -2605,7 +2625,7 @@ function appendMessage(m, batch){
     // Follow a new arrival only when the reader is already at
     // the bottom (or it's their own send). Someone scrolled up
     // into history is never yanked back down.
-    if (mine || pinnedToBottom) scrollToBottom();
+    if (mine || pinnedToBottom) { wrap.classList.add("arrive"); scrollToBottom(); }
     else { unseenCount++; showNewMsgPill(); }
     // A message that arrives while I'm inside the room is read
     // the moment it lands — it must never show up as "unread"
@@ -2647,8 +2667,13 @@ function snippetOf(m){
 }
 function buildQuote(quotedId){
   var q = el("div", "msg-quote");
-  q.appendChild(el("div", "qname", "…"));
-  q.appendChild(el("div", "qbody", ""));
+  var ic = el("span", "q-ic");
+  ic.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>';
+  q.appendChild(ic);
+  var txt = el("div", "q-txt");
+  txt.appendChild(el("div", "qname", "…"));
+  txt.appendChild(el("div", "qbody", ""));
+  q.appendChild(txt);
   fillQuote(q, quotedId);
   // Messenger-style: tap the quote to jump to the original
   // message and highlight it (loads it first if it has scrolled
