@@ -11,6 +11,9 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230e0e12'/%3E%3Cpath d='M14 16h36v24H28l-9 9v-9h-5z' fill='%23f2a54a'/%3E%3C/svg%3E">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&family=Noto+Sans+Bengali:wght@400;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 /* Theme: apply the saved theme to <html data-theme> before the
@@ -38,6 +41,10 @@ try {
     --danger:#ff7a72;
     --radius:20px;
     --safe-b: env(safe-area-inset-bottom, 0px);
+    /* v1.8: spring physics for panels/sheets — soft overshoot,
+       no hard cuts (Arefin's reference-video animation style). */
+    --spring: cubic-bezier(.34,1.45,.5,1);
+    --spring-soft: cubic-bezier(.32,1.25,.4,1);
     /* Live shell size, kept in step with the visual viewport by
        fitApp(): when the keyboard opens these shrink, so the app
        compresses instead of being shoved up off-screen. */
@@ -69,6 +76,57 @@ try {
     --line:#2e2350; --text:#f2edff; --muted:#ada3cc; --faint:#6f6395;
     --accent:#b18cff; --accent-2:#cdb2ff; --accent-ink:#170b2e;
   }
+  /* ---------- v1.8 themes ----------
+     Light is a real white mode (Gemini-blue accent, from the
+     reference screenshots); Lime is black + electric lime;
+     Peach is the soft peach backdrop with warm orange; Forest
+     is white with leaf green. All re-point the same variables,
+     so every screen — and the slim/Gemini-font/Lucide styling —
+     follows automatically. */
+  html[data-theme="light"]{
+    --bg:#f6f7f9; --bg-soft:#ffffff; --surface:#ffffff; --surface-2:#e9ebf0;
+    --line:rgba(20,24,40,.09); --text:#17181c; --muted:#5d6068; --faint:#9a9da6;
+    --accent:#0b57d0; --accent-2:#4b90ff; --accent-ink:#ffffff;
+  }
+  html[data-theme="lime"]{
+    --bg:#0a0c07; --bg-soft:#12150c; --surface:#171b10; --surface-2:#212814;
+    --line:rgba(198,244,92,.14); --text:#f2f7e6; --muted:#a6b096; --faint:#6d7761;
+    --accent:#b8e62e; --accent-2:#d4f542; --accent-ink:#141c04;
+  }
+  html[data-theme="peach"]{
+    --bg:#f9e8da; --bg-soft:#fdf3ea; --surface:#fffaf4; --surface-2:#f3ddc9;
+    --line:rgba(122,72,20,.13); --text:#2b1d11; --muted:#7d6753; --faint:#b09a83;
+    --accent:#e4572e; --accent-2:#ff8a50; --accent-ink:#ffffff;
+  }
+  html[data-theme="forest"]{
+    --bg:#f2f7f2; --bg-soft:#ffffff; --surface:#ffffff; --surface-2:#e4eee4;
+    --line:rgba(16,42,26,.09); --text:#15211a; --muted:#5a6e60; --faint:#93a89b;
+    --accent:#1e9e57; --accent-2:#4cc97e; --accent-ink:#ffffff;
+  }
+  html[data-theme="light"] body{
+    background:
+      radial-gradient(120% 60% at 85% -10%, rgba(11,87,208,.08), transparent 60%),
+      radial-gradient(90% 50% at -10% 110%, rgba(11,87,208,.05), transparent 55%),
+      var(--bg);
+  }
+  html[data-theme="lime"] body{
+    background:
+      radial-gradient(120% 60% at 85% -10%, rgba(184,230,46,.10), transparent 60%),
+      radial-gradient(90% 50% at -10% 110%, rgba(184,230,46,.05), transparent 55%),
+      var(--bg);
+  }
+  html[data-theme="peach"] body{
+    background:
+      radial-gradient(120% 60% at 85% -10%, rgba(228,87,46,.10), transparent 60%),
+      radial-gradient(90% 50% at -10% 110%, rgba(228,87,46,.06), transparent 55%),
+      var(--bg);
+  }
+  html[data-theme="forest"] body{
+    background:
+      radial-gradient(120% 60% at 85% -10%, rgba(30,158,87,.09), transparent 60%),
+      radial-gradient(90% 50% at -10% 110%, rgba(30,158,87,.05), transparent 55%),
+      var(--bg);
+  }
   html[data-theme="mono"] body{
     background:
       radial-gradient(120% 60% at 85% -10%, rgba(255,255,255,.07), transparent 60%),
@@ -88,26 +146,38 @@ try {
       var(--bg);
   }
   html[data-theme="mono"] .topbar, html[data-theme="ocean"] .topbar, html[data-theme="violet"] .topbar,
+  html[data-theme="light"] .topbar, html[data-theme="lime"] .topbar, html[data-theme="peach"] .topbar, html[data-theme="forest"] .topbar,
   html[data-theme="mono"] .composer, html[data-theme="ocean"] .composer, html[data-theme="violet"] .composer,
-  html[data-theme="mono"] .rec-bar, html[data-theme="ocean"] .rec-bar, html[data-theme="violet"] .rec-bar{
+  html[data-theme="light"] .composer, html[data-theme="lime"] .composer, html[data-theme="peach"] .composer, html[data-theme="forest"] .composer,
+  html[data-theme="mono"] .rec-bar, html[data-theme="ocean"] .rec-bar, html[data-theme="violet"] .rec-bar,
+  html[data-theme="light"] .rec-bar, html[data-theme="lime"] .rec-bar, html[data-theme="peach"] .rec-bar, html[data-theme="forest"] .rec-bar{
     background:color-mix(in srgb, var(--bg) 84%, transparent);
   }
   html[data-theme="mono"] .btn, html[data-theme="ocean"] .btn, html[data-theme="violet"] .btn,
+  html[data-theme="light"] .btn, html[data-theme="lime"] .btn, html[data-theme="peach"] .btn, html[data-theme="forest"] .btn,
   html[data-theme="mono"] .msg.mine .bubble, html[data-theme="ocean"] .msg.mine .bubble, html[data-theme="violet"] .msg.mine .bubble,
+  html[data-theme="light"] .msg.mine .bubble, html[data-theme="lime"] .msg.mine .bubble, html[data-theme="peach"] .msg.mine .bubble, html[data-theme="forest"] .msg.mine .bubble,
   html[data-theme="mono"] .send-btn, html[data-theme="ocean"] .send-btn, html[data-theme="violet"] .send-btn,
-  html[data-theme="mono"] .msg.mine .voice-player, html[data-theme="ocean"] .msg.mine .voice-player, html[data-theme="violet"] .msg.mine .voice-player{
+  html[data-theme="light"] .send-btn, html[data-theme="lime"] .send-btn, html[data-theme="peach"] .send-btn, html[data-theme="forest"] .send-btn,
+  html[data-theme="mono"] .msg.mine .voice-player, html[data-theme="ocean"] .msg.mine .voice-player, html[data-theme="violet"] .msg.mine .voice-player,
+  html[data-theme="light"] .msg.mine .voice-player, html[data-theme="lime"] .msg.mine .voice-player, html[data-theme="peach"] .msg.mine .voice-player, html[data-theme="forest"] .msg.mine .voice-player,
+  html[data-theme="mono"] .title-badge.top, html[data-theme="ocean"] .title-badge.top, html[data-theme="violet"] .title-badge.top,
+  html[data-theme="light"] .title-badge.top, html[data-theme="lime"] .title-badge.top, html[data-theme="peach"] .title-badge.top, html[data-theme="forest"] .title-badge.top{
     background:linear-gradient(135deg,var(--accent-2),var(--accent));
   }
   html[data-theme="mono"] .btn, html[data-theme="ocean"] .btn, html[data-theme="violet"] .btn,
+  html[data-theme="light"] .btn, html[data-theme="lime"] .btn, html[data-theme="peach"] .btn, html[data-theme="forest"] .btn,
   html[data-theme="mono"] .send-btn, html[data-theme="ocean"] .send-btn, html[data-theme="violet"] .send-btn,
-  html[data-theme="mono"] .msg.mine .bubble, html[data-theme="ocean"] .msg.mine .bubble, html[data-theme="violet"] .msg.mine .bubble{
-    box-shadow:0 8px 22px rgba(0,0,0,.35);
+  html[data-theme="light"] .send-btn, html[data-theme="lime"] .send-btn, html[data-theme="peach"] .send-btn, html[data-theme="forest"] .send-btn,
+  html[data-theme="mono"] .msg.mine .bubble, html[data-theme="ocean"] .msg.mine .bubble, html[data-theme="violet"] .msg.mine .bubble,
+  html[data-theme="light"] .msg.mine .bubble, html[data-theme="lime"] .msg.mine .bubble, html[data-theme="peach"] .msg.mine .bubble, html[data-theme="forest"] .msg.mine .bubble{
+    box-shadow:0 6px 18px rgba(0,0,0,.22);
   }
   /* theme picker rows */
   .theme-row{
-    display:flex;align-items:center;gap:12px;width:100%;text-align:left;
-    background:var(--surface);border:1px solid var(--line);border-radius:15px;
-    padding:13px 14px;margin-bottom:9px;transition:transform .12s, border-color .12s;
+    display:flex;align-items:center;gap:11px;width:100%;text-align:left;
+    background:var(--surface);border:1px solid var(--line);border-radius:13px;
+    padding:9px 12px;margin-bottom:8px;transition:transform .12s, border-color .12s;
   }
   .theme-row:active{transform:scale(.985)}
   .theme-row .tname{font-weight:700;font-size:15px;flex:1;min-width:0}
@@ -121,7 +191,7 @@ try {
   *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{height:100%}
   body{
-    font-family:"Avenir Next","Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",sans-serif;
+    font-family:"Google Sans","Product Sans","Google Sans Text",Roboto,"Noto Sans Bengali",system-ui,-apple-system,"Segoe UI",sans-serif;
     background:
       radial-gradient(120% 60% at 85% -10%, rgba(242,165,74,.14), transparent 60%),
       radial-gradient(90% 50% at -10% 110%, rgba(242,165,74,.07), transparent 55%),
@@ -137,7 +207,7 @@ try {
   .hidden{display:none !important}
   .version-label{
     text-align:center;color:var(--faint);font-size:12px;letter-spacing:.05em;
-    padding:10px 0 4px;flex:none;
+    padding:8px 0 3px;flex:none;
   }
   .dev-credit{
     text-align:center;color:var(--faint);font-size:11.5px;letter-spacing:.04em;
@@ -147,39 +217,43 @@ try {
   @media(min-width:600px){ .view{border-left:1px solid var(--line);border-right:1px solid var(--line)} }
   .fade-in{animation:fadeUp .35s cubic-bezier(.2,.8,.25,1) both}
   @keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
-  @keyframes popIn{from{opacity:0;transform:translateY(8px) scale(.97)}to{opacity:1;transform:none}}
+  @keyframes popIn{0%{opacity:0;transform:translateY(8px) scale(.96)}60%{opacity:1;transform:translateY(-1px) scale(1.006)}100%{opacity:1;transform:none}}
+  @keyframes springIn{0%{opacity:0;transform:scale(.9) translateY(12px)}60%{opacity:1;transform:scale(1.02) translateY(-2px)}100%{opacity:1;transform:scale(1) translateY(0)}}
   @keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
 
   .btn{
-    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    display:inline-flex;align-items:center;justify-content:center;gap:7px;
     background:linear-gradient(135deg,var(--accent),#e08c2e);color:var(--accent-ink);
-    font-weight:700;border-radius:14px;padding:10px 14px;width:100%;
-    box-shadow:0 8px 22px rgba(242,165,74,.25);transition:transform .12s, box-shadow .12s, opacity .12s;
+    font-weight:700;border-radius:12px;padding:8px 14px;width:100%;
+    box-shadow:0 6px 18px color-mix(in srgb, var(--accent) 28%, transparent);transition:transform .12s, box-shadow .12s, opacity .12s;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
   }
+  .btn svg{width:16px;height:16px;flex:none}
   .btn:active{transform:scale(.98)}
   .btn[disabled]{opacity:.55;pointer-events:none}
   .btn-ghost{background:var(--surface);color:var(--text);box-shadow:none;border:1px solid var(--line)}
-  .field{margin-bottom:14px}
-  .field label{display:block;font-size:12.5px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin-bottom:7px}
+  .field{margin-bottom:12px}
+  .field label{display:block;font-size:12.5px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin-bottom:5px}
   .field input{
-    width:100%;background:var(--surface);border:1px solid var(--line);border-radius:14px;
-    padding:13px 15px;outline:none;transition:border-color .15s, box-shadow .15s;
+    width:100%;background:var(--surface);border:1px solid var(--line);border-radius:12px;
+    padding:10px 13px;outline:none;transition:border-color .15s, box-shadow .15s;
   }
-  .field input:focus{border-color:rgba(242,165,74,.6);box-shadow:0 0 0 3px rgba(242,165,74,.15)}
+  .field input:focus{border-color:color-mix(in srgb, var(--accent) 60%, transparent);box-shadow:0 0 0 3px color-mix(in srgb, var(--accent) 15%, transparent)}
   .error-box{
     background:rgba(255,122,114,.1);border:1px solid rgba(255,122,114,.35);color:#ffb3ad;
-    border-radius:12px;padding:11px 13px;font-size:14px;margin-bottom:14px;line-height:1.45;
+    border-radius:12px;padding:9px 12px;font-size:14px;margin-bottom:12px;line-height:1.45;
   }
   .notice-box{
-    background:rgba(242,165,74,.1);border:1px solid rgba(242,165,74,.35);color:var(--accent-2);
-    border-radius:12px;padding:11px 13px;font-size:14px;margin-bottom:14px;line-height:1.45;
+    background:color-mix(in srgb, var(--accent) 10%, transparent);border:1px solid color-mix(in srgb, var(--accent) 35%, transparent);color:var(--accent-2);
+    border-radius:12px;padding:9px 12px;font-size:14px;margin-bottom:12px;line-height:1.45;
   }
+  html[data-theme="light"] .notice-box, html[data-theme="peach"] .notice-box, html[data-theme="forest"] .notice-box{color:var(--text)}
 
   /* ---------- connection banner ---------- */
   #connBanner{
-    position:fixed;top:var(--app-top);left:50%;transform:translateX(-50%);z-index:60;width:min(560px,100%);
+    position:fixed;top:calc(var(--app-top) + 10px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:60;width:min(540px,calc(100% - 20px));
     background:#3a2320;color:#ffc9c2;font-size:13.5px;font-weight:600;text-align:center;
-    padding:9px 14px calc(9px + env(safe-area-inset-top,0px));display:none;
+    padding:9px 14px;display:none;border-radius:14px;box-shadow:0 12px 30px rgba(0,0,0,.35);
   }
   #connBanner.show{display:block;animation:fadeUp .25s both}
   #connBanner .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--danger);margin-right:7px;animation:pulse 1.2s infinite}
@@ -192,11 +266,11 @@ try {
     background:linear-gradient(145deg,#1e1e28,#14141a);border:1px solid var(--line);
     box-shadow:0 14px 34px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.06);
   }
-  .brand h1{font-size:32px;font-weight:800;letter-spacing:-.02em}
+  .brand h1{font-size:29px;font-weight:800;letter-spacing:-.02em}
   .brand p{color:var(--muted);font-size:14.5px;margin-top:6px;line-height:1.5;max-width:300px}
-  .auth-card{background:var(--bg-soft);border:1px solid var(--line);border-radius:24px;padding:22px 20px;box-shadow:0 20px 44px rgba(0,0,0,.35)}
+  .auth-card{background:var(--bg-soft);border:1px solid var(--line);border-radius:22px;padding:18px 18px;box-shadow:0 20px 44px rgba(0,0,0,.35)}
   .auth-tabs{display:flex;background:var(--surface);border-radius:12px;padding:4px;margin-bottom:20px}
-  .auth-tabs button{flex:1;padding:9px;border-radius:9px;font-weight:600;color:var(--muted);transition:all .15s}
+  .auth-tabs button{flex:1;padding:7px;border-radius:9px;font-weight:600;color:var(--muted);transition:all .15s}
   .auth-tabs button.active{background:var(--surface-2);color:var(--text);box-shadow:0 2px 8px rgba(0,0,0,.3)}
   .auth-switch{margin-top:16px;text-align:center;font-size:14px;color:var(--muted)}
   .auth-switch button{color:var(--accent);font-weight:700}
@@ -212,34 +286,34 @@ try {
 
   /* ---------- app chrome ---------- */
   .topbar{
-    display:flex;align-items:center;gap:12px;padding:14px 16px 12px;
-    padding-top:calc(14px + env(safe-area-inset-top,0px));
+    display:flex;align-items:center;gap:11px;padding:10px 14px 8px;
+    padding-top:calc(10px + env(safe-area-inset-top,0px));
     border-bottom:1px solid var(--line);background:rgba(14,14,18,.82);backdrop-filter:blur(12px);z-index:5;
   }
   .topbar .title{flex:1;min-width:0}
-  .topbar h2{font-size:19px;font-weight:800;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .topbar h2{font-size:18px;font-weight:800;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .topbar .sub{font-size:12.5px;color:var(--muted);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .icon-btn{
-    width:34px;height:34px;border-radius:11px;display:grid;place-items:center;flex:none;
+    width:32px;height:32px;border-radius:10px;display:grid;place-items:center;flex:none;
     background:var(--surface);border:1px solid var(--line);color:var(--text);transition:transform .12s;
     position:relative;
   }
   .icon-btn:active{transform:scale(.94)}
-  .icon-btn svg{width:19px;height:19px}
-  .wordmark{font-size:22px;font-weight:800;letter-spacing:-.02em}
+  .icon-btn svg{width:18px;height:18px}
+  .wordmark{font-size:20px;font-weight:800;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .wordmark .wm-dot{color:var(--accent)}
 
   /* ---------- room list ---------- */
-  #roomList{flex:1;overflow-y:auto;padding:14px 14px calc(20px + var(--safe-b))}
+  #roomList{flex:1;overflow-y:auto;padding:11px 12px calc(16px + var(--safe-b))}
   .room-card{
-    display:flex;gap:13px;align-items:center;width:100%;text-align:left;
-    background:var(--bg-soft);border:1px solid var(--line);border-radius:var(--radius);
-    padding:15px 16px;margin-bottom:11px;animation:popIn .3s both;transition:transform .12s, border-color .12s;
+    display:flex;gap:12px;align-items:center;width:100%;text-align:left;
+    background:var(--bg-soft);border:1px solid var(--line);border-radius:17px;
+    padding:11px 13px;margin-bottom:9px;animation:popIn .3s both;transition:transform .12s, border-color .12s;
   }
-  .room-card:active{transform:scale(.985);border-color:rgba(242,165,74,.4)}
+  .room-card:active{transform:scale(.985);border-color:color-mix(in srgb, var(--accent) 45%, transparent)}
   .avatar{
-    width:50px;height:50px;border-radius:17px;flex:none;display:grid;place-items:center;
-    font-weight:800;font-size:18px;color:#14100a;letter-spacing:.01em;
+    width:44px;height:44px;border-radius:15px;flex:none;display:grid;place-items:center;
+    font-weight:800;font-size:16px;color:#14100a;letter-spacing:.01em;
   }
   /* A profile photo reuses the .avatar box (same size and
      corners as the initials circle it replaces), cover-cropped. */
@@ -247,54 +321,85 @@ try {
   /* The small round icon beside a sender's name in chat. */
   .avatar.chat-avatar{width:20px;height:20px;border-radius:50%;font-size:9px}
   .room-card .meta{flex:1;min-width:0}
-  .room-card .name{font-weight:700;font-size:16px;display:flex;align-items:baseline;gap:8px}
+  .room-card .name{font-weight:700;font-size:15.5px;display:flex;align-items:baseline;gap:8px;min-width:0}
   .room-card .name .time{margin-left:auto;font-size:11.5px;color:var(--faint);font-weight:500;flex:none}
-  .room-card .preview{color:var(--muted);font-size:13.5px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .room-card .preview{color:var(--muted);font-size:13px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .empty{
     text-align:center;color:var(--muted);padding:56px 28px;line-height:1.6;font-size:15px;
   }
-  .empty .big{font-size:40px;margin-bottom:12px}
+  .empty .big{display:flex;justify-content:center;color:var(--accent);margin-bottom:10px}
+  .empty .big svg{width:40px;height:40px}
   .empty strong{color:var(--text)}
 
   /* ---------- chat ---------- */
-  #messages{flex:1;overflow-y:auto;padding:16px 14px 10px;display:flex;flex-direction:column;gap:3px;scroll-behavior:auto}
-  .day-sep{align-self:center;font-size:11.5px;font-weight:600;color:var(--muted);background:var(--surface);border:1px solid var(--line);padding:4px 11px;border-radius:99px;margin:12px 0 10px}
+  #messages{flex:1;overflow-y:auto;padding:12px 12px 8px;display:flex;flex-direction:column;gap:2px;scroll-behavior:auto}
+  .day-sep{align-self:center;font-size:11.5px;font-weight:600;color:var(--muted);background:var(--surface);border:1px solid var(--line);padding:3px 10px;border-radius:99px;margin:10px 0 8px}
   .msg{display:flex;flex-direction:column;max-width:82%;animation:popIn .22s both}
   .msg.mine{align-self:flex-end;align-items:flex-end}
   .msg.theirs{align-self:flex-start;align-items:flex-start}
-  .msg .sender{font-size:12px;font-weight:700;color:var(--accent-2);margin:7px 4px 3px;display:flex;align-items:center;gap:6px}
+  .msg .sender{font-size:12px;font-weight:700;color:var(--accent-2);margin:5px 4px 2px;display:flex;align-items:center;gap:6px;min-width:0}
   .msg.mine .sender{color:var(--muted)}
-  .bubble{padding:10px 14px;border-radius:19px;font-size:15.5px;line-height:1.45;word-break:break-word;white-space:pre-wrap}
+  .bubble{padding:7px 12px;border-radius:17px;font-size:15px;line-height:1.4;word-break:break-word;white-space:pre-wrap}
   .msg.theirs .bubble{background:var(--surface);border:1px solid var(--line);border-bottom-left-radius:7px}
-  .msg.mine .bubble{background:linear-gradient(135deg,var(--accent),#df8f2e);color:var(--accent-ink);border-bottom-right-radius:7px;font-weight:500;box-shadow:0 6px 16px rgba(242,165,74,.18)}
-  .msg .time{font-size:11px;color:var(--faint);margin:3px 5px 2px}
+  .msg.mine .bubble{background:linear-gradient(135deg,var(--accent),#df8f2e);color:var(--accent-ink);border-bottom-right-radius:7px;font-weight:500;box-shadow:0 5px 14px color-mix(in srgb, var(--accent) 22%, transparent)}
+  .msg .time{font-size:11px;color:var(--faint);margin:2px 5px 1px}
   .ai-badge{
     font-size:9.5px;font-weight:800;letter-spacing:.08em;color:var(--accent-ink);
     background:linear-gradient(135deg,var(--accent-2),var(--accent));padding:2px 6px;border-radius:6px;vertical-align:1px;
   }
+  /* v1.8: the composer is a floating pill (Gemini-style) —
+     it hovers with space on every side instead of sitting in
+     a full-width bar, and its round buttons are small. */
+  .composer-anchor{padding:0 10px calc(9px + var(--safe-b))}
   .composer{
-    display:flex;gap:9px;align-items:flex-end;padding:11px 12px calc(11px + var(--safe-b));
-    border-top:1px solid var(--line);background:rgba(14,14,18,.9);backdrop-filter:blur(12px);
+    display:flex;gap:6px;align-items:flex-end;padding:5px;
+    border:1px solid var(--line);border-radius:26px;
+    background:rgba(14,14,18,.9);backdrop-filter:blur(14px);
+    box-shadow:0 10px 28px rgba(0,0,0,.26);
   }
   .composer textarea{
-    flex:1;background:var(--surface);border:1px solid var(--line);border-radius:17px;
-    padding:5px 12px;resize:none;max-height:120px;min-height:34px;outline:none;line-height:1.4;
+    flex:1;background:var(--surface);border:1px solid transparent;border-radius:20px;
+    padding:4px 12px;resize:none;max-height:120px;min-height:32px;outline:none;line-height:1.4;
   }
-  .composer textarea:focus{border-color:rgba(242,165,74,.55)}
+  .composer textarea:focus{border-color:color-mix(in srgb, var(--accent) 55%, transparent)}
   .send-btn{
-    width:34px;height:34px;border-radius:50%;flex:none;display:grid;place-items:center;
+    width:32px;height:32px;border-radius:50%;flex:none;display:grid;place-items:center;
     background:linear-gradient(135deg,var(--accent),#e08c2e);color:var(--accent-ink);
     box-shadow:0 3px 9px rgba(0,0,0,.28);transition:transform .12s;
   }
   .send-btn:active{transform:scale(.94)}
-  .send-btn svg{width:16px;height:16px}
+  .send-btn svg{width:15px;height:15px}
   .tool-btn{
-    width:34px;height:34px;border-radius:12px;flex:none;display:grid;place-items:center;
+    width:30px;height:30px;border-radius:50%;flex:none;display:grid;place-items:center;
     background:var(--surface);border:1px solid var(--line);color:var(--muted);
     transition:transform .12s, color .12s, background .12s;
   }
   .tool-btn:active{transform:scale(.92)}
-  .tool-btn svg{width:18px;height:18px}
+  .tool-btn svg{width:16px;height:16px}
+  /* The + button morphs into an X while the action panel is
+     open (spring rotation — the reference-video gesture). */
+  #attachBtn svg{transition:transform .32s var(--spring)}
+  #attachBtn.open svg{transform:rotate(45deg)}
+  /* Attach action panel: springs open above the composer,
+     a floating card of small tiles (file / photo / dictate). */
+  .attach-panel{
+    position:absolute;left:10px;bottom:calc(100% + 4px);z-index:40;
+    display:flex;gap:8px;padding:9px;
+    background:var(--bg-soft);border:1px solid var(--line);border-radius:18px;
+    box-shadow:0 16px 38px rgba(0,0,0,.4);transform-origin:bottom left;
+    animation:springIn .38s var(--spring-soft) both;
+  }
+  .ap-tile{
+    display:flex;flex-direction:column;align-items:center;gap:5px;
+    width:66px;padding:7px 2px 5px;border-radius:13px;color:var(--text);
+    font-size:11px;font-weight:600;line-height:1.25;text-align:center;
+  }
+  .ap-tile:active{background:var(--surface-2)}
+  .ap-tile .ap-ic{
+    width:38px;height:38px;border-radius:50%;display:grid;place-items:center;
+    background:var(--surface-2);border:1px solid var(--line);color:var(--accent);
+  }
+  .ap-tile .ap-ic svg{width:18px;height:18px}
   .tool-btn.active{
     color:var(--accent-ink);background:linear-gradient(135deg,var(--accent-2),var(--accent));
     border-color:transparent;animation:pulse 1.4s infinite;
@@ -303,9 +408,9 @@ try {
 
   /* ---------- pending attachment chip ---------- */
   .attach-chip{
-    display:flex;align-items:center;gap:11px;margin:10px 12px 0;
-    background:var(--surface);border:1px solid var(--line);border-radius:15px;
-    padding:9px 10px 9px 12px;animation:popIn .2s both;
+    display:flex;align-items:center;gap:10px;margin:8px 10px 0;
+    background:var(--surface);border:1px solid var(--line);border-radius:14px;
+    padding:7px 8px 7px 11px;animation:popIn .2s both;
   }
   .chip-icon{
     flex:none;font-size:10.5px;font-weight:800;letter-spacing:.05em;color:var(--accent-ink);
@@ -316,16 +421,17 @@ try {
   .chip-name{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .chip-sub{font-size:12px;color:var(--muted);margin-top:1px;display:flex;align-items:center;gap:7px}
   .chip-x{
-    flex:none;width:30px;height:30px;border-radius:10px;display:grid;place-items:center;
+    flex:none;width:28px;height:28px;border-radius:9px;display:grid;place-items:center;
     background:var(--surface-2);color:var(--muted);
   }
   .chip-x svg{width:15px;height:15px}
 
   /* ---------- recording bar ---------- */
   .rec-bar{
-    display:flex;align-items:center;gap:11px;
-    padding:11px 12px calc(11px + var(--safe-b));
-    border-top:1px solid var(--line);background:rgba(14,14,18,.9);backdrop-filter:blur(12px);
+    display:flex;align-items:center;gap:10px;
+    margin:0 10px calc(9px + var(--safe-b));padding:5px 8px;
+    border:1px solid var(--line);border-radius:26px;background:rgba(14,14,18,.9);backdrop-filter:blur(14px);
+    box-shadow:0 10px 28px rgba(0,0,0,.26);
   }
   .rec-dot{width:11px;height:11px;border-radius:50%;background:var(--danger);animation:pulse 1s infinite;flex:none}
   .rec-time{font-weight:700;font-size:16px;font-variant-numeric:tabular-nums}
@@ -337,9 +443,9 @@ try {
   .att-video{display:block;width:100%;max-width:300px;max-height:340px;border-radius:16px;border:1px solid var(--line);background:#000}
   .att-audio{width:270px;max-width:100%;height:40px;display:block}
   .att-file{
-    display:flex;align-items:center;gap:11px;max-width:300px;
-    background:var(--surface);border:1px solid var(--line);border-radius:15px;
-    padding:11px 13px;color:var(--text);text-decoration:none;
+    display:flex;align-items:center;gap:10px;max-width:300px;
+    background:var(--surface);border:1px solid var(--line);border-radius:14px;
+    padding:9px 11px;color:var(--text);text-decoration:none;
   }
   .att-file .fmeta{flex:1;min-width:0}
   .att-file .fname{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -350,21 +456,21 @@ try {
 
   /* ---------- voice message player ---------- */
   .voice-player{
-    display:flex;align-items:center;gap:11px;min-width:216px;max-width:300px;
-    background:var(--surface);border:1px solid var(--line);border-radius:16px;
-    padding:9px 13px 9px 9px;
+    display:flex;align-items:center;gap:10px;min-width:210px;max-width:300px;
+    background:var(--surface);border:1px solid var(--line);border-radius:15px;
+    padding:7px 11px 7px 7px;
   }
   .msg.mine .voice-player{
     background:linear-gradient(135deg,var(--accent),#df8f2e);
     border-color:transparent;color:var(--accent-ink);
   }
   .vp-btn{
-    width:42px;height:42px;border-radius:50%;flex:none;display:grid;place-items:center;
+    width:36px;height:36px;border-radius:50%;flex:none;display:grid;place-items:center;
     background:linear-gradient(135deg,var(--accent-2),var(--accent));color:var(--accent-ink);
-    box-shadow:0 4px 12px rgba(242,165,74,.3);transition:transform .12s;
+    box-shadow:0 4px 12px color-mix(in srgb, var(--accent) 32%, transparent);transition:transform .12s;
   }
   .vp-btn:active{transform:scale(.93)}
-  .vp-btn svg{width:19px;height:19px}
+  .vp-btn svg{width:17px;height:17px}
   .msg.mine .vp-btn{background:var(--accent-ink);color:var(--accent);box-shadow:none}
   .vp-bars{display:flex;align-items:center;gap:2.5px;flex:1;height:30px;min-width:90px}
   .vp-bars i{flex:1;border-radius:2px;background:rgba(255,255,255,.18);min-width:2px}
@@ -378,19 +484,23 @@ try {
   #sheetWrap{position:fixed;inset:0;top:var(--app-top);height:var(--app-h);z-index:50;display:none}
   #sheetWrap.show{display:block}
   #sheetWrap .scrim{position:absolute;inset:0;background:rgba(0,0,0,.55);animation:fadeUp .2s both}
+  /* v1.8: sheets FLOAT — clear space on the left, right AND
+     bottom (and a capped height leaves space at the top too),
+     with a springy rise instead of a hard slide. */
   .sheet{
-    position:absolute;left:50%;transform:translateX(-50%);bottom:0;width:min(560px,100%);
-    background:var(--bg-soft);border:1px solid var(--line);border-bottom:none;
-    border-radius:26px 26px 0 0;padding:20px 18px calc(20px + var(--safe-b));
-    max-height:76vh;overflow-y:auto;animation:sheetUp .3s cubic-bezier(.2,.8,.25,1) both;
+    position:absolute;left:50%;transform:translateX(-50%);bottom:calc(10px + var(--safe-b));width:min(540px,calc(100% - 20px));
+    background:var(--bg-soft);border:1px solid var(--line);
+    border-radius:24px;padding:16px 16px 14px;
+    max-height:min(78vh, calc(var(--app-h) - 30px));overflow-y:auto;animation:sheetUp .45s var(--spring-soft) both;
+    box-shadow:0 22px 50px rgba(0,0,0,.45);
   }
-  @keyframes sheetUp{from{transform:translate(-50%,30px);opacity:0}to{transform:translate(-50%,0);opacity:1}}
-  .sheet h3{font-size:17px;font-weight:800;margin-bottom:4px}
-  .sheet .hint{font-size:13px;color:var(--muted);margin-bottom:14px}
-  .member-row{display:flex;align-items:center;gap:12px;padding:10px 4px;border-bottom:1px solid var(--line)}
+  @keyframes sheetUp{0%{transform:translate(-50%,34px) scale(.98);opacity:0}60%{transform:translate(-50%,-3px) scale(1.002);opacity:1}100%{transform:translate(-50%,0) scale(1);opacity:1}}
+  .sheet h3{font-size:16.5px;font-weight:800;margin-bottom:3px}
+  .sheet .hint{font-size:13px;color:var(--muted);margin-bottom:12px;line-height:1.45}
+  .member-row{display:flex;align-items:center;gap:11px;padding:7px 4px;border-bottom:1px solid var(--line);min-width:0}
   .member-row:last-child{border-bottom:none}
-  .member-row .avatar{width:42px;height:42px;border-radius:14px;font-size:15px}
-  .member-row .mname{font-weight:700;font-size:15px;display:flex;align-items:center;gap:7px}
+  .member-row .avatar{width:38px;height:38px;border-radius:12px;font-size:14px}
+  .member-row .mname{font-weight:700;font-size:14.5px;display:flex;align-items:center;gap:7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .member-row .mrole{font-size:12.5px;color:var(--muted)}
   .spinner{width:18px;height:18px;border-radius:50%;border:2.5px solid rgba(36,21,3,.3);border-top-color:var(--accent-ink);animation:spin .7s linear infinite}
   @keyframes spin{to{transform:rotate(360deg)}}
@@ -402,32 +512,33 @@ try {
   .sheet-wrap .scrim{position:absolute;inset:0;background:rgba(0,0,0,.55);animation:fadeUp .2s both}
   .lock-ic{display:inline-grid;place-items:center;width:15px;height:15px;color:var(--muted);flex:none}
   .lock-ic svg{width:100%;height:100%}
-  #ownerBar{padding:14px 14px 0}
-  #peopleList{flex:1;overflow-y:auto;padding:14px 14px calc(20px + var(--safe-b))}
+  #ownerBar{padding:10px 12px 0}
+  #peopleList{flex:1;overflow-y:auto;padding:11px 12px calc(16px + var(--safe-b))}
   .group-label{
     font-size:12px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;
-    color:var(--muted);margin:16px 4px 8px;
+    color:var(--muted);margin:13px 4px 7px;
   }
   .group-label:first-child{margin-top:2px}
   .group-label.hot{color:var(--accent)}
   .person-row{
-    display:flex;gap:13px;align-items:center;width:100%;text-align:left;
-    background:var(--bg-soft);border:1px solid var(--line);border-radius:var(--radius);
-    padding:13px 15px;margin-bottom:10px;animation:popIn .3s both;transition:transform .12s, border-color .12s;
+    display:flex;gap:12px;align-items:center;width:100%;text-align:left;
+    background:var(--bg-soft);border:1px solid var(--line);border-radius:17px;
+    padding:10px 12px;margin-bottom:9px;animation:popIn .3s both;transition:transform .12s, border-color .12s;
   }
   .person-row{cursor:pointer}
-  .person-row:active{transform:scale(.985);border-color:rgba(242,165,74,.4)}
-  .person-row .avatar{width:46px;height:46px;border-radius:15px;font-size:16px}
+  .person-row:active{transform:scale(.985);border-color:color-mix(in srgb, var(--accent) 45%, transparent)}
+  .person-row .avatar{width:42px;height:42px;border-radius:14px;font-size:15px}
   .person-row .meta{flex:1;min-width:0}
-  .person-row .pname{font-weight:700;font-size:15.5px;display:flex;align-items:center;gap:7px}
-  .person-row .psub{color:var(--muted);font-size:13px;margin-top:2px}
+  .person-row .pname{font-weight:700;font-size:15px;display:flex;align-items:center;gap:7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .person-row .psub{color:var(--muted);font-size:12.5px;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .person-row .psub.hot{color:var(--accent-2)}
   .pick-check{width:22px;height:22px;accent-color:var(--accent);flex:none;cursor:pointer}
   label.member-row{cursor:pointer}
   .row-btn{
     flex:none;font-size:13px;font-weight:700;color:var(--accent-ink);
     background:linear-gradient(135deg,var(--accent-2),var(--accent));
-    border-radius:10px;padding:8px 13px;transition:transform .12s, opacity .12s;
+    border-radius:10px;padding:6px 11px;transition:transform .12s, opacity .12s;
+    max-width:52%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
   }
   .row-btn:active{transform:scale(.95)}
   .row-btn[disabled]{opacity:.55;pointer-events:none}
@@ -443,11 +554,11 @@ try {
   /* The owner's own icon at the top of the room list — a
      plain button wrapped around an .avatar box. */
   .my-icon-btn{flex:none;padding:0;background:none;border-radius:12px}
-  .my-icon-btn .avatar{width:34px;height:34px;border-radius:12px;font-size:13px}
+  .my-icon-btn .avatar{width:32px;height:32px;border-radius:11px;font-size:12.5px}
   #roomsTitle.owner-tappable{cursor:pointer}
   /* The big preview at the top of the icon sheet. */
-  .icon-preview{display:flex;justify-content:center;margin:4px 0 16px}
-  .icon-preview .avatar{width:84px;height:84px;border-radius:26px;font-size:30px}
+  .icon-preview{display:flex;justify-content:center;margin:2px 0 12px}
+  .icon-preview .avatar{width:72px;height:72px;border-radius:23px;font-size:27px}
   /* Unread badge on a room card: just the count in a small
      circle ("9+" above nine) — no words. */
   .unread-pill{
@@ -475,34 +586,34 @@ try {
   .row-x svg{width:15px;height:15px}
   .row-x:active{transform:scale(.93)}
   .target-row{
-    display:flex;align-items:center;gap:12px;width:100%;text-align:left;
-    background:var(--surface);border:1px solid var(--line);border-radius:15px;
-    padding:13px 14px;margin-bottom:9px;font-weight:700;font-size:15px;transition:transform .12s, border-color .12s;
+    display:flex;align-items:center;gap:11px;width:100%;text-align:left;
+    background:var(--surface);border:1px solid var(--line);border-radius:13px;
+    padding:10px 12px;margin-bottom:8px;font-weight:700;font-size:14.5px;transition:transform .12s, border-color .12s;
   }
-  .target-row:active{transform:scale(.985);border-color:rgba(242,165,74,.4)}
+  .target-row:active{transform:scale(.985);border-color:color-mix(in srgb, var(--accent) 45%, transparent)}
   .target-row[disabled]{opacity:.55;pointer-events:none}
-  .target-row .avatar{width:40px;height:40px;border-radius:13px;font-size:14px}
+  .target-row .avatar{width:36px;height:36px;border-radius:12px;font-size:13px}
   /* privacy toggle switch */
   .privacy-box{
-    background:var(--surface);border:1px solid var(--line);border-radius:16px;
-    padding:13px 14px;margin-bottom:14px;
+    background:var(--surface);border:1px solid var(--line);border-radius:14px;
+    padding:10px 12px;margin-bottom:12px;
   }
   .privacy-row{display:flex;align-items:center;gap:12px}
   .privacy-text{flex:1;min-width:0}
   .privacy-title{font-weight:800;font-size:15px}
   .privacy-sub{font-size:12.5px;color:var(--muted);margin-top:2px;line-height:1.45}
-  .switch{position:relative;display:inline-block;width:50px;height:29px;flex:none;cursor:pointer}
+  .switch{position:relative;display:inline-block;width:46px;height:26px;flex:none;cursor:pointer}
   .switch input{opacity:0;width:0;height:0;position:absolute}
   .switch .track{
     position:absolute;inset:0;border-radius:99px;background:var(--surface-2);
     border:1px solid var(--line);transition:background .18s, border-color .18s;
   }
   .switch .track::after{
-    content:"";position:absolute;top:3px;left:3px;width:21px;height:21px;border-radius:50%;
+    content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;
     background:var(--muted);transition:transform .18s, background .18s;
   }
   .switch input:checked + .track{background:linear-gradient(135deg,var(--accent-2),var(--accent));border-color:transparent}
-  .switch input:checked + .track::after{transform:translateX(21px);background:var(--accent-ink)}
+  .switch input:checked + .track::after{transform:translateX(20px);background:var(--accent-ink)}
   /* per-message share action */
   .share-btn{
     display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;
@@ -521,24 +632,24 @@ try {
      menu can float directly above it, whatever its height. */
   .composer-anchor{position:relative;flex:none}
   .mention-menu{
-    position:absolute;left:8px;right:8px;bottom:100%;margin-bottom:6px;z-index:40;
+    position:absolute;left:10px;right:10px;bottom:100%;margin-bottom:4px;z-index:40;
     background:var(--bg-soft);border:1px solid var(--line);border-radius:16px;
     padding:6px;box-shadow:0 14px 34px rgba(0,0,0,.4);
     max-height:264px;overflow-y:auto;animation:popIn .18s both;
   }
   .mention-row{
     display:flex;align-items:center;gap:10px;width:100%;text-align:left;
-    padding:7px 9px;border-radius:11px;
+    padding:6px 8px;border-radius:11px;
   }
   .mention-row:active{background:var(--surface)}
-  .mention-row .avatar{width:34px;height:34px;border-radius:11px;font-size:13px}
+  .mention-row .avatar{width:32px;height:32px;border-radius:10px;font-size:12.5px}
   .mention-row .mm-name{font-weight:700;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .mention-row .mm-user{color:var(--muted);font-size:12.5px}
   /* Reply bar above the composer */
   .reply-bar{
-    display:flex;align-items:center;gap:11px;margin:10px 12px 0;
+    display:flex;align-items:center;gap:10px;margin:8px 10px 0;
     background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--accent);
-    border-radius:13px;padding:8px 9px 8px 12px;animation:popIn .2s both;
+    border-radius:13px;padding:6px 8px 6px 11px;animation:popIn .2s both;
   }
   .reply-bar .rb-meta{flex:1;min-width:0}
   .reply-bar .rb-name{font-size:13px;font-weight:700;color:var(--accent-2)}
@@ -550,7 +661,7 @@ try {
      reader is up in history — new arrivals never yank them
      down; the pill is the way back to the latest. */
   .new-msg-pill{
-    position:absolute;left:50%;transform:translateX(-50%);bottom:86px;z-index:30;
+    position:absolute;left:50%;transform:translateX(-50%);bottom:76px;z-index:30;
     background:var(--accent);color:var(--accent-ink);border:none;cursor:pointer;
     font-size:12.5px;font-weight:700;padding:7px 14px;border-radius:999px;
     box-shadow:0 6px 18px rgba(0,0,0,.35);animation:popIn .2s both;
@@ -559,18 +670,20 @@ try {
      reader is up in history (the new-message pill takes its
      place when fresh messages are waiting). */
   .scroll-down-btn{
-    position:absolute;left:50%;transform:translateX(-50%);bottom:86px;z-index:30;
-    width:38px;height:38px;border-radius:50%;display:grid;place-items:center;
+    position:absolute;left:50%;transform:translateX(-50%);bottom:76px;z-index:30;
+    width:36px;height:36px;border-radius:50%;display:grid;place-items:center;
     background:var(--surface-2);color:var(--text);border:1px solid var(--line);
     cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.35);animation:popIn .2s both;
   }
   /* Earned member titles (v1.7) — named badges beside a member's
      name, never numbered ranks. */
   .title-badge{
+    display:inline-flex;align-items:center;gap:4px;line-height:1;
     font-size:10px;font-weight:700;color:var(--accent-2);white-space:nowrap;
     background:var(--surface-2);border:1px solid var(--line);
-    padding:2px 7px;border-radius:999px;
+    padding:3px 7px;border-radius:999px;flex:none;
   }
+  .title-badge svg{width:11px;height:11px;flex:none}
   .title-badge.top{
     background:linear-gradient(135deg,var(--accent),#df8f2e);
     color:var(--accent-ink);border:none;
@@ -608,29 +721,33 @@ try {
   #roomsMenuBtn, #chatMenuBtn{position:relative}
   .top-menu-scrim{position:fixed;inset:0;z-index:60;background:transparent}
   .top-menu{
-    position:fixed;top:calc(var(--app-top) + 54px);right:max(10px, calc(50% - 270px));z-index:61;
-    background:var(--surface);border:1px solid var(--line);border-radius:16px;
-    padding:6px;min-width:215px;box-shadow:0 16px 40px rgba(0,0,0,.45);animation:popIn .16s both;
+    position:fixed;top:calc(var(--app-top) + 52px);right:max(10px, calc(50% - 270px));z-index:61;
+    background:var(--surface);border:1px solid var(--line);border-radius:15px;
+    padding:5px;min-width:208px;max-width:calc(100vw - 20px);box-shadow:0 16px 40px rgba(0,0,0,.45);
+    transform-origin:top right;animation:springIn .3s var(--spring-soft) both;
   }
   .top-menu-item{
     display:flex;align-items:center;gap:10px;width:100%;text-align:left;
-    padding:11px 12px;border-radius:11px;font-size:14.5px;font-weight:600;color:var(--text);
+    padding:8px 10px;border-radius:10px;font-size:14.5px;font-weight:600;color:var(--text);
   }
+  .top-menu-item .tm-icon{width:18px;height:18px;flex:none;display:grid;place-items:center;color:var(--muted)}
+  .top-menu-item .tm-icon svg{width:18px;height:18px}
+  .top-menu-item .tm-label{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
   .top-menu-item:active{background:var(--surface-2)}
   /* v1.6: search rows + in-room results */
-  .search-row{padding:10px 12px 2px}
+  .search-row{padding:8px 10px 2px}
   .search-row input{
-    width:100%;background:var(--surface);border:1px solid var(--line);border-radius:13px;
-    padding:10px 13px;outline:none;color:var(--text);font-size:14.5px;
+    width:100%;background:var(--surface);border:1px solid var(--line);border-radius:12px;
+    padding:8px 12px;outline:none;color:var(--text);font-size:14.5px;
   }
   .search-row input:focus{border-color:var(--accent)}
   #chatSearchRow{position:relative;z-index:40}
   .search-results{
-    position:absolute;left:12px;right:12px;top:calc(100% + 2px);z-index:41;
+    position:absolute;left:10px;right:10px;top:calc(100% + 2px);z-index:41;
     background:var(--surface);border:1px solid var(--line);border-radius:15px;
     max-height:300px;overflow-y:auto;padding:5px;box-shadow:0 14px 34px rgba(0,0,0,.4);
   }
-  .search-result{display:flex;width:100%;text-align:left;padding:9px 10px;border-radius:11px}
+  .search-result{display:flex;width:100%;text-align:left;padding:7px 9px;border-radius:10px}
   .search-result:active{background:var(--surface-2)}
   .sr-name{font-size:12.5px;font-weight:700;color:var(--accent-2)}
   .sr-body{font-size:13.5px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
@@ -685,7 +802,7 @@ try {
   /* Reaction picker sheet */
   .react-grid{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;margin-bottom:14px}
   .react-emoji{
-    font-size:26px;width:52px;height:52px;border-radius:16px;flex:none;
+    font-size:24px;width:47px;height:47px;border-radius:14px;flex:none;
     background:var(--surface);border:1px solid var(--line);display:grid;place-items:center;
     transition:transform .12s;
   }
@@ -695,7 +812,7 @@ try {
 </head>
 <body>
 
-<div id="connBanner"><span class="dot"></span>Connection lost — reconnecting…</div>
+<div id="connBanner"><span class="dot"></span><span data-i18n="connLost">Connection lost — reconnecting…</span></div>
 
 <!-- ===================== SPLASH ===================== -->
 <!-- Shown from the very first paint until the saved session
@@ -710,7 +827,7 @@ try {
     </div>
     <h1 id="splashName">Arefin's Agentic Universe</h1>
   </div>
-  <div class="splash-loading"><span class="spinner light"></span>Loading…</div>
+  <div class="splash-loading"><span class="spinner light"></span><span data-i18n="loading">Loading…</span></div>
 </section>
 
 <!-- ===================== AUTH ===================== -->
@@ -720,30 +837,28 @@ try {
       <svg width="38" height="38" viewBox="0 0 64 64" aria-hidden="true"><path d="M10 12h44v30H29l-11 11v-11h-8z" fill="#f2a54a"/><circle cx="22" cy="27" r="3.4" fill="#0e0e12"/><circle cx="32" cy="27" r="3.4" fill="#0e0e12"/><circle cx="42" cy="27" r="3.4" fill="#0e0e12"/></svg>
     </div>
     <h1 id="brandName">Arefin's Agentic Universe</h1>
-    <p>A small, private room for your own circle. No social media — just email and the people you invite.</p>
+    <p data-i18n="tagline">A small, private room for your own circle. No social media — just email and the people you invite.</p>
   </div>
 
   <div class="auth-card">
-    <div id="setupNotice" class="notice-box hidden">
-      This app isn't connected to its database yet. The owner needs to finish the setup in <strong>index.html</strong> (see README.md) before anyone can sign in.
-    </div>
+    <div id="setupNotice" class="notice-box hidden" data-i18n-html="setupNotice">This app isn't connected to its database yet. The owner needs to finish the setup in <strong>index.html</strong> (see README.md) before anyone can sign in.</div>
     <div class="auth-tabs" role="tablist">
-      <button id="tabSignIn" class="active" type="button">Sign in</button>
-      <button id="tabSignUp" type="button">Create account</button>
+      <button id="tabSignIn" class="active" type="button" data-i18n="signin">Sign in</button>
+      <button id="tabSignUp" type="button" data-i18n="signup">Create account</button>
     </div>
     <div id="authError" class="error-box hidden"></div>
     <div id="authInfo" class="notice-box hidden"></div>
     <form id="authForm" autocomplete="on">
       <div class="field hidden" id="nameField">
-        <label for="displayName">Your name</label>
-        <input id="displayName" type="text" placeholder="e.g. Arefin Rahman" maxlength="40" autocomplete="name">
+        <label for="displayName" data-i18n="yourName">Your name</label>
+        <input id="displayName" type="text" placeholder="e.g. Arefin Rahman" data-i18n-ph="namePh" maxlength="40" autocomplete="name">
       </div>
       <div class="field">
-        <label for="email">Email</label>
+        <label for="email" data-i18n="email">Email</label>
         <input id="email" type="email" placeholder="you@example.com" required autocomplete="email">
       </div>
       <div class="field">
-        <label for="password">Password</label>
+        <label for="password" data-i18n="password">Password</label>
         <input id="password" type="password" placeholder="••••••••" required autocomplete="current-password">
       </div>
       <button class="btn" id="authSubmit" type="submit">Sign in</button>
@@ -759,7 +874,7 @@ try {
   <header class="topbar">
     <div class="title" id="roomsTitle">
       <div class="wordmark" id="wordmark">Arefin's Agentic Universe<span>.</span></div>
-      <div class="sub" id="roomsSub">Your rooms</div>
+      <div class="sub" id="roomsSub" data-i18n="yourRooms">Your rooms</div>
     </div>
     <button class="icon-btn" id="roomsMenuBtn" title="Menu" aria-label="Menu">
       <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg>
@@ -767,10 +882,10 @@ try {
     </button>
   </header>
   <div id="ownerBar" class="hidden">
-    <button class="btn" id="newRoomBtn" type="button">＋ New room</button>
+    <button class="btn" id="newRoomBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg><span data-i18n="newRoom">New room</span></button>
   </div>
   <div id="roomSearchRow" class="search-row hidden">
-    <input id="roomSearchInput" type="text" placeholder="Search rooms…" autocomplete="off">
+    <input id="roomSearchInput" type="text" placeholder="Search rooms…" data-i18n-ph="searchRooms" autocomplete="off">
   </div>
   <div id="roomList"></div>
   <div class="version-label" id="versionLabelRooms"></div>
@@ -784,8 +899,8 @@ try {
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
     </button>
     <div class="title">
-      <h2>Members</h2>
-      <div class="sub">Everyone who has signed up — tap a person to place them in rooms</div>
+      <h2 data-i18n="membersTitle">Members</h2>
+      <div class="sub" data-i18n="membersSub">Everyone who has signed up — tap a person to place them in rooms</div>
     </div>
   </header>
   <div id="peopleList"></div>
@@ -806,7 +921,7 @@ try {
     </button>
   </header>
   <div id="chatSearchRow" class="search-row hidden">
-    <input id="chatSearchInput" type="text" placeholder="Search messages…" autocomplete="off">
+    <input id="chatSearchInput" type="text" placeholder="Search messages…" data-i18n-ph="searchMessages" autocomplete="off">
     <div id="chatSearchResults" class="search-results hidden"></div>
   </div>
   <div id="messages"></div>
@@ -825,7 +940,7 @@ try {
   <div id="recBar" class="rec-bar hidden">
     <span class="rec-dot"></span>
     <span class="rec-time" id="recTime">0:00</span>
-    <span class="rec-label">Recording…</span>
+    <span class="rec-label" data-i18n="recording">Recording…</span>
     <div style="flex:1"></div>
     <button type="button" class="tool-btn" id="recCancel" aria-label="Cancel recording">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
@@ -844,10 +959,24 @@ try {
     </button>
   </div>
   <div class="composer-anchor">
+  <div id="attachPanel" class="attach-panel hidden">
+    <button type="button" class="ap-tile" id="apPhoto">
+      <span class="ap-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg></span>
+      <span data-i18n="photoVideo">Photo / video</span>
+    </button>
+    <button type="button" class="ap-tile" id="apFile">
+      <span class="ap-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg></span>
+      <span data-i18n="attachFile">Attach a file</span>
+    </button>
+    <button type="button" class="ap-tile hidden" id="apDictate">
+      <span class="ap-ic"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="3" y="10" width="2.6" height="4" rx="1.3"/><rect x="8" y="7" width="2.6" height="10" rx="1.3"/><rect x="13" y="4" width="2.6" height="16" rx="1.3"/><rect x="18" y="8" width="2.6" height="8" rx="1.3"/></svg></span>
+      <span data-i18n="dictate">Dictate</span>
+    </button>
+  </div>
   <div id="mentionMenu" class="mention-menu hidden"></div>
   <form class="composer" id="composer">
-    <button class="tool-btn" id="attachBtn" type="button" aria-label="Attach a file">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+    <button class="tool-btn" id="attachBtn" type="button" aria-label="Add — attach a file or dictate">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
     </button>
     <textarea id="msgInput" rows="1" placeholder="" maxlength="4000" aria-label="Message"></textarea>
     <button class="tool-btn hidden" id="dictateBtn" type="button" aria-label="Dictate — speak and see the words appear">
@@ -870,11 +999,11 @@ try {
   <div class="scrim" id="sheetScrim"></div>
   <div class="sheet">
     <h3 id="sheetTitle">Members</h3>
-    <p class="hint">Everyone here was invited by the room owner.</p>
+    <p class="hint" data-i18n="membersSheetHint">Everyone here was invited by the room owner.</p>
     <div id="privacyBox" class="privacy-box hidden">
       <div class="privacy-row">
         <div class="privacy-text">
-          <div class="privacy-title">Privacy mode</div>
+          <div class="privacy-title" data-i18n="privacyMode">Privacy mode</div>
           <div class="privacy-sub" id="privacyHint">On: only you can see this room.</div>
         </div>
         <label class="switch" aria-label="Privacy mode">
@@ -883,7 +1012,7 @@ try {
         </label>
       </div>
     </div>
-    <button class="btn btn-ghost hidden" id="addMembersBtn" type="button" style="margin-bottom:12px">＋ Add members</button>
+    <button class="btn btn-ghost hidden" id="addMembersBtn" type="button" style="margin-bottom:12px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg><span data-i18n="addMembers">Add members</span></button>
     <div id="memberList"></div>
   </div>
 </div>
@@ -892,17 +1021,17 @@ try {
 <div id="createRoomWrap" class="sheet-wrap">
   <div class="scrim"></div>
   <div class="sheet">
-    <h3>New room</h3>
-    <p class="hint">Only you can create rooms. Pick who is in it — you can change members any time.</p>
+    <h3 data-i18n="createRoomTitle">New room</h3>
+    <p class="hint" data-i18n="createRoomHint">Only you can create rooms. Pick who is in it — you can change members any time.</p>
     <div id="createRoomError" class="error-box hidden"></div>
     <div class="field">
-      <label for="createRoomName">Room name</label>
-      <input id="createRoomName" type="text" placeholder="e.g. Family" maxlength="60" autocomplete="off">
+      <label for="createRoomName" data-i18n="roomNameLabel">Room name</label>
+      <input id="createRoomName" type="text" placeholder="e.g. Family" data-i18n-ph="roomNamePh" maxlength="60" autocomplete="off">
     </div>
-    <div class="group-label">Add members</div>
+    <div class="group-label" data-i18n="addMembers">Add members</div>
     <div id="createMemberList"></div>
     <button class="btn" id="createRoomSubmit" type="button" style="margin-top:16px">Create room</button>
-    <button class="btn btn-ghost" id="createRoomCancel" type="button" style="margin-top:9px">Cancel</button>
+    <button class="btn btn-ghost" id="createRoomCancel" type="button" style="margin-top:9px" data-i18n="cancel">Cancel</button>
   </div>
 </div>
 
@@ -910,10 +1039,10 @@ try {
 <div id="shareWrap" class="sheet-wrap">
   <div class="scrim"></div>
   <div class="sheet">
-    <h3>Share to room…</h3>
-    <p class="hint">A copy of this message will be posted in the room you pick, marked as forwarded from here.</p>
+    <h3 data-i18n="shareTitle">Share to room…</h3>
+    <p class="hint" data-i18n="shareHint">A copy of this message will be posted in the room you pick, marked as forwarded from here.</p>
     <div id="shareRoomList"></div>
-    <button class="btn btn-ghost" id="shareCancel" type="button" style="margin-top:6px">Cancel</button>
+    <button class="btn btn-ghost" id="shareCancel" type="button" style="margin-top:6px" data-i18n="cancel">Cancel</button>
   </div>
 </div>
 
@@ -922,19 +1051,19 @@ try {
   <div class="scrim"></div>
   <div class="sheet">
     <h3 id="assignTitle">Assign rooms</h3>
-    <p class="hint">Tick the rooms this person belongs in, then save.</p>
+    <p class="hint" data-i18n="assignHint">Tick the rooms this person belongs in, then save.</p>
     <div id="assignError" class="error-box hidden"></div>
     <div class="field">
-      <label for="assignUsername">Username</label>
+      <label for="assignUsername" data-i18n="usernameLabel">Username</label>
       <input id="assignUsername" type="text" placeholder="@username" autocapitalize="none" autocomplete="off" spellcheck="false" maxlength="21">
     </div>
     <div id="assignUsernameError" class="error-box hidden"></div>
     <div id="assignUsernameNote" class="notice-box hidden"></div>
     <button class="btn btn-ghost" id="assignSaveUsername" type="button" style="margin-bottom:16px">Save username</button>
-    <div class="group-label">Rooms</div>
+    <div class="group-label" data-i18n="roomsLabel">Rooms</div>
     <div id="assignRoomList"></div>
     <button class="btn" id="assignSave" type="button" style="margin-top:16px">Save</button>
-    <button class="btn btn-ghost" id="assignCancel" type="button" style="margin-top:9px">Cancel</button>
+    <button class="btn btn-ghost" id="assignCancel" type="button" style="margin-top:9px" data-i18n="cancel">Cancel</button>
   </div>
 </div>
 
@@ -942,10 +1071,10 @@ try {
 <div id="addMembersWrap" class="sheet-wrap">
   <div class="scrim"></div>
   <div class="sheet">
-    <h3>Add members</h3>
-    <p class="hint">Everyone who has signed up and isn't in this room yet.</p>
+    <h3 data-i18n="addMembersTitle">Add members</h3>
+    <p class="hint" data-i18n="addMembersHint">Everyone who has signed up and isn't in this room yet.</p>
     <div id="addMemberList"></div>
-    <button class="btn btn-ghost" id="addMembersCancel" type="button" style="margin-top:6px">Done</button>
+    <button class="btn btn-ghost" id="addMembersCancel" type="button" style="margin-top:6px" data-i18n="done">Done</button>
   </div>
 </div>
 
@@ -953,13 +1082,13 @@ try {
 <div id="iconWrap" class="sheet-wrap">
   <div class="scrim"></div>
   <div class="sheet">
-    <h3>Your profile icon</h3>
-    <p class="hint">This picture appears next to your name in chats and member lists, so people recognise you. You can change it any time.</p>
+    <h3 data-i18n="iconTitle">Your profile icon</h3>
+    <p class="hint" data-i18n="iconHint">This picture appears next to your name in chats and member lists, so people recognise you. You can change it any time.</p>
     <div id="iconError" class="error-box hidden"></div>
     <div id="iconNote" class="notice-box hidden"></div>
     <div class="icon-preview" id="iconPreview"></div>
     <button class="btn" id="changeIconBtn" type="button">Change my icon</button>
-    <button class="btn btn-ghost" id="iconCancel" type="button" style="margin-top:9px">Cancel</button>
+    <button class="btn btn-ghost" id="iconCancel" type="button" style="margin-top:9px" data-i18n="cancel">Cancel</button>
     <input type="file" id="iconInput" class="hidden" accept="image/*">
   </div>
 </div>
@@ -968,10 +1097,21 @@ try {
 <div id="reactWrap" class="sheet-wrap">
   <div class="scrim"></div>
   <div class="sheet">
-    <h3>React</h3>
-    <p class="hint">Tap an emoji to react — tap it again to take it back.</p>
+    <h3 data-i18n="reactTitle">React</h3>
+    <p class="hint" data-i18n="reactHint">Tap an emoji to react — tap it again to take it back.</p>
     <div id="reactGrid" class="react-grid"></div>
-    <button class="btn btn-ghost" id="reactCancel" type="button">Cancel</button>
+    <button class="btn btn-ghost" id="reactCancel" type="button" data-i18n="cancel">Cancel</button>
+  </div>
+</div>
+
+<!-- ===================== LANGUAGE PICKER (v1.8) ===================== -->
+<div id="langWrap" class="sheet-wrap">
+  <div class="scrim"></div>
+  <div class="sheet">
+    <h3 data-i18n="langTitle">Language</h3>
+    <p class="hint" data-i18n="langHint">Choose the app language — the whole interface switches at once and is remembered on this device.</p>
+    <div id="langList"></div>
+    <button class="btn btn-ghost" id="langCancel" type="button" style="margin-top:6px" data-i18n="done">Done</button>
   </div>
 </div>
 
@@ -979,10 +1119,10 @@ try {
 <div id="themeWrap" class="sheet-wrap">
   <div class="scrim"></div>
   <div class="sheet">
-    <h3>Theme</h3>
-    <p class="hint">Pick a look — it applies instantly and is remembered on this device.</p>
+    <h3 data-i18n="themeTitle">Theme</h3>
+    <p class="hint" data-i18n="themeHint">Pick a look — it applies instantly and is remembered on this device.</p>
     <div id="themeList"></div>
-    <button class="btn btn-ghost" id="themeCancel" type="button" style="margin-top:6px">Done</button>
+    <button class="btn btn-ghost" id="themeCancel" type="button" style="margin-top:6px" data-i18n="done">Done</button>
   </div>
 </div>
 
@@ -1000,7 +1140,426 @@ const APP_NAME = "Arefin's Agentic Universe";
    the first number moves only for a ground-up rewrite. Keep
    this in step with the CACHE_NAME in sw.js and the version
    history in README.md. */
-const APP_VERSION = "1.7.3";
+const APP_VERSION = "1.8.0";
+
+/* ============================================================
+   LANGUAGE (v1.8) — English / Bangla for the WHOLE interface.
+   Every UI string lives in the dictionary below; render code
+   asks tr("key") (or tf("key", {name: ...}) for strings with
+   placeholders). Static HTML carries data-i18n / data-i18n-ph /
+   data-i18n-html attributes and is re-labelled by applyLang().
+   The choice persists in localStorage ("au_lang"); the
+   default is English. Message BODIES are user content and are
+   never translated — only the app's own chrome is.
+   ============================================================ */
+var I18N = {
+en: {
+  connLost: "Connection lost — reconnecting…",
+  loading: "Loading…",
+  tagline: "A small, private room for your own circle. No social media — just email and the people you invite.",
+  setupNotice: "This app isn't connected to its database yet. The owner needs to finish the setup in <strong>index.html</strong> (see README.md) before anyone can sign in.",
+  signin: "Sign in",
+  signup: "Create account",
+  yourName: "Your name",
+  namePh: "e.g. Arefin Rahman",
+  email: "Email",
+  password: "Password",
+  newHere: "New here? ",
+  haveAccount: "Already have an account? ",
+  createAnAccount: "Create an account",
+  yourRooms: "Your rooms",
+  signedInAs: "Signed in as {name}",
+  searchRooms: "Search rooms…",
+  searchMessages: "Search messages…",
+  newRoom: "New room",
+  menuSearchRooms: "Search rooms",
+  menuMembers: "Members",
+  menuTheme: "Theme",
+  menuLanguage: "Language",
+  menuMyIcon: "My profile icon",
+  menuSignOut: "Sign out",
+  menuSearchInRoom: "Search in this room",
+  menuRoomMembers: "Room members",
+  membersTitle: "Members",
+  membersSub: "Everyone who has signed up — tap a person to place them in rooms",
+  loadingRooms: "Loading your rooms…",
+  loadingEveryone: "Loading everyone…",
+  loadingWord: "Loading…",
+  tapToOpen: "Tap to open",
+  youPrefix: "You: ",
+  voiceMessage: "Voice message",
+  attachmentWord: "Attachment",
+  noRoomsTitle: "You're not in any room yet.",
+  noRoomsBody: "{app} is invite-only. Ask the person who invited you to add this account to a room, then reopen the app.",
+  couldntLoadRooms: "Couldn't load your rooms. ",
+  membersOne: "{n} member",
+  membersMany: "{n} members",
+  membersBn: "{n} members",
+  today: "Today",
+  yesterday: "Yesterday",
+  newMsgOne: "↓ 1 new message",
+  newMsgMany: "↓ {n} new messages",
+  newMsgBn: "↓ {n} new messages",
+  replyingTo: "Replying to {name}",
+  recording: "Recording…",
+  shareToRoom: "Share to room…",
+  messagePh: "Message…",
+  photoVideo: "Photo / video",
+  attachFile: "Attach a file",
+  dictate: "Dictate",
+  membersSheetHint: "Everyone here was invited by the room owner.",
+  membersOf: "{name} — members",
+  privacyMode: "Privacy mode",
+  privacyOn: "On: only you can see this room. Members and JARVIS are shut out until you turn it off.",
+  privacyOff: "Off: members and JARVIS can see this room, and its content can be shared to other rooms.",
+  privacyHintDefault: "On: only you can see this room.",
+  addMembers: "Add members",
+  youSuffix: " (you)",
+  roleAdmin: "Admin",
+  roleMember: "Member",
+  roleAssistant: "Assistant",
+  createRoomTitle: "New room",
+  createRoomHint: "Only you can create rooms. Pick who is in it — you can change members any time.",
+  roomNameLabel: "Room name",
+  roomNamePh: "e.g. Family",
+  createRoomBtn: "Create room",
+  cancel: "Cancel",
+  done: "Done",
+  save: "Save",
+  shareTitle: "Share to room…",
+  shareHint: "A copy of this message will be posted in the room you pick, marked as forwarded from here.",
+  shareNone: "You're not in any other room you can share this to.",
+  assignSuffix: "{name} — rooms",
+  assignHint: "Tick the rooms this person belongs in, then save.",
+  usernameLabel: "Username",
+  saveUsername: "Save username",
+  roomsLabel: "Rooms",
+  privateRoom: "Private room",
+  roomWord: "Room",
+  addMembersTitle: "Add members",
+  addMembersHint: "Everyone who has signed up and isn't in this room yet.",
+  addBtn: "Add",
+  addingBtn: "Adding…",
+  iconTitle: "Your profile icon",
+  iconHint: "This picture appears next to your name in chats and member lists, so people recognise you. You can change it any time.",
+  changeIcon: "Change my icon",
+  uploading: "Uploading…",
+  reactTitle: "React",
+  reactHint: "Tap an emoji to react — tap it again to take it back.",
+  themeTitle: "Theme",
+  themeHint: "Pick a look — it applies instantly and is remembered on this device.",
+  langTitle: "Language",
+  langHint: "Choose the app language — the whole interface switches at once and is remembered on this device.",
+  thamberD: "Warm charcoal & amber — the original",
+  thmonoD: "Pure black & white",
+  thoceanD: "Deep blue, calm and cool",
+  thvioletD: "Dark purple, soft glow",
+  thlightD: "Clean white with Gemini blue",
+  thlimeD: "Black with electric lime",
+  thpeachD: "Soft peach, warm and light",
+  thforestD: "Fresh white with leaf green",
+  notInAnyRoomSub: "Not in any room yet",
+  inRoomOne: "In 1 room — tap to change",
+  inRoomMany: "In {n} rooms — tap to change",
+  inRoomBn: "In {n} rooms — tap to change",
+  groupNoRoom: "Not in any room yet",
+  groupInRooms: "In rooms",
+  rejected: "Rejected",
+  rejectedSub: "Rejected — this account will be removed",
+  nobodyYet: "Nobody has signed up yet. Share the app link — people who sign up will appear here.",
+  couldntLoadMembers: "Couldn't load members. ",
+  noMessagesYet: "No messages yet. Say hello — you're the first one here.",
+  couldntLoadMessages: "Couldn't load messages. ",
+  noRoomsYetAssign: "There are no rooms yet. Create one first.",
+  everyoneAlready: "Everyone who has signed up is already in this room.",
+  couldntLoadList: "Couldn't load the member list. ",
+  nobodyElse: "Nobody else has signed up yet — you can create the room now and add people later.",
+  titleTop: "Top Contributor",
+  titleStarter: "Conversation Starter",
+  titleBringer: "Engagement Bringer",
+  forwardedFrom: "↪ Forwarded from {name}",
+  forwardedFromOther: "↪ Forwarded from another room",
+  tooLarge: "That file is too large — up to 50 MB per file on the free plan.",
+  recTooLarge: "That recording is too large — up to 50 MB per file on the free plan.",
+  couldntSend: "Couldn't send: ",
+  tapSendReady: " • tap send when ready",
+  everyoneSub: "Notify everyone in this room",
+  searchFailed: "Search failed — try again.",
+  noMessagesFound: "No messages found.",
+  sharedTo: "Shared to {name}.",
+  couldntShare: "Couldn't share: ",
+  sharingBtn: "Sharing…",
+  creatingBtn: "Creating…",
+  savingBtn: "Saving…",
+  giveRoomName: "Give the room a name first.",
+  couldntCreateRoom: "Couldn't create the room: ",
+  couldntRemove: "Couldn't remove: ",
+  couldntChangePrivacy: "Couldn't change privacy mode: ",
+  couldntAdd: "Couldn't add: ",
+  usernameRules: "Usernames are 3–20 characters: lowercase letters, numbers, dots and underscores only.",
+  usernameTaken: "That username is taken — please pick another.",
+  usernameSaved: "Username saved: @{u} — they can now be mentioned with it in chat.",
+  couldntSaveUsername: "Couldn't save the username: ",
+  couldntSave: "Couldn't save: ",
+  iconUpdated: "Icon updated — it now appears next to your name in chats and member lists.",
+  couldntUpdateIcon: "Couldn't update your icon: ",
+  rejectBtn: "Reject",
+  rejectArm: "Tap again to reject {name}",
+  rejectingBtn: "Rejecting…",
+  couldntReject: "Couldn't reject {name}: ",
+  rejectRoomFailA: "{name} is rejected, but removing them from their rooms failed: ",
+  rejectRoomFailB: " — they stay locked out either way.",
+  enterName: "Please enter your name — that's how others in the room will see you.",
+  accountCreated: "Account created. Please check your email and tap the confirmation link, then come back and sign in.",
+  notSetup: "This app hasn't been set up yet — the database isn't connected.",
+  removedByOwner: "This account was removed by the owner. Please sign up again to request access.",
+  recUnsupported: "Voice recording isn't supported in this browser.",
+  micNeededRec: "Microphone permission is needed to record a voice message.",
+  micNeededDict: "Microphone permission is needed for dictation.",
+  messageWord: "Message"
+},
+bn: {
+  connLost: "সংযোগ ছিন্ন — আবার যুক্ত হচ্ছে…",
+  loading: "লোড হচ্ছে…",
+  tagline: "আপনার নিজের মানুষদের জন্য ছোট্ট, প্রাইভেট একটা জায়গা। সোশ্যাল মিডিয়া নেই — শুধু ইমেইল আর যাদের আপনি ডাকবেন।",
+  setupNotice: "এই অ্যাপটা এখনো ডাটাবেসের সাথে যুক্ত হয়নি। কেউ সাইন ইন করার আগে মালিককে <strong>index.html</strong>-এ সেটআপ শেষ করতে হবে (README.md দেখুন)।",
+  signin: "সাইন ইন",
+  signup: "অ্যাকাউন্ট খুলুন",
+  yourName: "আপনার নাম",
+  namePh: "যেমন: Arefin Rahman",
+  email: "ইমেইল",
+  password: "পাসওয়ার্ড",
+  newHere: "এখানে নতুন? ",
+  haveAccount: "ইতিমধ্যে অ্যাকাউন্ট আছে? ",
+  createAnAccount: "অ্যাকাউন্ট খুলুন",
+  yourRooms: "আপনার রুমগুলো",
+  signedInAs: "{name} হিসেবে সাইন ইন আছেন",
+  searchRooms: "রুম খুঁজুন…",
+  searchMessages: "মেসেজ খুঁজুন…",
+  newRoom: "নতুন রুম",
+  menuSearchRooms: "রুম খুঁজুন",
+  menuMembers: "সদস্যরা",
+  menuTheme: "থিম",
+  menuLanguage: "ভাষা",
+  menuMyIcon: "আমার প্রোফাইল আইকন",
+  menuSignOut: "সাইন আউট",
+  menuSearchInRoom: "এই রুমে খুঁজুন",
+  menuRoomMembers: "রুমের সদস্যরা",
+  membersTitle: "সদস্যরা",
+  membersSub: "যারা সাইন আপ করেছে সবাই — কাউকে রুমে রাখতে তার নামে ট্যাপ করুন",
+  loadingRooms: "আপনার রুমগুলো লোড হচ্ছে…",
+  loadingEveryone: "সবাইকে লোড হচ্ছে…",
+  loadingWord: "লোড হচ্ছে…",
+  tapToOpen: "খুলতে ট্যাপ করুন",
+  youPrefix: "আপনি: ",
+  voiceMessage: "ভয়েস মেসেজ",
+  attachmentWord: "অ্যাটাচমেন্ট",
+  noRoomsTitle: "আপনি এখনো কোনো রুমে নেই।",
+  noRoomsBody: "{app} শুধু আমন্ত্রণে চলে। যিনি আপনাকে ডেকেছেন তাকে বলুন এই অ্যাকাউন্টটা একটা রুমে যোগ করতে, তারপর অ্যাপটা আবার খুলুন।",
+  couldntLoadRooms: "আপনার রুমগুলো লোড করা যায়নি। ",
+  membersOne: "{n} member",
+  membersMany: "{n} members",
+  membersBn: "{n} জন সদস্য",
+  today: "আজ",
+  yesterday: "গতকাল",
+  newMsgOne: "↓ 1 new message",
+  newMsgMany: "↓ {n} new messages",
+  newMsgBn: "↓ {n}টি নতুন মেসেজ",
+  replyingTo: "{name}-কে উত্তর দিচ্ছেন",
+  recording: "রেকর্ড হচ্ছে…",
+  shareToRoom: "রুমে শেয়ার করুন…",
+  messagePh: "মেসেজ লিখুন…",
+  photoVideo: "ছবি / ভিডিও",
+  attachFile: "ফাইল যোগ করুন",
+  dictate: "বলে লিখুন",
+  membersSheetHint: "এখানে সবাইকে রুমের মালিক আমন্ত্রণ জানিয়েছেন।",
+  membersOf: "{name} — সদস্যরা",
+  privacyMode: "প্রাইভেসি মোড",
+  privacyOn: "চালু: এই রুম শুধু আপনি দেখতে পাবেন। বন্ধ না করা পর্যন্ত সদস্যরা ও JARVIS বাইরে থাকবে।",
+  privacyOff: "বন্ধ: সদস্যরা ও JARVIS এই রুম দেখতে পারে, আর এর কনটেন্ট অন্য রুমে শেয়ার করা যায়।",
+  privacyHintDefault: "চালু: এই রুম শুধু আপনি দেখতে পাবেন।",
+  addMembers: "সদস্য যোগ করুন",
+  youSuffix: " (আপনি)",
+  roleAdmin: "অ্যাডমিন",
+  roleMember: "সদস্য",
+  roleAssistant: "সহকারী",
+  createRoomTitle: "নতুন রুম",
+  createRoomHint: "শুধু আপনি রুম বানাতে পারেন। কে থাকবে বেছে নিন — সদস্য যেকোনো সময় বদলাতে পারবেন।",
+  roomNameLabel: "রুমের নাম",
+  roomNamePh: "যেমন: পরিবার",
+  createRoomBtn: "রুম বানান",
+  cancel: "বাতিল",
+  done: "হয়ে গেছে",
+  save: "সেভ করুন",
+  shareTitle: "রুমে শেয়ার করুন…",
+  shareHint: "এই মেসেজের একটা কপি আপনার বেছে নেওয়া রুমে যাবে, এখান থেকে ফরওয়ার্ড করা বলে চিহ্নিত হয়ে।",
+  shareNone: "শেয়ার করার মতো অন্য কোনো রুমে আপনি নেই।",
+  assignSuffix: "{name} — রুম",
+  assignHint: "এই মানুষটা যেসব রুমে থাকবে সেগুলোতে টিক দিয়ে সেভ করুন।",
+  usernameLabel: "ইউজারনেম",
+  saveUsername: "ইউজারনেম সেভ করুন",
+  roomsLabel: "রুমগুলো",
+  privateRoom: "প্রাইভেট রুম",
+  roomWord: "রুম",
+  addMembersTitle: "সদস্য যোগ করুন",
+  addMembersHint: "যারা সাইন আপ করেছে আর এখনো এই রুমে নেই।",
+  addBtn: "যোগ করুন",
+  addingBtn: "যোগ হচ্ছে…",
+  iconTitle: "আপনার প্রোফাইল আইকন",
+  iconHint: "এই ছবিটা চ্যাটে ও সদস্য তালিকায় আপনার নামের পাশে দেখায়, যাতে সবাই চিনতে পারে। যেকোনো সময় বদলাতে পারবেন।",
+  changeIcon: "আমার আইকন বদলান",
+  uploading: "আপলোড হচ্ছে…",
+  reactTitle: "রিঅ্যাক্ট",
+  reactHint: "রিঅ্যাক্ট করতে ইমোজিতে ট্যাপ করুন — তুলে নিতে আবার ট্যাপ করুন।",
+  themeTitle: "থিম",
+  themeHint: "একটা লুক বেছে নিন — সাথে সাথে চালু হবে আর এই ডিভাইসে মনে থাকবে।",
+  langTitle: "ভাষা",
+  langHint: "অ্যাপের ভাষা বেছে নিন — পুরো ইন্টারফেস একসাথে বদলে যাবে আর এই ডিভাইসে মনে থাকবে।",
+  thamberD: "উষ্ণ চারকোল ও অ্যাম্বার — আসলটা",
+  thmonoD: "খাঁটি সাদা-কালো",
+  thoceanD: "গাঢ় নীল, শান্ত আর ঠান্ডা",
+  thvioletD: "গাঢ় বেগুনি, নরম আভা",
+  thlightD: "পরিষ্কার সাদা, Gemini নীল অ্যাকসেন্ট",
+  thlimeD: "কালোর সাথে উজ্জ্বল লাইম সবুজ",
+  thpeachD: "নরম পিচ, উষ্ণ আর হালকা",
+  thforestD: "সতেজ সাদা, পাতা-সবুজ অ্যাকসেন্ট",
+  notInAnyRoomSub: "এখনো কোনো রুমে নেই",
+  inRoomOne: "In 1 room — tap to change",
+  inRoomMany: "In {n} rooms — tap to change",
+  inRoomBn: "{n}টি রুমে আছে — বদলাতে ট্যাপ করুন",
+  groupNoRoom: "এখনো কোনো রুমে নেই",
+  groupInRooms: "রুমে আছে",
+  rejected: "বাতিল করা",
+  rejectedSub: "বাতিল — এই অ্যাকাউন্টটা সরিয়ে দেওয়া হবে",
+  nobodyYet: "এখনো কেউ সাইন আপ করেনি। অ্যাপের লিংকটা শেয়ার করুন — সাইন আপ করা মানুষেরা এখানে আসবে।",
+  couldntLoadMembers: "সদস্যদের লোড করা যায়নি। ",
+  noMessagesYet: "এখনো কোনো মেসেজ নেই। হ্যালো বলুন — আপনিই প্রথম এখানে।",
+  couldntLoadMessages: "মেসেজ লোড করা যায়নি। ",
+  noRoomsYetAssign: "এখনো কোনো রুম নেই। আগে একটা বানান।",
+  everyoneAlready: "সাইন আপ করা সবাই ইতিমধ্যে এই রুমে আছে।",
+  couldntLoadList: "সদস্য তালিকা লোড করা যায়নি। ",
+  nobodyElse: "আর কেউ এখনো সাইন আপ করেনি — রুমটা এখন বানিয়ে পরে মানুষ যোগ করতে পারবেন।",
+  titleTop: "সেরা অবদানকারী",
+  titleStarter: "আলোচনার সূচনাকারী",
+  titleBringer: "প্রাণ সঞ্চারকারী",
+  forwardedFrom: "↪ {name} থেকে ফরওয়ার্ড করা",
+  forwardedFromOther: "↪ অন্য রুম থেকে ফরওয়ার্ড করা",
+  tooLarge: "ফাইলটা বেশি বড় — ফ্রি প্ল্যানে প্রতি ফাইল সর্বোচ্চ ৫০ MB।",
+  recTooLarge: "রেকর্ডিংটা বেশি বড় — ফ্রি প্ল্যানে প্রতি ফাইল সর্বোচ্চ ৫০ MB।",
+  couldntSend: "পাঠানো যায়নি: ",
+  tapSendReady: " • প্রস্তুত হলে পাঠান",
+  everyoneSub: "এই রুমের সবাইকে জানান",
+  searchFailed: "খোঁজা যায়নি — আবার চেষ্টা করুন।",
+  noMessagesFound: "কোনো মেসেজ পাওয়া যায়নি।",
+  sharedTo: "{name} রুমে শেয়ার করা হয়েছে।",
+  couldntShare: "শেয়ার করা যায়নি: ",
+  sharingBtn: "শেয়ার হচ্ছে…",
+  creatingBtn: "বানানো হচ্ছে…",
+  savingBtn: "সেভ হচ্ছে…",
+  giveRoomName: "আগে রুমের একটা নাম দিন।",
+  couldntCreateRoom: "রুম বানানো যায়নি: ",
+  couldntRemove: "সরানো যায়নি: ",
+  couldntChangePrivacy: "প্রাইভেসি মোড বদলানো যায়নি: ",
+  couldntAdd: "যোগ করা যায়নি: ",
+  usernameRules: "ইউজারনেম ৩–২০ অক্ষরের: শুধু ছোট হাতের ইংরেজি অক্ষর, সংখ্যা, ডট আর আন্ডারস্কোর।",
+  usernameTaken: "এই ইউজারনেমটা নেওয়া হয়ে গেছে — আরেকটা বেছে নিন।",
+  usernameSaved: "ইউজারনেম সেভ হয়েছে: @{u} — এখন চ্যাটে এটা দিয়ে মেনশন করা যাবে।",
+  couldntSaveUsername: "ইউজারনেম সেভ করা যায়নি: ",
+  couldntSave: "সেভ করা যায়নি: ",
+  iconUpdated: "আইকন আপডেট হয়েছে — এখন চ্যাটে ও সদস্য তালিকায় আপনার নামের পাশে এটাই দেখাবে।",
+  couldntUpdateIcon: "আইকন আপডেট করা যায়নি: ",
+  rejectBtn: "বাতিল করুন",
+  rejectArm: "{name}-কে বাতিল করতে আবার ট্যাপ করুন",
+  rejectingBtn: "বাতিল হচ্ছে…",
+  couldntReject: "{name}-কে বাতিল করা যায়নি: ",
+  rejectRoomFailA: "{name}-কে বাতিল করা হয়েছে, কিন্তু তার রুমগুলো থেকে সরানো যায়নি: ",
+  rejectRoomFailB: " — যেভাবেই হোক সে বাইরে থাকবে।",
+  enterName: "আপনার নামটা লিখুন — রুমের অন্যরা এই নামেই আপনাকে দেখবে।",
+  accountCreated: "অ্যাকাউন্ট তৈরি হয়েছে। ইমেইলটা চেক করে কনফার্মেশন লিংকে ট্যাপ করুন, তারপর এসে সাইন ইন করুন।",
+  notSetup: "অ্যাপটা এখনো সেটআপ হয়নি — ডাটাবেস যুক্ত নেই।",
+  removedByOwner: "এই অ্যাকাউন্টটা মালিক সরিয়ে দিয়েছেন। অ্যাক্সেস চাইতে আবার সাইন আপ করুন।",
+  recUnsupported: "এই ব্রাউজারে ভয়েস রেকর্ডিং চলে না।",
+  micNeededRec: "ভয়েস মেসেজ রেকর্ড করতে মাইক্রোফোনের অনুমতি লাগবে।",
+  micNeededDict: "বলে লিখতে মাইক্রোফোনের অনুমতি লাগবে।",
+  messageWord: "মেসেজ"
+}
+};
+var LANG = "en";
+function currentLang(){
+  var l = null;
+  try { l = window.localStorage.getItem("au_lang"); } catch (e) {}
+  return l === "bn" ? "bn" : "en";
+}
+LANG = currentLang();
+function tr(key){
+  var d = I18N[LANG] || I18N.en;
+  return (key in d) ? d[key] : (I18N.en[key] || key);
+}
+function tf(key, map){
+  var s = tr(key);
+  Object.keys(map || {}).forEach(function(k){
+    s = s.split("{" + k + "}").join(String(map[k]));
+  });
+  return s;
+}
+var LANGS = [
+  { id: "en", name: "English", desc: "App language: English" },
+  { id: "bn", name: "বাংলা", desc: "অ্যাপের ভাষা: বাংলা" }
+];
+function renderLangList(){
+  var list = $("langList");
+  if (!list) return;
+  list.innerHTML = "";
+  LANGS.forEach(function(l){
+    var row = el("button", "theme-row" + (l.id === LANG ? " active" : ""));
+    row.type = "button";
+    var meta = el("span", "tname");
+    meta.appendChild(document.createTextNode(l.name));
+    meta.appendChild(el("div", "tdesc", l.desc));
+    row.appendChild(meta);
+    var check = el("span", "check");
+    check.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
+    row.appendChild(check);
+    (function(lang){
+      row.addEventListener("click", function(){
+        applyLang(lang.id);
+        navCloseSheet("langWrap");
+      });
+    })(l);
+    list.appendChild(row);
+  });
+}
+/* Switch the whole interface at once: static labels first,
+   then whichever dynamic view is on screen re-renders in the
+   new language. Message bodies are content, not chrome, and
+   are left exactly as their authors wrote them. */
+function applyLang(lang){
+  LANG = (lang === "bn") ? "bn" : "en";
+  try { window.localStorage.setItem("au_lang", LANG); } catch (e) {}
+  document.documentElement.lang = (LANG === "bn") ? "bn" : "en";
+  document.querySelectorAll("[data-i18n]").forEach(function(n){
+    n.textContent = tr(n.getAttribute("data-i18n"));
+  });
+  document.querySelectorAll("[data-i18n-html]").forEach(function(n){
+    n.innerHTML = tr(n.getAttribute("data-i18n-html"));
+  });
+  document.querySelectorAll("[data-i18n-ph]").forEach(function(n){
+    n.setAttribute("placeholder", tr(n.getAttribute("data-i18n-ph")));
+  });
+  var mi = $("msgInput");
+  if (mi) mi.placeholder = tr("messagePh");
+  if (typeof authMode !== "undefined") setAuthMode(authMode);
+  if (typeof me !== "undefined" && me) {
+    if (!$("roomsView").classList.contains("hidden")) loadRooms();
+    if (!$("peopleView").classList.contains("hidden")) loadPeople();
+    if (typeof currentRoom !== "undefined" && currentRoom) openRoom(currentRoom, "none");
+    if ($("sheetWrap").classList.contains("show")) renderMemberSheet();
+    if ($("themeWrap").classList.contains("show")) renderThemeList();
+    if ($("langWrap").classList.contains("show")) renderLangList();
+  }
+}
+$("langCancel").addEventListener("click", function(){ navCloseSheet("langWrap"); });
+
 
 /* ---------- PWA: real manifest + service worker ----------
    The manifest is a real file (manifest.webmanifest, linked in
@@ -1042,7 +1601,11 @@ var THEMES = [
   { id: "amber",  name: "Amber",  desc: "Warm charcoal & amber — the original", dots: ["#15151b", "#f2a54a", "#f4f1ea"] },
   { id: "mono",   name: "Mono",   desc: "Pure black & white",                    dots: ["#000000", "#ffffff", "#a8a8a8"] },
   { id: "ocean",  name: "Ocean",  desc: "Deep blue, calm and cool",              dots: ["#0a111f", "#4da3ff", "#eaf2ff"] },
-  { id: "violet", name: "Violet", desc: "Dark purple, soft glow",                dots: ["#120e1e", "#b18cff", "#f2edff"] }
+  { id: "violet", name: "Violet", desc: "Dark purple, soft glow",                dots: ["#120e1e", "#b18cff", "#f2edff"] },
+  { id: "light",  name: "Light",  desc: "Clean white with Gemini blue",          dots: ["#ffffff", "#0b57d0", "#17181c"] },
+  { id: "lime",   name: "Lime",   desc: "Black with electric lime",              dots: ["#0a0c07", "#b8e62e", "#f2f7e6"] },
+  { id: "peach",  name: "Peach",  desc: "Soft peach, warm and light",            dots: ["#f9e8da", "#e4572e", "#2b1d11"] },
+  { id: "forest", name: "Forest", desc: "Fresh white with leaf green",           dots: ["#f2f7f2", "#1e9e57", "#15211a"] }
 ];
 function currentTheme(){
   var t = null;
@@ -1069,7 +1632,7 @@ function renderThemeList(){
     row.appendChild(dots);
     var meta = el("span", "tname");
     meta.appendChild(document.createTextNode(t.name));
-    meta.appendChild(el("div", "tdesc", t.desc));
+    meta.appendChild(el("div", "tdesc", tr("th" + t.id + "D")));
     row.appendChild(meta);
     var check = el("span", "check");
     check.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
@@ -1172,6 +1735,17 @@ function showView(id){
   ["splashView","authView","roomsView","chatView","peopleView"].forEach(function(v){ $(v).classList.toggle("hidden", v !== id); });
 }
 function showBanner(on){ $("connBanner").classList.toggle("show", !!on); }
+/* Empty-state illustration: a Lucide line icon, not an emoji. */
+var EMPTY_ICONS = {
+  alert: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>',
+  chat: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>',
+  hand: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 11V6.5a1.5 1.5 0 0 0-3 0V11"/><path d="M14 10V4.5a1.5 1.5 0 0 0-3 0V10"/><path d="M10 10.5V6a1.5 1.5 0 0 0-3 0v8"/><path d="M18 8a1.5 1.5 0 0 1 3 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a1.5 1.5 0 0 1 2.12-2.12L7 15.5V13"/></svg>'
+};
+function emptyIconEl(kind){
+  var d = el("div", "big");
+  d.innerHTML = EMPTY_ICONS[kind] || EMPTY_ICONS.chat;
+  return d;
+}
 
 /* ---------- Keyboard: shrink the app, don't shove it ----------
    The viewport meta (interactive-widget=resizes-content) makes
@@ -1200,7 +1774,7 @@ var unseenCount = 0;         // arrivals while the reader is up in history
 function showNewMsgPill(){
   var pill = $("newMsgPill");
   if (!pill) return;
-  pill.textContent = "↓ " + unseenCount + (unseenCount === 1 ? " new message" : " new messages");
+  pill.textContent = (LANG === "bn") ? tf("newMsgBn", { n: unseenCount }) : (unseenCount === 1 ? tr("newMsgOne") : tf("newMsgMany", { n: unseenCount }));
   pill.classList.remove("hidden");
   updateScrollDownBtn();
 }
@@ -1390,8 +1964,8 @@ function fmtDay(iso){
   var d = new Date(iso);
   var today = new Date();
   var yest = new Date(); yest.setDate(today.getDate() - 1);
-  if (d.toDateString() === today.toDateString()) return "Today";
-  if (d.toDateString() === yest.toDateString()) return "Yesterday";
+  if (d.toDateString() === today.toDateString()) return tr("today");
+  if (d.toDateString() === yest.toDateString()) return tr("yesterday");
   return d.toLocaleDateString([], { day: "numeric", month: "short", year: "numeric" });
 }
 function fmtRoomTime(iso){
@@ -1430,10 +2004,10 @@ function setAuthMode(mode){
   $("tabSignIn").classList.toggle("active", mode === "signin");
   $("tabSignUp").classList.toggle("active", mode === "signup");
   $("nameField").classList.toggle("hidden", mode === "signin");
-  $("authSubmit").textContent = mode === "signin" ? "Sign in" : "Create account";
+  $("authSubmit").textContent = mode === "signin" ? tr("signin") : tr("signup");
   $("password").setAttribute("autocomplete", mode === "signin" ? "current-password" : "new-password");
-  $("authSwitchText").firstChild.textContent = mode === "signin" ? "New here? " : "Already have an account? ";
-  $("switchMode").textContent = mode === "signin" ? "Create an account" : "Sign in";
+  $("authSwitchText").firstChild.textContent = mode === "signin" ? tr("newHere") : tr("haveAccount");
+  $("switchMode").textContent = mode === "signin" ? tr("createAnAccount") : tr("signin");
   $("authError").classList.add("hidden");
   $("authInfo").classList.add("hidden");
 }
@@ -1458,26 +2032,26 @@ function setBusy(busy){
   btn.disabled = busy;
   btn.innerHTML = "";
   if (busy) { btn.appendChild(el("span", "spinner")); }
-  else { btn.textContent = authMode === "signin" ? "Sign in" : "Create account"; }
+  else { btn.textContent = authMode === "signin" ? tr("signin") : tr("signup"); }
 }
 
 $("authForm").addEventListener("submit", async function(ev){
   ev.preventDefault();
-  if (!sb) { authFail("This app hasn't been set up yet — the database isn't connected."); return; }
+  if (!sb) { authFail(tr("notSetup")); return; }
   var email = $("email").value.trim();
   var password = $("password").value;
   setBusy(true);
   try {
     if (authMode === "signup") {
       var name = $("displayName").value.trim();
-      if (!name) { authFail("Please enter your name — that's how others in the room will see you."); setBusy(false); return; }
+      if (!name) { authFail(tr("enterName")); setBusy(false); return; }
       var res = await sb.auth.signUp({
         email: email, password: password,
         options: { data: { display_name: name } }
       });
       if (res.error) throw res.error;
       if (!res.data.session) {
-        authNote("Account created. Please check your email and tap the confirmation link, then come back and sign in.");
+        authNote(tr("accountCreated"));
         setAuthMode("signin");
         return;
       }
@@ -1526,7 +2100,7 @@ async function afterSignIn(session){
     unsubscribe();
     resetNav();
     showView("authView");
-    authFail("This account was removed by the owner. Please sign up again to request access.");
+    authFail(tr("removedByOwner"));
     return;
   }
   updateOwnerUI();
@@ -1591,7 +2165,7 @@ $("iconInput").addEventListener("change", async function(){
   noteBox.classList.add("hidden");
   var btn = $("changeIconBtn");
   btn.disabled = true;
-  btn.textContent = "Uploading…";
+  btn.textContent = tr("uploading");
   try {
     var path = me.id + "/avatar.jpg";
     var up = await sb.storage.from("avatars").upload(path, file, {
@@ -1606,21 +2180,21 @@ $("iconInput").addEventListener("change", async function(){
     if (roomMembers[myProfile.id]) roomMembers[myProfile.id].avatar_url = url;
     renderIconPreview();
     refreshMyIconBtn();
-    noteBox.textContent = "Icon updated — it now appears next to your name in chats and member lists.";
+    noteBox.textContent = tr("iconUpdated");
     noteBox.classList.remove("hidden");
   } catch (err) {
-    errBox.textContent = "Couldn't update your icon: " + friendlyError(err);
+    errBox.textContent = tr("couldntUpdateIcon") + friendlyError(err);
     errBox.classList.remove("hidden");
   } finally {
     btn.disabled = false;
-    btn.textContent = "Change my icon";
+    btn.textContent = tr("changeIcon");
   }
 });
 
 async function loadRooms(){
   var list = $("roomList");
   list.innerHTML = "";
-  list.appendChild(el("div", "loading-screen", "Loading your rooms…"));
+  list.appendChild(el("div", "loading-screen", tr("loadingRooms")));
 
   var mem = await sb.from("memberships")
     .select("role, rooms(id, name, created_at, is_private, created_by)")
@@ -1629,8 +2203,8 @@ async function loadRooms(){
   list.innerHTML = "";
   if (mem.error) {
     var e = el("div", "empty");
-    e.appendChild(el("div", "big", "⚠️"));
-    e.appendChild(document.createTextNode("Couldn't load your rooms. " + friendlyError(mem.error)));
+    e.appendChild(emptyIconEl("alert"));
+    e.appendChild(document.createTextNode(tr("couldntLoadRooms") + friendlyError(mem.error)));
     list.appendChild(e);
     return;
   }
@@ -1652,15 +2226,15 @@ async function loadRooms(){
       }
     } catch (e) {}
   }
-  $("roomsSub").textContent = "Signed in as " + (myProfile ? myProfile.display_name : me.email);
+  $("roomsSub").textContent = tf("signedInAs", { name: (myProfile ? myProfile.display_name : me.email) });
 
   if (!rooms.length) {
     var empty = el("div", "empty");
-    empty.appendChild(el("div", "big", "💬"));
-    var strong = el("strong", null, "You're not in any room yet.");
+    empty.appendChild(emptyIconEl("chat"));
+    var strong = el("strong", null, tr("noRoomsTitle"));
     empty.appendChild(strong);
     empty.appendChild(document.createElement("br"));
-    empty.appendChild(document.createTextNode(APP_NAME + " is invite-only. Ask the person who invited you to add this account to a room, then reopen the app."));
+    empty.appendChild(document.createTextNode(tf("noRoomsBody", { app: APP_NAME })));
     list.appendChild(empty);
     return;
   }
@@ -1765,7 +2339,7 @@ async function roomCard(room){
   }
   meta.appendChild(nameRow);
 
-  var preview = el("div", "preview", "Tap to open");
+  var preview = el("div", "preview", tr("tapToOpen"));
   meta.appendChild(preview);
   card.appendChild(meta);
 
@@ -1781,8 +2355,8 @@ async function roomCard(room){
     if (!last.error && last.data && last.data.length) {
       var m = last.data[0];
       latestId = m.id;
-      var lastText = m.body || (m.file_name ? (m.is_voice ? "🎙 Voice message" : "📎 " + m.file_name) : "");
-      preview.textContent = (m.sender_id === me.id ? "You: " : "") + lastText;
+      var lastText = m.body || (m.file_name ? (m.is_voice ? tr("voiceMessage") : m.file_name) : "");
+      preview.textContent = (m.sender_id === me.id ? tr("youPrefix") : "") + lastText;
       var t = el("span", "time", fmtRoomTime(m.created_at));
       nameRow.appendChild(t);
     }
@@ -1829,7 +2403,7 @@ async function openRoom(room, navMode){
   clearPending();
   stopDictation();
   $("chatRoomName").textContent = room.name;
-  $("chatRoomSub").textContent = "Loading…";
+  $("chatRoomSub").textContent = tr("loading");
   $("messages").innerHTML = "";
   showView("chatView");
   // navMode "none": the caller already accounted for this room
@@ -1861,7 +2435,7 @@ async function loadMembers(roomId){
   }
   if (myProfile) roomMembers[myProfile.id] = roomMembers[myProfile.id] || myProfile;
   var n = Object.keys(roomMembers).length;
-  $("chatRoomSub").textContent = n + (n === 1 ? " member" : " members");
+  $("chatRoomSub").textContent = (LANG === "bn") ? tf("membersBn", { n: n }) : (n === 1 ? tf("membersOne", { n: n }) : tf("membersMany", { n: n }));
 }
 
 function profileOf(userId){
@@ -1918,12 +2492,18 @@ async function loadRoomTitles(roomId){
     award(repliesGot, 2, "bringer");
   } catch (e) { /* titles are decoration — never break the room */ }
 }
+var TITLE_ICONS = {
+  top: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>',
+  starter: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>',
+  bringer: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>'
+};
 function titleBadgeEl(senderId){
   var t = roomTitles[senderId];
   if (!t || profileOf(senderId).is_bot) return null;
-  if (t === "top") return el("span", "title-badge top", "🏆 Top Contributor");
-  if (t === "starter") return el("span", "title-badge", "💬 Conversation Starter");
-  return el("span", "title-badge", "🔥 Engagement Bringer");
+  var b = el("span", "title-badge" + (t === "top" ? " top" : ""));
+  b.innerHTML = TITLE_ICONS[t];
+  b.appendChild(document.createTextNode(tr(t === "top" ? "titleTop" : (t === "starter" ? "titleStarter" : "titleBringer"))));
+  return b;
 }
 
 async function loadMessages(roomId){
@@ -1939,14 +2519,14 @@ async function loadMessages(roomId){
     .limit(200);
   if (res.error) {
     var e = el("div", "empty");
-    e.appendChild(document.createTextNode("Couldn't load messages. " + friendlyError(res.error)));
+    e.appendChild(document.createTextNode(tr("couldntLoadMessages") + friendlyError(res.error)));
     box.appendChild(e);
     return;
   }
   if (!res.data.length) {
     var empty = el("div", "empty");
-    empty.appendChild(el("div", "big", "👋"));
-    empty.appendChild(document.createTextNode("No messages yet. Say hello — you're the first one here."));
+    empty.appendChild(emptyIconEl("hand"));
+    empty.appendChild(document.createTextNode(tr("noMessagesYet")));
     empty.id = "chatEmpty";
     box.appendChild(empty);
     return;
@@ -2011,7 +2591,7 @@ function appendMessage(m, batch){
     var shareBtn = el("button", "share-btn");
     shareBtn.type = "button";
     shareBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 14 20 9 15 4"/><path d="M4 20v-7a4 4 0 0 1 4-4h12"/></svg>';
-    shareBtn.appendChild(document.createTextNode("Share to room…"));
+    shareBtn.appendChild(document.createTextNode(tr("shareToRoom")));
     (function(msg){
       shareBtn.addEventListener("click", function(){ openShareSheet(msg); });
     })(m);
@@ -2061,8 +2641,8 @@ function appendBodyContent(bubble, body){
 function snippetOf(m){
   if (!m) return "";
   if (m.body) return m.body.length > 90 ? m.body.slice(0, 90) + "…" : m.body;
-  if (m.is_voice) return "🎤 Voice message";
-  if (m.attachment_path) return "📎 Attachment";
+  if (m.is_voice) return tr("voiceMessage");
+  if (m.attachment_path) return tr("attachmentWord");
   return "";
 }
 function buildQuote(quotedId){
@@ -2092,7 +2672,7 @@ async function fillQuote(qEl, quotedId){
   var nameEl = qEl.querySelector(".qname");
   var bodyEl = qEl.querySelector(".qbody");
   if (!m) {
-    if (nameEl) nameEl.textContent = "Message";
+    if (nameEl) nameEl.textContent = tr("messageWord");
     if (bodyEl) bodyEl.textContent = "";
     return;
   }
@@ -2101,7 +2681,7 @@ async function fillQuote(qEl, quotedId){
 }
 function setReply(m){
   replyTarget = m;
-  $("replyBarName").textContent = "Replying to " + profileOf(m.sender_id).display_name;
+  $("replyBarName").textContent = tf("replyingTo", { name: profileOf(m.sender_id).display_name });
   $("replyBarSnippet").textContent = snippetOf(m);
   $("replyBar").classList.remove("hidden");
   msgInput.focus();
@@ -2467,12 +3047,27 @@ function closeTopMenu(){
   $("topMenu").classList.add("hidden");
   $("topMenuScrim").classList.add("hidden");
 }
+/* Lucide-style line icons for the menus (inline SVG, stroke
+   = currentColor — the same clean line language everywhere). */
+var ICONS = {
+  search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>',
+  users: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+  palette: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>',
+  globe: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><line x1="2" y1="12" x2="22" y2="12"/></svg>',
+  image: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>',
+  logout: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>'
+};
 function openTopMenu(items){
   var menu = $("topMenu");
   menu.innerHTML = "";
   items.forEach(function(it){
     var b = el("button", "top-menu-item");
     b.type = "button";
+    if (it.icon) {
+      var ic = el("span", "tm-icon");
+      ic.innerHTML = it.icon;
+      b.appendChild(ic);
+    }
     b.appendChild(el("span", "tm-label", it.label));
     if (it.dot) {
       var d = el("span", "member-dot");
@@ -2491,21 +3086,23 @@ function openTopMenu(items){
 $("topMenuScrim").addEventListener("click", closeTopMenu);
 $("roomsMenuBtn").addEventListener("click", function(){
   var isOwner = !!(myProfile && myProfile.is_owner);
-  var items = [{ label: "Search rooms", action: toggleRoomSearch }];
+  var items = [{ label: tr("menuSearchRooms"), icon: ICONS.search, action: toggleRoomSearch }];
   if (isOwner) items.push({
-    label: "Members",
+    label: tr("menuMembers"),
+    icon: ICONS.users,
     dot: !$("peopleDot").classList.contains("hidden"),
     action: function(){ navPush({ type: "view", id: "peopleView" }); loadPeople(); }
   });
-  items.push({ label: "Theme", action: function(){ renderThemeList(); openSheetEl("themeWrap"); } });
-  if (isOwner) items.push({ label: "My profile icon", action: function(){ openIconSheet(); } });
-  items.push({ label: "Sign out", action: doSignOut });
+  items.push({ label: tr("menuTheme"), icon: ICONS.palette, action: function(){ renderThemeList(); openSheetEl("themeWrap"); } });
+  items.push({ label: tr("menuLanguage"), icon: ICONS.globe, action: function(){ renderLangList(); openSheetEl("langWrap"); } });
+  if (isOwner) items.push({ label: tr("menuMyIcon"), icon: ICONS.image, action: function(){ openIconSheet(); } });
+  items.push({ label: tr("menuSignOut"), icon: ICONS.logout, action: doSignOut });
   openTopMenu(items);
 });
 $("chatMenuBtn").addEventListener("click", function(){
   openTopMenu([
-    { label: "Search in this room", action: toggleChatSearch },
-    { label: "Room members", action: function(){ renderMemberSheet(); openSheetEl("sheetWrap"); if (currentRoom) loadRoomTitles(currentRoom.id).then(function(){ renderMemberSheet(); }); } }
+    { label: tr("menuSearchInRoom"), icon: ICONS.search, action: toggleChatSearch },
+    { label: tr("menuRoomMembers"), icon: ICONS.users, action: function(){ renderMemberSheet(); openSheetEl("sheetWrap"); if (currentRoom) loadRoomTitles(currentRoom.id).then(function(){ renderMemberSheet(); }); } }
   ]);
 });
 function toggleRoomSearch(){
@@ -2548,7 +3145,7 @@ async function runChatSearch(q){
     .order("id", { ascending: false }).limit(30);
   box.innerHTML = "";
   if (res.error || !res.data || !res.data.length) {
-    box.appendChild(el("div", "search-empty", res.error ? "Search failed — try again." : "No messages found."));
+    box.appendChild(el("div", "search-empty", res.error ? tr("searchFailed") : tr("noMessagesFound")));
   } else {
     res.data.forEach(function(m){
       var row = el("button", "search-result");
@@ -2687,6 +3284,7 @@ msgInput.addEventListener("keydown", function(ev){
    and on leaving the room. */
 var mentionState = null; // { start: index of "@", candidates: [...] }
 function hideMentionMenu(){
+  hideAttachPanel();
   mentionState = null;
   var mm = $("mentionMenu");
   if (mm) { mm.classList.add("hidden"); mm.innerHTML = ""; }
@@ -2722,7 +3320,7 @@ function updateMentionMenu(){
     emeta.style.flex = "1";
     emeta.style.minWidth = "0";
     emeta.appendChild(el("div", "mm-name", "everyone"));
-    emeta.appendChild(el("div", "mm-user", "Notify everyone in this room"));
+    emeta.appendChild(el("div", "mm-user", tr("everyoneSub")));
     erow.appendChild(emeta);
     erow.addEventListener("mousedown", function(ev){
       ev.preventDefault(); // keep the input focused
@@ -2774,7 +3372,7 @@ $("composer").addEventListener("submit", async function(ev){
   var att = pendingFile;
   if (!body && !att) return;
   if (att && att.file.size > MAX_FILE_BYTES) {
-    alert("That file is too large — up to 50 MB per file on the free plan.");
+    alert(tr("tooLarge"));
     return;
   }
   msgInput.value = "";
@@ -2797,7 +3395,7 @@ $("composer").addEventListener("submit", async function(ev){
   } catch (err) {
     msgInput.value = body; // give the text back so nothing is lost
     msgInput.dispatchEvent(new Event("input"));
-    alert("Couldn't send: " + friendlyError(err));
+    alert(tr("couldntSend") + friendlyError(err));
   }
 });
 
@@ -2808,8 +3406,8 @@ function setPending(att){
   pendingFile = att;
   var f = att.file;
   $("chipIcon").textContent = att.isVoice ? "VOICE" : fileExtLabel(f.name);
-  $("chipName").textContent = att.isVoice ? "Voice message" : f.name;
-  $("chipSub").textContent = fmtSize(f.size) + (att.isVoice ? " • tap send when ready" : "");
+  $("chipName").textContent = att.isVoice ? tr("voiceMessage") : f.name;
+  $("chipSub").textContent = fmtSize(f.size) + (att.isVoice ? tr("tapSendReady") : "");
   $("attachChip").classList.remove("hidden");
 }
 function clearPending(){
@@ -2826,18 +3424,55 @@ function setUploadingUI(on){
   if (on) {
     $("chipSub").innerHTML = "";
     $("chipSub").appendChild(el("span", "spinner light"));
-    $("chipSub").appendChild(document.createTextNode("Uploading…"));
+    $("chipSub").appendChild(document.createTextNode(tr("uploading")));
   } else if (pendingFile) {
     $("chipSub").textContent = fmtSize(pendingFile.file.size);
   }
 }
 
-$("attachBtn").addEventListener("click", function(){ $("fileInput").click(); });
+/* The composer's + button (v1.8): the first tap springs the
+   action panel open and the + rotates into an X; picking a
+   tile (or tapping + again) folds it away. Photo/video just
+   narrows the picker's accept filter — the upload path and
+   everything downstream are exactly as before. */
+function hideAttachPanel(){
+  var p = $("attachPanel");
+  if (p) p.classList.add("hidden");
+  var b = $("attachBtn");
+  if (b) b.classList.remove("open");
+}
+function toggleAttachPanel(){
+  var p = $("attachPanel");
+  var willShow = p.classList.contains("hidden");
+  if (willShow) {
+    p.classList.remove("hidden");
+    $("attachBtn").classList.add("open");
+  } else {
+    hideAttachPanel();
+  }
+}
+$("attachBtn").addEventListener("click", toggleAttachPanel);
+$("apFile").addEventListener("click", function(){
+  hideAttachPanel();
+  var fi = $("fileInput");
+  fi.removeAttribute("accept");
+  fi.click();
+});
+$("apPhoto").addEventListener("click", function(){
+  hideAttachPanel();
+  var fi = $("fileInput");
+  fi.setAttribute("accept", "image/*,video/*");
+  fi.click();
+});
+$("apDictate").addEventListener("click", function(){
+  hideAttachPanel();
+  $("dictateBtn").click();
+});
 $("fileInput").addEventListener("change", function(){
   var f = $("fileInput").files && $("fileInput").files[0];
   if (!f) return;
   if (f.size > MAX_FILE_BYTES) {
-    alert("That file is too large — up to 50 MB per file on the free plan.");
+    alert(tr("tooLarge"));
     $("fileInput").value = "";
     return;
   }
@@ -2900,14 +3535,14 @@ function pickRecMime(){
 
 async function startRecording(){
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) {
-    alert("Voice recording isn't supported in this browser.");
+    alert(tr("recUnsupported"));
     return;
   }
   stopDictation(); // the mic can't do both at once
   try {
     recStream = await navigator.mediaDevices.getUserMedia({ audio: true });
   } catch (e) {
-    alert("Microphone permission is needed to record a voice message.");
+    alert(tr("micNeededRec"));
     return;
   }
   recMime = pickRecMime();
@@ -2951,7 +3586,7 @@ function onRecStop(){
   recChunks = [];
   var file = new File([blob], "voice-" + new Date().toISOString().replace(/[:.]/g, "-") + "." + (exts[baseMime] || "webm"), { type: baseMime });
   if (file.size > MAX_FILE_BYTES) {
-    alert("That recording is too large — up to 50 MB per file on the free plan.");
+    alert(tr("recTooLarge"));
     return;
   }
   setPending({ file: file, isVoice: true });
@@ -2986,7 +3621,7 @@ $("recSend").addEventListener("click", function(){ finishRecording(true); });
 var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 var recog = null, dictating = false, dictBase = "", dictFinal = "", dictLang = "bn-BD";
 
-if (SR) $("dictateBtn").classList.remove("hidden");
+if (SR) { $("dictateBtn").classList.remove("hidden"); $("apDictate").classList.remove("hidden"); }
 
 function startDictation(lang){
   recog = new SR();
@@ -3012,7 +3647,7 @@ function startDictation(lang){
     }
     if (e.error === "not-allowed" || e.error === "service-not-allowed") {
       stopDictation();
-      alert("Microphone permission is needed for dictation.");
+      alert(tr("micNeededDict"));
     }
   };
   recog.onend = function(){
@@ -3049,7 +3684,7 @@ $("dictateBtn").addEventListener("click", function(){
 function renderMemberSheet(){
   var list = $("memberList");
   list.innerHTML = "";
-  $("sheetTitle").textContent = (currentRoom ? currentRoom.name : "Room") + " — members";
+  $("sheetTitle").textContent = tf("membersOf", { name: currentRoom ? currentRoom.name : tr("roomWord") });
   var iAmOwner = !!(myProfile && myProfile.is_owner);
 
   // Privacy mode — owner only.
@@ -3057,9 +3692,7 @@ function renderMemberSheet(){
   $("addMembersBtn").classList.toggle("hidden", !(iAmOwner && currentRoom));
   if (iAmOwner && currentRoom) {
     $("privacyToggle").checked = !!currentRoom.is_private;
-    $("privacyHint").textContent = currentRoom.is_private
-      ? "On: only you can see this room. Members and JARVIS are shut out until you turn it off."
-      : "Off: members and JARVIS can see this room, and its content can be shared to other rooms.";
+    $("privacyHint").textContent = currentRoom.is_private ? tr("privacyOn") : tr("privacyOff");
   }
 
   var members = Object.values(roomMembers);
@@ -3075,13 +3708,13 @@ function renderMemberSheet(){
     meta.style.flex = "1";
     meta.style.minWidth = "0";
     var nm = el("div", "mname");
-    nm.appendChild(document.createTextNode(p.display_name + (me && p.id === me.id ? " (you)" : "")));
+    nm.appendChild(document.createTextNode(p.display_name + (me && p.id === me.id ? tr("youSuffix") : "")));
     if (p.is_bot) nm.appendChild(el("span", "ai-badge", "AI"));
     var titleB2 = titleBadgeEl(p.id);
     if (titleB2) nm.appendChild(titleB2);
     meta.appendChild(nm);
     if (p.username) meta.appendChild(el("div", "uname", "@" + p.username));
-    meta.appendChild(el("div", "mrole", p.is_bot ? "Assistant" : (p.role === "admin" ? "Admin" : "Member")));
+    meta.appendChild(el("div", "mrole", p.is_bot ? tr("roleAssistant") : (p.role === "admin" ? tr("roleAdmin") : tr("roleMember"))));
     row.appendChild(meta);
     if (iAmOwner && me && p.id !== me.id) {
       var x = el("button", "row-x");
@@ -3102,7 +3735,7 @@ async function removeMember(person){
   if (!currentRoom) return;
   var res = await sb.from("memberships").delete()
     .eq("room_id", currentRoom.id).eq("user_id", person.id);
-  if (res.error) { alert("Couldn't remove: " + friendlyError(res.error)); return; }
+  if (res.error) { alert(tr("couldntRemove") + friendlyError(res.error)); return; }
   await loadMembers(currentRoom.id);
   renderMemberSheet();
 }
@@ -3119,7 +3752,7 @@ $("privacyToggle").addEventListener("change", async function(){
   var want = $("privacyToggle").checked;
   var res = await sb.from("rooms").update({ is_private: want }).eq("id", currentRoom.id);
   if (res.error) {
-    alert("Couldn't change privacy mode: " + friendlyError(res.error));
+    alert(tr("couldntChangePrivacy") + friendlyError(res.error));
     $("privacyToggle").checked = !!currentRoom.is_private;
     return;
   }
@@ -3142,14 +3775,14 @@ function wireSheet(wrapId){
   var scrim = w.querySelector(".scrim");
   if (scrim) scrim.addEventListener("click", function(){ navCloseSheet(wrapId); });
 }
-["createRoomWrap","shareWrap","assignWrap","addMembersWrap","iconWrap","reactWrap","themeWrap"].forEach(wireSheet);
+["createRoomWrap","shareWrap","assignWrap","addMembersWrap","iconWrap","reactWrap","themeWrap","langWrap"].forEach(wireSheet);
 
 function personRowMeta(p, subText, subHot){
   var meta = el("div", "meta");
   var nm = el("div", "pname");
-  nm.appendChild(document.createTextNode(p.display_name + (me && p.id === me.id ? " (you)" : "")));
+  nm.appendChild(document.createTextNode(p.display_name + (me && p.id === me.id ? tr("youSuffix") : "")));
   if (p.is_bot) nm.appendChild(el("span", "ai-badge", "AI"));
-  if (p.is_rejected) nm.appendChild(el("span", "rej-badge", "Rejected"));
+  if (p.is_rejected) nm.appendChild(el("span", "rej-badge", tr("rejected")));
   meta.appendChild(nm);
   if (p.username) meta.appendChild(el("div", "uname", "@" + p.username));
   var sub = el("div", "psub" + (subHot ? " hot" : ""), subText);
@@ -3184,17 +3817,17 @@ async function openCreateRoom(){
   $("createRoomError").classList.add("hidden");
   var list = $("createMemberList");
   list.innerHTML = "";
-  list.appendChild(el("div", "hint", "Loading…"));
+  list.appendChild(el("div", "hint", tr("loadingWord")));
   openSheetEl("createRoomWrap");
   var res = await sb.from("profiles").select("id, display_name, is_bot, is_rejected, avatar_url, username").order("display_name");
   list.innerHTML = "";
   if (res.error) {
-    list.appendChild(el("div", "hint", "Couldn't load the member list. " + friendlyError(res.error)));
+    list.appendChild(el("div", "hint", tr("couldntLoadList") + friendlyError(res.error)));
     return;
   }
   var others = (res.data || []).filter(function(p){ return p.id !== me.id && !p.is_rejected; });
   if (!others.length) {
-    list.appendChild(el("div", "hint", "Nobody else has signed up yet — you can create the room now and add people later."));
+    list.appendChild(el("div", "hint", tr("nobodyElse")));
     return;
   }
   others.forEach(function(p){
@@ -3213,7 +3846,7 @@ async function openCreateRoom(){
     if (p.is_bot) nm.appendChild(el("span", "ai-badge", "AI"));
     meta.appendChild(nm);
     if (p.username) meta.appendChild(el("div", "uname", "@" + p.username));
-    meta.appendChild(el("div", "mrole", p.is_bot ? "Assistant" : "Member"));
+    meta.appendChild(el("div", "mrole", p.is_bot ? tr("roleAssistant") : tr("roleMember")));
     row.appendChild(meta);
     list.appendChild(row);
   });
@@ -3224,13 +3857,13 @@ $("createRoomSubmit").addEventListener("click", async function(){
   var name = $("createRoomName").value.trim();
   var errBox = $("createRoomError");
   if (!name) {
-    errBox.textContent = "Give the room a name first.";
+    errBox.textContent = tr("giveRoomName");
     errBox.classList.remove("hidden");
     return;
   }
   var btn = $("createRoomSubmit");
   btn.disabled = true;
-  btn.textContent = "Creating…";
+  btn.textContent = tr("creatingBtn");
   try {
     var roomRes = await sb.from("rooms")
       .insert({ name: name, created_by: me.id })
@@ -3253,11 +3886,11 @@ $("createRoomSubmit").addEventListener("click", async function(){
     await loadRooms();
     await openRoom(room, "none");
   } catch (err) {
-    errBox.textContent = "Couldn't create the room: " + friendlyError(err);
+    errBox.textContent = tr("couldntCreateRoom") + friendlyError(err);
     errBox.classList.remove("hidden");
   } finally {
     btn.disabled = false;
-    btn.textContent = "Create room";
+    btn.textContent = tr("createRoomBtn");
   }
 });
 
@@ -3270,12 +3903,12 @@ async function loadPeople(){
   showView("peopleView");
   var list = $("peopleList");
   list.innerHTML = "";
-  list.appendChild(el("div", "loading-screen", "Loading everyone…"));
+  list.appendChild(el("div", "loading-screen", tr("loadingEveryone")));
   var profs = await sb.from("profiles").select("id, display_name, is_bot, is_owner, is_rejected, avatar_url, username").order("display_name");
   list.innerHTML = "";
   if (profs.error) {
     var e = el("div", "empty");
-    e.appendChild(document.createTextNode("Couldn't load members. " + friendlyError(profs.error)));
+    e.appendChild(document.createTextNode(tr("couldntLoadMembers") + friendlyError(profs.error)));
     list.appendChild(e);
     return;
   }
@@ -3309,8 +3942,8 @@ async function loadPeople(){
       var n = counts[p.id] || 0;
       row.appendChild(personRowMeta(
         p,
-        p.is_rejected ? "Rejected — this account will be removed"
-          : (n === 0 ? "Not in any room yet" : ("In " + n + (n === 1 ? " room" : " rooms") + " — tap to change")),
+        p.is_rejected ? tr("rejectedSub")
+          : (n === 0 ? tr("notInAnyRoomSub") : (LANG === "bn" ? tf("inRoomBn", { n: n }) : (n === 1 ? tr("inRoomOne") : tf("inRoomMany", { n: n })))),
         n === 0 && !p.is_rejected
       ));
       (function(person){
@@ -3324,23 +3957,23 @@ async function loadPeople(){
         // the button for 4 seconds, the second one does it.
         if (!person.is_owner && !person.is_bot && !person.is_rejected
             && !(me && person.id === me.id)) {
-          var rb = el("button", "row-btn danger", "Reject");
+          var rb = el("button", "row-btn danger", tr("rejectBtn"));
           rb.type = "button";
           var armTimer = null;
           rb.addEventListener("click", function(ev){
             ev.stopPropagation();
             if (!rb.classList.contains("armed")) {
               rb.classList.add("armed");
-              rb.textContent = "Tap again to reject " + person.display_name;
+              rb.textContent = tf("rejectArm", { name: person.display_name });
               armTimer = setTimeout(function(){
                 rb.classList.remove("armed");
-                rb.textContent = "Reject";
+                rb.textContent = tr("rejectBtn");
               }, 4000);
               return;
             }
             if (armTimer) { clearTimeout(armTimer); armTimer = null; }
             rb.disabled = true;
-            rb.textContent = "Rejecting…";
+            rb.textContent = tr("rejectingBtn");
             rejectPerson(person);
           });
           row.appendChild(rb);
@@ -3349,8 +3982,8 @@ async function loadPeople(){
       list.appendChild(row);
     });
   }
-  renderGroup("Not in any room yet", noRoom, true);
-  renderGroup("In rooms", inRooms, false);
+  renderGroup(tr("groupNoRoom"), noRoom, true);
+  renderGroup(tr("groupInRooms"), inRooms, false);
   // Everyone on screen has now been seen: remember them all
   // and clear the Members-button dot. (The row dots above were
   // rendered from the pre-visit snapshot, so they stay lit for
@@ -3360,7 +3993,7 @@ async function loadPeople(){
   if (pd) pd.classList.add("hidden");
   if (!people.length) {
     var empty = el("div", "empty");
-    empty.appendChild(document.createTextNode("Nobody has signed up yet. Share the app link — people who sign up will appear here."));
+    empty.appendChild(document.createTextNode(tr("nobodyYet")));
     list.appendChild(empty);
   }
 }
@@ -3377,14 +4010,14 @@ async function rejectPerson(person){
     .update({ is_rejected: true })
     .eq("id", person.id);
   if (up.error) {
-    alert("Couldn't reject " + person.display_name + ": " + friendlyError(up.error));
+    alert(tf("couldntReject", { name: person.display_name }) + friendlyError(up.error));
     await loadPeople();
     return;
   }
   var del = await sb.from("memberships").delete().eq("user_id", person.id);
   if (del.error) {
-    alert(person.display_name + " is rejected, but removing them from their rooms failed: "
-      + friendlyError(del.error) + " — they stay locked out either way.");
+    alert(tf("rejectRoomFailA", { name: person.display_name })
+      + friendlyError(del.error) + tr("rejectRoomFailB"));
   }
   await loadPeople();
 }
@@ -3405,7 +4038,7 @@ async function openAssignSheet(person){
   $("assignUsernameNote").classList.add("hidden");
   var list = $("assignRoomList");
   list.innerHTML = "";
-  list.appendChild(el("div", "hint", "Loading…"));
+  list.appendChild(el("div", "hint", tr("loadingWord")));
   openSheetEl("assignWrap");
   var res = await sb.from("memberships").select("room_id").eq("user_id", person.id);
   if (!res.error && res.data) {
@@ -3415,7 +4048,7 @@ async function openAssignSheet(person){
   var rooms = Object.values(myRooms);
   rooms.sort(function(a, b){ return a.name.localeCompare(b.name); });
   if (!rooms.length) {
-    list.appendChild(el("div", "hint", "There are no rooms yet. Create one first."));
+    list.appendChild(el("div", "hint", tr("noRoomsYetAssign")));
     return;
   }
   rooms.forEach(function(r){
@@ -3439,7 +4072,7 @@ async function openAssignSheet(person){
       nm.appendChild(lock);
     }
     meta.appendChild(nm);
-    meta.appendChild(el("div", "mrole", r.is_private ? "Private room" : "Room"));
+    meta.appendChild(el("div", "mrole", r.is_private ? tr("privateRoom") : tr("roomWord")));
     row.appendChild(meta);
     list.appendChild(row);
   });
@@ -3460,13 +4093,13 @@ $("assignSaveUsername").addEventListener("click", async function(){
   noteBox.classList.add("hidden");
   var raw = $("assignUsername").value.trim().replace(/^@+/, "").toLowerCase();
   if (!/^[a-z0-9_.]{3,20}$/.test(raw)) {
-    errBox.textContent = "Usernames are 3–20 characters: lowercase letters, numbers, dots and underscores only.";
+    errBox.textContent = tr("usernameRules");
     errBox.classList.remove("hidden");
     return;
   }
   var btn = $("assignSaveUsername");
   btn.disabled = true;
-  btn.textContent = "Saving…";
+  btn.textContent = tr("savingBtn");
   try {
     var res = await sb.from("profiles").update({ username: raw }).eq("id", assignPerson.id);
     if (res.error) throw res.error;
@@ -3474,19 +4107,19 @@ $("assignSaveUsername").addEventListener("click", async function(){
     if (roomMembers[assignPerson.id]) roomMembers[assignPerson.id].username = raw;
     if (myProfile && assignPerson.id === myProfile.id) myProfile.username = raw;
     $("assignUsername").value = "@" + raw;
-    noteBox.textContent = "Username saved: @" + raw + " — they can now be mentioned with it in chat.";
+    noteBox.textContent = tf("usernameSaved", { u: raw });
     noteBox.classList.remove("hidden");
   } catch (err) {
     var m = (err && err.message) ? err.message : String(err || "");
     if ((err && err.code === "23505") || /duplicate key|unique constraint|already exists/i.test(m)) {
-      errBox.textContent = "That username is taken — please pick another.";
+      errBox.textContent = tr("usernameTaken");
     } else {
-      errBox.textContent = "Couldn't save the username: " + friendlyError(err);
+      errBox.textContent = tr("couldntSaveUsername") + friendlyError(err);
     }
     errBox.classList.remove("hidden");
   } finally {
     btn.disabled = false;
-    btn.textContent = "Save username";
+    btn.textContent = tr("saveUsername");
   }
 });
 $("assignSave").addEventListener("click", async function(){
@@ -3500,7 +4133,7 @@ $("assignSave").addEventListener("click", async function(){
   var toRemove = Object.keys(assignCurrent).filter(function(id){ return !wanted[id]; });
   var btn = $("assignSave");
   btn.disabled = true;
-  btn.textContent = "Saving…";
+  btn.textContent = tr("savingBtn");
   try {
     if (toAdd.length) {
       var role = (me && assignPerson.id === me.id) ? "admin" : "member";
@@ -3516,11 +4149,11 @@ $("assignSave").addEventListener("click", async function(){
     navCloseSheet("assignWrap");
     await loadPeople();
   } catch (err) {
-    errBox.textContent = "Couldn't save: " + friendlyError(err);
+    errBox.textContent = tr("couldntSave") + friendlyError(err);
     errBox.classList.remove("hidden");
   } finally {
     btn.disabled = false;
-    btn.textContent = "Save";
+    btn.textContent = tr("save");
   }
 });
 
@@ -3528,17 +4161,17 @@ $("assignSave").addEventListener("click", async function(){
 async function openAddMembers(){
   var list = $("addMemberList");
   list.innerHTML = "";
-  list.appendChild(el("div", "hint", "Loading…"));
+  list.appendChild(el("div", "hint", tr("loadingWord")));
   openSheetEl("addMembersWrap");
   var res = await sb.from("profiles").select("id, display_name, is_bot, is_rejected, avatar_url, username").order("display_name");
   list.innerHTML = "";
   if (res.error) {
-    list.appendChild(el("div", "hint", "Couldn't load the member list. " + friendlyError(res.error)));
+    list.appendChild(el("div", "hint", tr("couldntLoadList") + friendlyError(res.error)));
     return;
   }
   var candidates = (res.data || []).filter(function(p){ return !roomMembers[p.id] && !p.is_rejected; });
   if (!candidates.length) {
-    list.appendChild(el("div", "hint", "Everyone who has signed up is already in this room."));
+    list.appendChild(el("div", "hint", tr("everyoneAlready")));
     return;
   }
   candidates.forEach(function(p){
@@ -3552,19 +4185,19 @@ async function openAddMembers(){
     if (p.is_bot) nm.appendChild(el("span", "ai-badge", "AI"));
     meta.appendChild(nm);
     if (p.username) meta.appendChild(el("div", "uname", "@" + p.username));
-    meta.appendChild(el("div", "mrole", p.is_bot ? "Assistant" : "Member"));
+    meta.appendChild(el("div", "mrole", p.is_bot ? tr("roleAssistant") : tr("roleMember")));
     row.appendChild(meta);
-    var add = el("button", "row-btn", "Add");
+    var add = el("button", "row-btn", tr("addBtn"));
     add.type = "button";
     (function(person, btn){
       add.addEventListener("click", async function(){
         btn.disabled = true;
-        btn.textContent = "Adding…";
+        btn.textContent = tr("addingBtn");
         var ins = await sb.from("memberships").insert({ room_id: currentRoom.id, user_id: person.id, role: "member" });
         if (ins.error) {
-          alert("Couldn't add: " + friendlyError(ins.error));
+          alert(tr("couldntAdd") + friendlyError(ins.error));
           btn.disabled = false;
-          btn.textContent = "Add";
+          btn.textContent = tr("addBtn");
           return;
         }
         await loadMembers(currentRoom.id);
@@ -3599,7 +4232,7 @@ function openShareSheet(m){
   var targets = shareTargets();
   targets.sort(function(a, b){ return a.name.localeCompare(b.name); });
   if (!targets.length) {
-    list.appendChild(el("div", "hint", "You're not in any other room you can share this to."));
+    list.appendChild(el("div", "hint", tr("shareNone")));
   }
   targets.forEach(function(r){
     var row = el("button", "target-row");
@@ -3656,9 +4289,9 @@ async function doShare(targetRoom, btn){
   if (!m) return;
   var origHTML = btn.innerHTML;
   btn.disabled = true;
-  btn.textContent = "Sharing…";
+  btn.textContent = tr("sharingBtn");
   try {
-    var label = "↪ Forwarded from " + (currentRoom ? currentRoom.name : "another room");
+    var label = currentRoom ? tf("forwardedFrom", { name: currentRoom.name }) : tr("forwardedFromOther");
     var body = m.body ? label + "\n" + m.body : label;
     var payload = { room_id: targetRoom.id, sender_id: me.id, body: body };
     if (m.attachment_path) {
@@ -3669,11 +4302,11 @@ async function doShare(targetRoom, btn){
     if (res.error) throw res.error;
     shareSource = null;
     navCloseSheet("shareWrap");
-    alert("Shared to " + targetRoom.name + ".");
+    alert(tf("sharedTo", { name: targetRoom.name }));
   } catch (err) {
     btn.disabled = false;
     btn.innerHTML = origHTML;
-    alert("Couldn't share: " + friendlyError(err));
+    alert(tr("couldntShare") + friendlyError(err));
   }
 }
 
@@ -3687,6 +4320,7 @@ async function doShare(targetRoom, btn){
    empty room list either. No artificial delays anywhere: the
    splash lasts exactly as long as the session check takes. */
 (async function boot(){
+  applyLang(currentLang());
   if (!sb) {
     showView("authView");
     $("setupNotice").classList.remove("hidden");
