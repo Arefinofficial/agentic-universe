@@ -828,6 +828,148 @@ try {
   }
   .react-emoji:active{transform:scale(.92)}
   .react-emoji.mine{border-color:var(--accent)}
+
+  /* ==========================================================
+     v1.9 — Phase A parity with native (2026-12-15 list):
+     Discord-style bottom nav (point 8), one spring animation
+     language everywhere (point 11), Messenger typing bubble
+     (point 2), tightened message units (point 7), slim glossy
+     pinned capsule (point 9). The web shell is a centred
+     560px column on every screen size (no desktop sidebar),
+     so the same bottom bar serves phone and desktop alike.
+     Nav colours are dark/white in every theme: the active
+     pill is --text on --bg ink, inactive balls are surface;
+     in Mono that is white-on-black, in Light black-on-white,
+     and the other six themes keep working untouched.
+     ========================================================== */
+  #roomsView, #peopleView{padding-bottom:calc(86px + var(--safe-b))}
+  .bottom-nav{
+    position:fixed;left:50%;transform:translateX(-50%);
+    bottom:calc(10px + var(--safe-b));z-index:45;
+    width:min(540px,calc(100% - 20px));
+    display:flex;align-items:center;gap:8px;padding:7px;
+    background:color-mix(in srgb, var(--bg-soft) 88%, transparent);
+    -webkit-backdrop-filter:blur(16px) saturate(1.4);backdrop-filter:blur(16px) saturate(1.4);
+    border:1px solid var(--line);border-radius:999px;
+    box-shadow:0 16px 40px rgba(0,0,0,.38), inset 0 1px 0 color-mix(in srgb, var(--text) 8%, transparent);
+    animation:navIn .45s var(--spring-soft) both;
+  }
+  @keyframes navIn{0%{opacity:0;transform:translate(-50%,22px) scale(.96)}60%{opacity:1;transform:translate(-50%,-2px) scale(1.005)}100%{opacity:1;transform:translate(-50%,0) scale(1)}}
+  .bottom-nav.hidden{display:none}
+  .bn-item{
+    position:relative;flex:none;width:52px;height:52px;border-radius:999px;
+    display:flex;align-items:center;justify-content:center;gap:8px;
+    background:var(--surface-2);color:var(--muted);overflow:hidden;
+    transition:width .42s var(--spring), background .25s, color .25s, transform .18s var(--spring-soft);
+  }
+  .bn-item:active{transform:scale(.93)}
+  .bn-item .bn-ic{flex:none;width:24px;height:24px;display:grid;place-items:center}
+  .bn-item .bn-ic svg{width:23px;height:23px}
+  .bn-item .bn-ic img{width:26px;height:26px;border-radius:50%;object-fit:cover;display:block}
+  .bn-item .bn-label{
+    font-size:14.5px;font-weight:700;white-space:nowrap;max-width:0;opacity:0;
+    transform:translateX(-6px);
+    transition:max-width .42s var(--spring), opacity .22s, transform .42s var(--spring);
+  }
+  .bn-item.active{
+    flex:1 1 auto;width:auto;background:var(--text);color:var(--bg);
+    box-shadow:0 8px 22px rgba(0,0,0,.30);
+  }
+  .bn-item.active .bn-label{max-width:140px;opacity:1;transform:none}
+  .bn-plus{background:var(--text);color:var(--bg)}
+  .bn-item .member-dot{top:7px;right:7px}
+  .bn-item.active .member-dot{border:2px solid var(--text)}
+
+  /* Profile sheet (Profile tab) */
+  .profile-head{display:flex;flex-direction:column;align-items:center;text-align:center;margin:4px 0 14px}
+  .profile-head .avatar{width:76px;height:76px;border-radius:50%;font-size:28px}
+  .profile-head .p-name{font-size:19px;font-weight:800;margin-top:10px}
+  .profile-head .p-user{color:var(--muted);font-size:13.5px;margin-top:2px}
+  .profile-row{
+    display:flex;align-items:center;gap:11px;width:100%;text-align:left;
+    background:var(--surface);border:1px solid var(--line);border-radius:14px;
+    padding:12px 13px;margin-bottom:8px;font-weight:700;font-size:14.5px;
+    transition:transform .18s var(--spring-soft), border-color .18s;
+  }
+  .profile-row:active{transform:scale(.98)}
+  .profile-row .tm-icon{width:19px;height:19px;flex:none;display:grid;place-items:center;color:var(--muted)}
+  .profile-row .tm-icon svg{width:19px;height:19px}
+  .profile-row.danger{color:var(--danger)}
+  .profile-row.danger .tm-icon{color:var(--danger)}
+
+  /* Typing indicator — Messenger style: avatar + wavy dots */
+  #typingRow{flex:none;display:flex;flex-direction:column;gap:4px;padding:2px 12px 6px}
+  #typingRow.hidden{display:none}
+  .typing-line{display:flex;align-items:flex-end;gap:7px;animation:msgIn .34s var(--spring-soft) both}
+  .typing-line .avatar{width:24px;height:24px;border-radius:50%;font-size:10px}
+  .typing-bubble{
+    display:flex;align-items:center;gap:4px;height:34px;padding:0 13px;
+    background:var(--surface);border:1px solid var(--line);
+    border-radius:17px;border-bottom-left-radius:7px;color:var(--muted);
+  }
+  .typing-bubble i{
+    width:7px;height:7px;border-radius:50%;background:var(--muted);flex:none;
+    animation:typingWave 1.15s ease-in-out infinite;
+  }
+  .typing-bubble i:nth-child(2){animation-delay:.14s}
+  .typing-bubble i:nth-child(3){animation-delay:.28s}
+  .typing-bubble .tb-mic{width:16px;height:16px;display:grid;place-items:center;color:var(--accent);margin-right:2px}
+  .typing-bubble .tb-mic svg{width:16px;height:16px}
+  @keyframes typingWave{0%,55%,100%{transform:translateY(0);opacity:.45}28%{transform:translateY(-5px);opacity:1}}
+
+  /* Pinned capsule — slim, transparent, glossy, READABLE:
+     the text itself is never faded (the old blank/hazy look
+     came from translucency applied to the whole capsule);
+     only the backdrop is translucent, with blur + a top
+     gloss line, and the words sit at full strength. */
+  .pin-capsule{
+    flex:none;display:flex;align-items:center;gap:9px;text-align:left;
+    margin:8px 12px 0;padding:7px 13px;border-radius:999px;
+    background:linear-gradient(180deg,
+      color-mix(in srgb, var(--surface-2) 62%, transparent),
+      color-mix(in srgb, var(--surface) 52%, transparent));
+    -webkit-backdrop-filter:blur(14px) saturate(1.5);backdrop-filter:blur(14px) saturate(1.5);
+    border:1px solid color-mix(in srgb, var(--text) 16%, var(--line));
+    box-shadow:0 8px 24px rgba(0,0,0,.22), inset 0 1px 0 color-mix(in srgb, var(--text) 22%, transparent);
+    color:var(--text);opacity:1;
+    animation:popIn .34s var(--spring-soft) both;
+    transition:transform .18s var(--spring-soft);
+  }
+  .pin-capsule:active{transform:scale(.985)}
+  .pin-capsule.hidden{display:none}
+  .pin-capsule .pin-ic{flex:none;width:16px;height:16px;display:grid;place-items:center;color:var(--accent)}
+  .pin-capsule .pin-ic svg{width:16px;height:16px}
+  .pin-capsule .pin-meta{flex:1;min-width:0;display:flex;align-items:baseline;gap:7px}
+  .pin-capsule .pin-word{flex:none;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+  .pin-capsule .pin-txt{flex:1;min-width:0;font-size:13px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pin-capsule .pin-count{flex:none;font-size:11px;font-weight:800;color:var(--muted);background:var(--surface-2);border:1px solid var(--line);border-radius:999px;padding:1px 7px}
+
+  /* Point 7 — handle / quote / bubble read as ONE unit:
+     near-zero gaps inside a message, one small gap only
+     where a new sender's block begins. */
+  #messages{gap:0}
+  .msg{margin-top:2px}
+  .msg.group-start{margin-top:11px}
+  .msg:first-child{margin-top:0}
+  .msg .sender{margin:0 4px 1px}
+  .msg .time{margin:1px 5px 0}
+  .share-btn{margin:0 2px 0;padding:2px 7px}
+  .msg-quote{margin:1px 8px -5px}
+
+  /* Point 11 — one animation language: every entrance is
+     the same spring settle, every press the same soft
+     squash; no mixed easings left in the chrome. */
+  .view{animation:fadeUp .38s var(--spring-soft) both}
+  .fade-in{animation:fadeUp .38s var(--spring-soft) both}
+  .room-card,.person-row{animation:popIn .38s var(--spring-soft) both}
+  .mention-menu,.attach-chip,.reply-bar,.new-msg-pill,.scroll-down-btn{animation:popIn .3s var(--spring-soft) both}
+  .btn,.icon-btn,.tool-btn,.send-btn,.row-btn,.target-row,.theme-row,.react-chip,.react-emoji,.ap-tile,.top-menu-item{
+    transition:transform .18s var(--spring-soft), background .18s, color .18s, border-color .18s, opacity .18s;
+  }
+  #connBanner.show{animation:popIn .3s var(--spring-soft) both}
+  @media (prefers-reduced-motion: reduce){
+    *,*::before,*::after{animation-duration:.01ms !important;transition-duration:.01ms !important}
+  }
 </style>
 </head>
 <body>
@@ -944,7 +1086,13 @@ try {
     <input id="chatSearchInput" type="text" placeholder="Search messages…" data-i18n-ph="searchMessages" autocomplete="off">
     <div id="chatSearchResults" class="search-results hidden"></div>
   </div>
+  <button id="pinCapsule" class="pin-capsule hidden" type="button">
+    <span class="pin-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5"/><path d="M9 3h6l1 7 3 3H5l3-3z"/></svg></span>
+    <span class="pin-meta"><span class="pin-word" data-i18n="pinnedWord">Pinned</span><span class="pin-txt" id="pinText"></span></span>
+    <span class="pin-count hidden" id="pinCount"></span>
+  </button>
   <div id="messages"></div>
+  <div id="typingRow" class="hidden" aria-live="polite"></div>
   <button id="newMsgPill" class="new-msg-pill hidden" type="button">↓ 1 new message</button>
   <button id="scrollDownBtn" class="scroll-down-btn hidden" type="button" aria-label="Go to the latest messages"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></button>
   <div id="attachChip" class="attach-chip hidden">
@@ -1009,6 +1157,50 @@ try {
   </div>
   <input type="file" id="fileInput" class="hidden">
 </section>
+
+
+<!-- ===================== BOTTOM NAV (v1.9, point 8) =====================
+     Discord-mobile language from the reference video: inactive
+     tabs are round balls (icon only), the active tab springs
+     open into a pill (icon + label). The + ball is owner-only
+     group creation. Shown on the Chats/Members tabs only —
+     inside a room the composer owns the bottom edge. -->
+<nav id="bottomNav" class="bottom-nav hidden" aria-label="Main">
+  <button class="bn-item active" id="bnChats" type="button" aria-label="Chats">
+    <span class="bn-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg></span>
+    <span class="bn-label" data-i18n="navChats">Chats</span>
+  </button>
+  <button class="bn-item" id="bnMembers" type="button" aria-label="Members">
+    <span class="bn-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
+    <span class="bn-label" data-i18n="menuMembers">Members</span>
+    <span class="member-dot hidden" id="bnPeopleDot"></span>
+  </button>
+  <button class="bn-item" id="bnProfile" type="button" aria-label="Profile">
+    <span class="bn-ic" id="bnProfileIcon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a8 8 0 0 1 16 0v1"/></svg></span>
+    <span class="bn-label" data-i18n="navProfile">Profile</span>
+  </button>
+  <button class="bn-item bn-plus hidden" id="bnPlus" type="button" aria-label="New room">
+    <span class="bn-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></span>
+  </button>
+</nav>
+
+<!-- ===================== PROFILE (v1.9) ===================== -->
+<div id="profileWrap" class="sheet-wrap">
+  <div class="scrim"></div>
+  <div class="sheet">
+    <div class="profile-head">
+      <div id="profileAvatar"></div>
+      <div class="p-name" id="profileName"></div>
+      <div class="p-user" id="profileUser"></div>
+    </div>
+    <button class="profile-row hidden" id="profileIconBtn" type="button"><span class="tm-icon" id="profileIconIc"></span><span data-i18n="menuMyIcon">My profile icon</span></button>
+    <button class="profile-row" id="profileThemeBtn" type="button"><span class="tm-icon" id="profileThemeIc"></span><span data-i18n="menuTheme">Theme</span></button>
+    <button class="profile-row" id="profileLangBtn" type="button"><span class="tm-icon" id="profileLangIc"></span><span data-i18n="menuLanguage">Language</span></button>
+    <button class="profile-row danger" id="profileSignOutBtn" type="button"><span class="tm-icon" id="profileSignOutIc"></span><span data-i18n="menuSignOut">Sign out</span></button>
+    <div class="version-label" id="versionLabelProfile"></div>
+    <div class="dev-credit">Developed by Arefin Rahman · AREFIN CO.</div>
+  </div>
+</div>
 
 <!-- ===================== TOP-CORNER MENU (v1.6) ===================== -->
 <div id="topMenuScrim" class="top-menu-scrim hidden"></div>
@@ -1120,6 +1312,7 @@ try {
     <h3 data-i18n="reactTitle">React</h3>
     <p class="hint" data-i18n="reactHint">Tap an emoji to react — tap it again to take it back.</p>
     <div id="reactGrid" class="react-grid"></div>
+    <button class="btn btn-ghost" id="reactPinBtn" type="button" style="margin-bottom:9px">Pin message</button>
     <button class="btn btn-ghost" id="reactCancel" type="button" data-i18n="cancel">Cancel</button>
   </div>
 </div>
@@ -1160,7 +1353,7 @@ const APP_NAME = "Arefin's Agentic Universe";
    the first number moves only for a ground-up rewrite. Keep
    this in step with the CACHE_NAME in sw.js and the version
    history in README.md. */
-const APP_VERSION = "1.8.0";
+const APP_VERSION = "1.9.0";
 
 /* ============================================================
    LANGUAGE (v1.8) — English / Bangla for the WHOLE interface.
@@ -1194,6 +1387,14 @@ en: {
   newRoom: "New room",
   menuSearchRooms: "Search rooms",
   menuMembers: "Members",
+  navChats: "Chats",
+  navProfile: "Profile",
+  membersSubMember: "Everyone who shares a room with you",
+  pinnedWord: "Pinned",
+  pinBtn: "Pin message",
+  unpinBtn: "Unpin message",
+  isTyping: "{name} is typing",
+  isRecordingVoice: "{name} is recording a voice message",
   menuTheme: "Theme",
   menuLanguage: "Language",
   menuMyIcon: "My profile icon",
@@ -1359,6 +1560,14 @@ bn: {
   newRoom: "নতুন রুম",
   menuSearchRooms: "রুম খুঁজুন",
   menuMembers: "সদস্যরা",
+  navChats: "চ্যাট",
+  navProfile: "প্রোফাইল",
+  membersSubMember: "যারা আপনার সাথে কোনো রুমে আছে সবাই",
+  pinnedWord: "পিন করা",
+  pinBtn: "মেসেজ পিন করুন",
+  unpinBtn: "পিন তুলুন",
+  isTyping: "{name} লিখছে",
+  isRecordingVoice: "{name} ভয়েস মেসেজ রেকর্ড করছে",
   menuTheme: "থিম",
   menuLanguage: "ভাষা",
   menuMyIcon: "আমার প্রোফাইল আইকন",
@@ -1728,6 +1937,7 @@ var resubTimer = null;       // pending reconnect retry, if any
 var seenIds = new Set();     // message ids already rendered in open room
 var roomLatestId = 0;        // highest message id seen in the open room
 var lastDayLabel = null;
+var lastMsgSenderId = null;   // v1.9: sender-block grouping for tight spacing
 var pendingFile = null;      // { file: File, isVoice: bool } chosen, not yet sent
 var uploading = false;       // an attachment upload is in flight
 var voiceAudio = null;       // the one voice message currently playing (if any)
@@ -1753,6 +1963,7 @@ function el(tag, cls, text){
 }
 function showView(id){
   ["splashView","authView","roomsView","chatView","peopleView"].forEach(function(v){ $(v).classList.toggle("hidden", v !== id); });
+  if (typeof updateBottomNav === "function") updateBottomNav(id);
 }
 function showBanner(on){ $("connBanner").classList.toggle("show", !!on); }
 /* Empty-state illustration: a Lucide line icon, not an emoji. */
@@ -1870,6 +2081,7 @@ function navBack(){
 function closeSheetEl(id){
   var w = $(id);
   if (w) w.classList.remove("show");
+  if (id === "profileWrap" && typeof updateBottomNav === "function") updateBottomNav();
 }
 function openSheetEl(id){
   var w = $(id);
@@ -2137,7 +2349,10 @@ async function afterSignIn(session){
    this is presentation, not the security boundary. */
 function updateOwnerUI(){
   var isOwner = !!(myProfile && myProfile.is_owner);
-  $("ownerBar").classList.toggle("hidden", !isOwner);
+  // v1.9: group creation moved to the bottom-nav + ball
+  // (owner-only); the old full-width New room bar retires.
+  $("ownerBar").classList.add("hidden");
+  if (typeof updateBottomNav === "function") updateBottomNav();
   $("roomsTitle").classList.toggle("owner-tappable", isOwner);
   if (isOwner) refreshMyIconBtn();
 }
@@ -2200,6 +2415,7 @@ $("iconInput").addEventListener("change", async function(){
     if (roomMembers[myProfile.id]) roomMembers[myProfile.id].avatar_url = url;
     renderIconPreview();
     refreshMyIconBtn();
+    if (typeof refreshNavProfileIcon === "function") refreshNavProfileIcon();
     noteBox.textContent = tr("iconUpdated");
     noteBox.classList.remove("hidden");
   } catch (err) {
@@ -2339,6 +2555,8 @@ async function refreshMemberDot(){
       return p.id !== me.id && seen.indexOf(p.id) === -1;
     });
     dot.classList.toggle("hidden", !unseen);
+    var bpd2 = $("bnPeopleDot");
+    if (bpd2) bpd2.classList.toggle("hidden", !unseen);
   } catch (e) {}
 }
 
@@ -2415,6 +2633,9 @@ async function openRoom(room, navMode){
   seenIds = new Set();
   roomLatestId = 0;
   lastDayLabel = null;
+  lastMsgSenderId = null;
+  clearTypingUsers();
+  pinnedMsgIds = []; pinCycleIdx = 0; renderPinCapsule();
   msgById = {};
   msgEls = {};
   reactionsCache = {};
@@ -2568,14 +2789,20 @@ function appendMessage(m, batch){
 
   var box = $("messages");
   var day = fmtDay(m.created_at);
+  var newDay = false;
   if (day !== lastDayLabel) {
     lastDayLabel = day;
+    newDay = true;
     box.appendChild(el("div", "day-sep", day));
   }
   var mine = me && m.sender_id === me.id;
+  // v1.9 point 7: a new sender (or a new day) starts a block
+  // with the one small gap; same-sender follow-ups sit tight.
+  var groupStart = newDay || lastMsgSenderId !== m.sender_id;
+  lastMsgSenderId = m.sender_id;
   var prof = profileOf(m.sender_id);
 
-  var wrap = el("div", "msg " + (mine ? "mine" : "theirs"));
+  var wrap = el("div", "msg " + (mine ? "mine" : "theirs") + (groupStart ? " group-start" : ""));
   if (!mine) {
     var s = el("div", "sender");
     s.appendChild(personAvatarEl(prof, "chat-avatar"));
@@ -2622,6 +2849,7 @@ function appendMessage(m, batch){
   msgEls[m.id] = wrap;
   if (reactionsCache[m.id]) renderReactions(m.id);
   if (!batch) {
+    if (!mine) clearTypingUser(m.sender_id);
     // Follow a new arrival only when the reader is already at
     // the bottom (or it's their own send). Someone scrolled up
     // into history is never yanked back down.
@@ -2891,6 +3119,7 @@ async function toggleReaction(msgId, emoji){
 }
 function openReactionPicker(m){
   reactTarget = m;
+  $("reactPinBtn").textContent = tr(pinnedMsgIds.indexOf(m.id) !== -1 ? "unpinBtn" : "pinBtn");
   var grid = $("reactGrid");
   grid.innerHTML = "";
   var rows = reactionsCache[m.id] || [];
@@ -2910,6 +3139,11 @@ function openReactionPicker(m){
   openSheetEl("reactWrap");
 }
 $("reactCancel").addEventListener("click", function(){ navCloseSheet("reactWrap"); });
+$("reactPinBtn").addEventListener("click", function(){
+  var target = reactTarget;
+  navCloseSheet("reactWrap");
+  if (target) togglePin(target);
+});
 
 /* ---------- Attachments: rendering ----------
    Files live in the private "attachments" storage bucket, so the
@@ -2932,6 +3166,7 @@ function buildAttachment(m){
     var img = el("img", "att-img");
     img.alt = m.file_name || "Image";
     img.loading = "lazy";
+    img.addEventListener("load", function(){ if (pinnedToBottom) scrollToBottom(); });
     link.appendChild(img);
     signedUrlFor(m, false).then(function(url){
       if (url) { img.src = url; link.href = url; }
@@ -3045,6 +3280,14 @@ function scrollToBottom(){
   var box = $("messages");
   box.scrollTop = box.scrollHeight;
   pinnedToBottom = true;
+  hideNewMsgPill();
+  updateScrollDownBtn();
+  // v1.9 point 10: one more pin after layout settles (image
+  // sizes, typing row, keyboard geometry) so the newest
+  // message truly rests above the composer.
+  requestAnimationFrame(function(){
+    if (pinnedToBottom) box.scrollTop = box.scrollHeight;
+  });
 }
 $("messages").addEventListener("scroll", function(){
   var box = $("messages");
@@ -3206,6 +3449,7 @@ async function jumpToMessage(targetId){
   msgById = {};
   msgEls = {};
   lastDayLabel = "";
+  lastMsgSenderId = null;
   rows.forEach(function(m){ appendMessage(m, true); });
   loadReactionsFor(rows.map(function(m){ return m.id; }));
   flashMessage(targetId);
@@ -3222,10 +3466,15 @@ function subscribe(roomId){
   unsubscribe();
   if (!sb) return;
   subscribedRoomId = roomId;
+  subscribeTyping(roomId);
+  loadPins(roomId);
   channel = sb.channel("room-" + roomId)
     .on("postgres_changes",
       { event: "INSERT", schema: "public", table: "messages", filter: "room_id=eq." + roomId },
       function(payload){ appendMessage(payload.new, false); })
+    .on("postgres_changes",
+      { event: "*", schema: "public", table: "message_pins", filter: "room_id=eq." + roomId },
+      function(){ if (currentRoom && currentRoom.id === roomId) loadPins(roomId); })
     .on("postgres_changes",
       { event: "*", schema: "public", table: "reactions" },
       function(payload){
@@ -3253,6 +3502,7 @@ function subscribe(roomId){
     });
 }
 function unsubscribe(){
+  unsubscribeTyping();
   if (channel && sb) { sb.removeChannel(channel); }
   channel = null;
   subscribedRoomId = null;
@@ -3278,6 +3528,7 @@ var msgInput = $("msgInput");
 msgInput.addEventListener("input", function(){
   msgInput.style.height = "auto";
   msgInput.style.height = Math.min(msgInput.scrollHeight + 2, 120) + "px";
+  if (msgInput.value.trim()) notifyTypingWeb("typing");
 });
 /* Keyboard opening/closing: re-pin the shell (see fitApp).
    The ~300 ms re-run catches the settled geometry in WebViews
@@ -3582,6 +3833,9 @@ async function startRecording(){
   recorder.addEventListener("stop", onRecStop);
   recSendWanted = false;
   recorder.start();
+  notifyTypingWeb("voice");
+  if (voiceTypingTimer) clearInterval(voiceTypingTimer);
+  voiceTypingTimer = setInterval(function(){ notifyTypingWeb("voice"); }, 2500);
   recStartedAt = Date.now();
   $("recTime").textContent = "0:00";
   $("composer").classList.add("hidden");
@@ -3599,6 +3853,7 @@ function finishRecording(sendIt){
 }
 
 function onRecStop(){
+  if (voiceTypingTimer) { clearInterval(voiceTypingTimer); voiceTypingTimer = null; }
   if (recTimer) { clearInterval(recTimer); recTimer = null; }
   if (recStream) { recStream.getTracks().forEach(function(t){ t.stop(); }); recStream = null; }
   recorder = null;
@@ -3684,6 +3939,7 @@ function startDictation(lang){
 }
 
 function stopDictation(){
+  if (voiceTypingTimer) { clearInterval(voiceTypingTimer); voiceTypingTimer = null; }
   if (!dictating) return;
   dictating = false;
   $("dictateBtn").classList.remove("active");
@@ -3698,6 +3954,9 @@ $("dictateBtn").addEventListener("click", function(){
   dictFinal = "";
   dictating = true;
   $("dictateBtn").classList.add("active");
+  notifyTypingWeb("voice");
+  if (voiceTypingTimer) clearInterval(voiceTypingTimer);
+  voiceTypingTimer = setInterval(function(){ notifyTypingWeb("voice"); }, 2500);
   startDictation(dictLang);
   msgInput.focus();
 });
@@ -3800,7 +4059,7 @@ function wireSheet(wrapId){
   var scrim = w.querySelector(".scrim");
   if (scrim) scrim.addEventListener("click", function(){ navCloseSheet(wrapId); });
 }
-["createRoomWrap","shareWrap","assignWrap","addMembersWrap","iconWrap","reactWrap","themeWrap","langWrap"].forEach(wireSheet);
+["createRoomWrap","shareWrap","assignWrap","addMembersWrap","iconWrap","reactWrap","themeWrap","langWrap","profileWrap"].forEach(wireSheet);
 
 function personRowMeta(p, subText, subHot){
   var meta = el("div", "meta");
@@ -3926,6 +4185,9 @@ $("createRoomSubmit").addEventListener("click", async function(){
    new sign-ups are impossible to miss. */
 async function loadPeople(){
   showView("peopleView");
+  var iAmOwnerP = !!(myProfile && myProfile.is_owner);
+  var subEl = document.querySelector("#peopleView .topbar .sub");
+  if (subEl) subEl.textContent = tr(iAmOwnerP ? "membersSub" : "membersSubMember");
   var list = $("peopleList");
   list.innerHTML = "";
   list.appendChild(el("div", "loading-screen", tr("loadingEveryone")));
@@ -3972,7 +4234,7 @@ async function loadPeople(){
         n === 0 && !p.is_rejected
       ));
       (function(person){
-        if (!person.is_rejected) {
+        if (!person.is_rejected && myProfile && myProfile.is_owner) {
           row.addEventListener("click", function(){ openAssignSheet(person); });
         } else {
           row.style.cursor = "default";
@@ -3980,7 +4242,8 @@ async function loadPeople(){
         // Reject: owner only, and never on the owner's own row
         // or on JARVIS's. Two-tap confirm — the first tap arms
         // the button for 4 seconds, the second one does it.
-        if (!person.is_owner && !person.is_bot && !person.is_rejected
+        if (myProfile && myProfile.is_owner
+            && !person.is_owner && !person.is_bot && !person.is_rejected
             && !(me && person.id === me.id)) {
           var rb = el("button", "row-btn danger", tr("rejectBtn"));
           rb.type = "button";
@@ -4013,9 +4276,13 @@ async function loadPeople(){
   // and clear the Members-button dot. (The row dots above were
   // rendered from the pre-visit snapshot, so they stay lit for
   // this visit and are gone next time.)
-  setSeenProfiles(people.map(function(p){ return p.id; }));
-  var pd = $("peopleDot");
-  if (pd) pd.classList.add("hidden");
+  if (myProfile && myProfile.is_owner) {
+    setSeenProfiles(people.map(function(p){ return p.id; }));
+    var pd = $("peopleDot");
+    if (pd) pd.classList.add("hidden");
+    var bpd = $("bnPeopleDot");
+    if (bpd) bpd.classList.add("hidden");
+  }
   if (!people.length) {
     var empty = el("div", "empty");
     empty.appendChild(document.createTextNode(tr("nobodyYet")));
@@ -4333,6 +4600,269 @@ async function doShare(targetRoom, btn){
     btn.innerHTML = origHTML;
     alert(tr("couldntShare") + friendlyError(err));
   }
+}
+
+
+/* ============================================================
+   v1.9 — BOTTOM NAV + PROFILE (point 8)
+   Chats / Members / Profile; active tab expands icon+label,
+   the rest are round balls. Members is the people view for
+   everyone now (owner keeps assign/reject; members see the
+   people who share a room with them — RLS decides the list).
+   Profile is a sheet over the current tab. The + ball is
+   owner-only group creation (the existing create-room flow).
+   ============================================================ */
+var currentTab = "chats";   // "chats" | "members" | "profile"
+function refreshNavProfileIcon(){
+  var slot = $("bnProfileIcon");
+  if (!slot) return;
+  slot.innerHTML = "";
+  if (myProfile && myProfile.avatar_url) {
+    var img = el("img");
+    img.src = myProfile.avatar_url;
+    img.alt = "";
+    slot.appendChild(img);
+  } else {
+    slot.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a8 8 0 0 1 16 0v1"/></svg>';
+  }
+}
+function updateBottomNav(viewId){
+  var nav = $("bottomNav");
+  if (!nav) return;
+  if (!viewId) {
+    viewId = !$("peopleView").classList.contains("hidden") ? "peopleView"
+           : !$("roomsView").classList.contains("hidden") ? "roomsView" : "";
+  }
+  var onTabs = (viewId === "roomsView" || viewId === "peopleView") && !!me;
+  nav.classList.toggle("hidden", !onTabs);
+  if (!onTabs) return;
+  if (!$("profileWrap").classList.contains("show")) {
+    currentTab = (viewId === "peopleView") ? "members" : "chats";
+  }
+  $("bnChats").classList.toggle("active", currentTab === "chats");
+  $("bnMembers").classList.toggle("active", currentTab === "members");
+  $("bnProfile").classList.toggle("active", currentTab === "profile");
+  $("bnPlus").classList.toggle("hidden", !(myProfile && myProfile.is_owner));
+  refreshNavProfileIcon();
+}
+$("bnChats").addEventListener("click", function(){
+  if (!$("peopleView").classList.contains("hidden")) {
+    if (!navBack()) { showView("roomsView"); loadRooms(); }
+  } else {
+    $("roomList").scrollTo({ top: 0, behavior: "smooth" });
+  }
+});
+$("bnMembers").addEventListener("click", function(){
+  if ($("peopleView").classList.contains("hidden")) {
+    navPush({ type: "view", id: "peopleView" });
+    loadPeople();
+  } else {
+    $("peopleList").scrollTo({ top: 0, behavior: "smooth" });
+  }
+});
+$("bnPlus").addEventListener("click", function(){
+  if (myProfile && myProfile.is_owner) openCreateRoom();
+});
+function openProfileSheet(){
+  if (!myProfile) return;
+  var av = $("profileAvatar");
+  av.innerHTML = "";
+  av.appendChild(personAvatarEl(myProfile));
+  $("profileName").textContent = myProfile.display_name || "";
+  $("profileUser").textContent = myProfile.username ? "@" + myProfile.username
+    : (me && me.email ? me.email : "");
+  $("profileIconBtn").classList.toggle("hidden", !myProfile.is_owner);
+  $("profileIconIc").innerHTML = ICONS.image;
+  $("profileThemeIc").innerHTML = ICONS.palette;
+  $("profileLangIc").innerHTML = ICONS.globe;
+  $("profileSignOutIc").innerHTML = ICONS.logout;
+  $("versionLabelProfile").textContent = "v" + APP_VERSION;
+  currentTab = "profile";
+  openSheetEl("profileWrap");
+  updateBottomNav();
+}
+$("bnProfile").addEventListener("click", openProfileSheet);
+$("profileThemeBtn").addEventListener("click", function(){ renderThemeList(); openSheetEl("themeWrap"); });
+$("profileLangBtn").addEventListener("click", function(){ renderLangList(); openSheetEl("langWrap"); });
+$("profileIconBtn").addEventListener("click", function(){ openIconSheet(); });
+$("profileSignOutBtn").addEventListener("click", function(){
+  closeSheetEl("profileWrap");
+  doSignOut();
+});
+
+/* ============================================================
+   v1.9 — TYPING INDICATOR (point 2), cross-platform contract
+   Native (AppViewModel.notifyTyping / RoomRealtime) joins the
+   Phoenix topic  realtime:public:messages:room=<roomId>
+   and broadcasts event "typing" with payload
+   { user_id, name } (+ state:"typing"|"voice" in Phase A;
+   a missing state means typing). supabase-js prefixes the
+   channel name with "realtime:", so joining
+   sb.channel("public:messages:room=" + roomId) lands on the
+   EXACT same topic — a web typer is seen in the app and an
+   app typer is seen here. Send is throttled to 2.5s, each
+   typer expires after 4s, self is never shown.
+   ============================================================ */
+var typingChannel = null;
+var typingUsersWeb = {};    // user_id -> { name, state, timer }
+var lastTypingSentAt = 0;
+var lastTypingState = "";
+var voiceTypingTimer = null;
+function subscribeTyping(roomId){
+  unsubscribeTyping();
+  if (!sb) return;
+  typingChannel = sb.channel("public:messages:room=" + roomId, {
+    config: { broadcast: { self: false, ack: false } }
+  }).on("broadcast", { event: "typing" }, function(msg){
+    var p = (msg && msg.payload) || {};
+    if (!p.user_id || (me && p.user_id === me.id)) return;
+    if (!currentRoom || currentRoom.id !== roomId) return;
+    noteTypingWeb(p.user_id, p.name || "", p.state === "voice" ? "voice" : "typing");
+  }).subscribe();
+}
+function unsubscribeTyping(){
+  if (typingChannel && sb) { try { sb.removeChannel(typingChannel); } catch (e) {} }
+  typingChannel = null;
+  clearTypingUsers();
+}
+function notifyTypingWeb(state){
+  if (!typingChannel || !currentRoom || !me) return;
+  var now = Date.now();
+  if (state === lastTypingState && now - lastTypingSentAt < 2500) return;
+  lastTypingSentAt = now;
+  lastTypingState = state;
+  try {
+    typingChannel.send({
+      type: "broadcast",
+      event: "typing",
+      payload: {
+        user_id: me.id,
+        name: (myProfile && myProfile.display_name) || "",
+        state: state
+      }
+    });
+  } catch (e) { /* best-effort, repeats while typing */ }
+}
+function noteTypingWeb(userId, name, state){
+  var cur = typingUsersWeb[userId];
+  if (cur && cur.timer) clearTimeout(cur.timer);
+  typingUsersWeb[userId] = {
+    name: name || (cur && cur.name) || "",
+    state: state,
+    timer: setTimeout(function(){ clearTypingUser(userId); }, 4000)
+  };
+  renderTypingRow();
+}
+function clearTypingUser(userId){
+  var cur = typingUsersWeb[userId];
+  if (!cur) return;
+  if (cur.timer) clearTimeout(cur.timer);
+  delete typingUsersWeb[userId];
+  renderTypingRow();
+}
+function clearTypingUsers(){
+  Object.keys(typingUsersWeb).forEach(function(id){
+    if (typingUsersWeb[id].timer) clearTimeout(typingUsersWeb[id].timer);
+  });
+  typingUsersWeb = {};
+  renderTypingRow();
+}
+function renderTypingRow(){
+  var row = $("typingRow");
+  if (!row) return;
+  var ids = Object.keys(typingUsersWeb);
+  row.innerHTML = "";
+  row.classList.toggle("hidden", !ids.length);
+  ids.slice(0, 3).forEach(function(id){
+    var t = typingUsersWeb[id];
+    var prof = roomMembers[id] || { id: id, display_name: t.name || "Member" };
+    var name = prof.display_name || t.name || "Member";
+    var line = el("div", "typing-line");
+    line.setAttribute("aria-label", tf(t.state === "voice" ? "isRecordingVoice" : "isTyping", { name: name }));
+    line.title = name;
+    line.appendChild(personAvatarEl(prof));
+    var bubble = el("div", "typing-bubble");
+    if (t.state === "voice") {
+      var mic = el("span", "tb-mic");
+      mic.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>';
+      bubble.appendChild(mic);
+    }
+    bubble.appendChild(document.createElement("i"));
+    bubble.appendChild(document.createElement("i"));
+    bubble.appendChild(document.createElement("i"));
+    line.appendChild(bubble);
+    row.appendChild(line);
+  });
+  if (ids.length && pinnedToBottom) scrollToBottom();
+}
+
+/* ============================================================
+   v1.9 — PINNED CAPSULE (point 9)
+   Web had no pin surface at all; native pins live in
+   public.message_pins (migration_v8). The capsule shows the
+   newest pin, tap jumps to it (further taps cycle older
+   pins), long-press a message to pin/unpin from the picker.
+   ============================================================ */
+var pinnedMsgIds = [];
+var pinCycleIdx = 0;
+async function loadPins(roomId){
+  if (!sb) return;
+  try {
+    var res = await sb.from("message_pins")
+      .select("message_id, created_at")
+      .eq("room_id", roomId)
+      .order("created_at", { ascending: false });
+    if (res.error || !currentRoom || currentRoom.id !== roomId) return;
+    pinnedMsgIds = (res.data || []).map(function(r){ return r.message_id; });
+    if (pinCycleIdx >= pinnedMsgIds.length) pinCycleIdx = 0;
+    renderPinCapsule();
+  } catch (e) { /* pins are decoration — never break the room */ }
+}
+async function renderPinCapsule(){
+  var cap = $("pinCapsule");
+  if (!cap) return;
+  if (!pinnedMsgIds.length || !currentRoom) { cap.classList.add("hidden"); return; }
+  var mid = pinnedMsgIds[pinCycleIdx] || pinnedMsgIds[0];
+  var m = msgById[mid];
+  if (!m && sb) {
+    try {
+      var res = await sb.from("messages")
+        .select("id, sender_id, body, is_voice, attachment_path, file_name")
+        .eq("id", mid).single();
+      if (!res.error && res.data) { m = res.data; msgById[mid] = m; }
+    } catch (e) {}
+  }
+  if (!pinnedMsgIds.length) { cap.classList.add("hidden"); return; }
+  var who = m ? profileOf(m.sender_id).display_name : "";
+  $("pinText").textContent = (who ? who + ": " : "") + (m ? snippetOf(m) : "");
+  var cnt = $("pinCount");
+  cnt.textContent = pinnedMsgIds.length > 1 ? (pinCycleIdx + 1) + "/" + pinnedMsgIds.length : "";
+  cnt.classList.toggle("hidden", pinnedMsgIds.length < 2);
+  cap.classList.remove("hidden");
+}
+$("pinCapsule").addEventListener("click", function(){
+  if (!pinnedMsgIds.length) return;
+  var mid = pinnedMsgIds[pinCycleIdx] || pinnedMsgIds[0];
+  jumpToMessage(mid);
+  if (pinnedMsgIds.length > 1) {
+    pinCycleIdx = (pinCycleIdx + 1) % pinnedMsgIds.length;
+    renderPinCapsule();
+  }
+});
+async function togglePin(m){
+  if (!sb || !currentRoom || !me || !m) return;
+  try {
+    if (pinnedMsgIds.indexOf(m.id) !== -1) {
+      await sb.from("message_pins").delete()
+        .eq("room_id", currentRoom.id).eq("message_id", m.id);
+    } else {
+      await sb.from("message_pins").insert({
+        room_id: currentRoom.id, message_id: m.id, pinned_by: me.id
+      });
+    }
+  } catch (e) { /* refetch settles the true state */ }
+  pinCycleIdx = 0;
+  loadPins(currentRoom.id);
 }
 
 /* ---------- Boot ----------
