@@ -1143,7 +1143,7 @@ try {
   </div>
   <div id="mentionMenu" class="mention-menu hidden"></div>
   <form class="composer" id="composer">
-    <button class="tool-btn" id="attachBtn" type="button" aria-label="Add — attach a file or dictate">
+    <button class="tool-btn" id="attachBtn" type="button" aria-label="Add — attach a file">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
     </button>
     <textarea id="msgInput" rows="1" placeholder="" maxlength="4000" aria-label="Message"></textarea>
@@ -1353,7 +1353,7 @@ const APP_NAME = "Arefin's Agentic Universe";
    the first number moves only for a ground-up rewrite. Keep
    this in step with the CACHE_NAME in sw.js and the version
    history in README.md. */
-const APP_VERSION = "1.9.0";
+const APP_VERSION = "1.9.1";
 
 /* ============================================================
    LANGUAGE (v1.8) — English / Bangla for the WHOLE interface.
@@ -3901,7 +3901,13 @@ $("recSend").addEventListener("click", function(){ finishRecording(true); });
 var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 var recog = null, dictating = false, dictBase = "", dictFinal = "", dictLang = "bn-BD";
 
-if (SR) { $("dictateBtn").classList.remove("hidden"); $("apDictate").classList.remove("hidden"); }
+/* Voice option temporarily removed from BOTH app and web
+   (owner's order, 2026-12-15) so the platforms match while the
+   native app has no voice. Dictation code stays dormant behind
+   this flag; voice-message PLAYBACK is untouched. Flip to true
+   to bring the Dictate entry points back. */
+var VOICE_ENABLED = false;
+if (VOICE_ENABLED && SR) { $("dictateBtn").classList.remove("hidden"); $("apDictate").classList.remove("hidden"); }
 
 function startDictation(lang){
   recog = new SR();
