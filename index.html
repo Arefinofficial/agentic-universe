@@ -275,6 +275,78 @@ try {
   .auth-switch{margin-top:16px;text-align:center;font-size:14px;color:var(--muted)}
   .auth-switch button{color:var(--accent);font-weight:700}
 
+
+  /* ---------- language switch (auth + onboarding, v1.10) ----------
+     A new user picks Bangla or English before any profile
+     exists; the choice is the same au_lang the whole app uses. */
+  .lang-switch{display:flex;gap:6px;justify-content:flex-end;margin-bottom:14px}
+  .lang-switch button{
+    padding:6px 14px;border-radius:999px;font-weight:700;font-size:13.5px;
+    background:var(--surface);border:1px solid var(--line);color:var(--muted);
+    transition:transform .12s, background .15s, color .15s, border-color .15s;
+  }
+  .lang-switch button:active{transform:scale(.96)}
+  .lang-switch button.active{background:var(--accent);border-color:transparent;color:var(--accent-ink)}
+
+  /* ---------- onboarding: create / join / pending (v1.10) ---------- */
+  #onboardView{justify-content:center;padding:28px 24px calc(28px + var(--safe-b));overflow-y:auto}
+  #onboardView .brand{margin-bottom:22px}
+  .choice-card{
+    display:block;width:100%;text-align:left;background:var(--surface);
+    border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px;
+    transition:transform .12s, border-color .15s;
+  }
+  .choice-card:active{transform:scale(.985);border-color:color-mix(in srgb, var(--accent) 55%, transparent)}
+  .choice-card .c-title{font-weight:800;font-size:16.5px;margin-bottom:4px}
+  .choice-card .c-body{color:var(--muted);font-size:13.5px;line-height:1.5}
+  .onboard-title{font-size:19px;font-weight:800;margin-bottom:4px}
+  .onboard-hint{color:var(--muted);font-size:13.5px;line-height:1.5;margin-bottom:16px}
+  .onboard-signout{margin-top:14px;text-align:center}
+  .onboard-signout button{color:var(--muted);font-weight:700;font-size:14px;padding:6px 10px}
+  .icon-pick-row{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+  .icon-pick-row .avatar{width:52px;height:52px;border-radius:16px;font-size:19px}
+  .icon-pick-meta{flex:1;min-width:0}
+  .icon-pick-name{color:var(--muted);font-size:13px;margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pending-head{display:flex;flex-direction:column;align-items:center;text-align:center;margin-bottom:16px}
+  .pending-head .avatar{width:72px;height:72px;border-radius:22px;font-size:26px;margin-bottom:12px}
+  .pending-name{font-size:19px;font-weight:800;word-break:break-word}
+  .pending-body{color:var(--muted);font-size:14.5px;line-height:1.55;text-align:center;margin-bottom:18px}
+
+  /* ---------- universe chip + notice (rooms, v1.10) ---------- */
+  #universeChip{
+    display:flex;align-items:center;gap:10px;margin:11px 12px 0;padding:9px 12px;
+    background:var(--bg-soft);border:1px solid var(--line);border-radius:15px;
+  }
+  #universeChip .avatar{width:36px;height:36px;border-radius:12px;font-size:14px}
+  #universeChip .u-name{font-weight:800;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #universeNotice{
+    margin:11px 12px 0;padding:10px 12px;border-radius:14px;font-size:13.5px;line-height:1.45;
+    background:color-mix(in srgb, var(--accent) 10%, transparent);
+    border:1px solid color-mix(in srgb, var(--accent) 35%, transparent);color:var(--accent-2);
+    cursor:pointer;
+  }
+  html[data-theme="light"] #universeNotice, html[data-theme="peach"] #universeNotice, html[data-theme="forest"] #universeNotice{color:var(--text)}
+
+  /* ---------- universe admin cards (Members, v1.10) ---------- */
+  .universe-card{
+    background:var(--bg-soft);border:1px solid var(--line);border-radius:17px;
+    padding:14px;margin:14px 0 4px;
+  }
+  .universe-card .uc-title{font-weight:800;font-size:15.5px;margin-bottom:4px}
+  .universe-card .uc-hint{color:var(--muted);font-size:13px;line-height:1.5;margin-bottom:12px}
+  .invite-code-box{
+    font-family:ui-monospace,Menlo,Consolas,monospace;font-size:19px;font-weight:700;
+    letter-spacing:.14em;text-align:center;word-break:break-all;
+    background:var(--surface);border:1px dashed color-mix(in srgb, var(--accent) 55%, transparent);
+    border-radius:14px;padding:13px 10px;margin-bottom:10px;
+  }
+  .invite-row{display:flex;align-items:center;gap:10px;padding:9px 2px;border-bottom:1px solid var(--line)}
+  .invite-row:last-child{border-bottom:none}
+  .invite-row .meta{flex:1;min-width:0}
+  .invite-row .i-main{font-weight:700;font-size:14px}
+  .invite-row .i-sub{color:var(--muted);font-size:12.5px;margin-top:1px}
+  .row-btn.approve{background:var(--accent);color:var(--accent-ink);border:1px solid transparent}
+
   /* ---------- splash (startup) ----------
      The first thing on screen while the saved session is
      restored: brand mark, app name, a quiet spinner. The auth
@@ -1002,6 +1074,10 @@ try {
     <p data-i18n="tagline">A small, private room for your own circle. No social media — just email and the people you invite.</p>
   </div>
 
+  <div class="lang-switch" role="group" data-i18n-aria="languageSelectorLabel" aria-label="Language">
+    <button type="button" data-lang-btn="en">English</button>
+    <button type="button" data-lang-btn="bn">বাংলা</button>
+  </div>
   <div class="auth-card">
     <div id="setupNotice" class="notice-box hidden" data-i18n-html="setupNotice">This app isn't connected to its database yet. The owner needs to finish the setup in <strong>index.html</strong> (see README.md) before anyone can sign in.</div>
     <div class="auth-tabs" role="tablist">
@@ -1031,6 +1107,95 @@ try {
   <div class="dev-credit">Developed by Arefin Rahman · AREFIN CO.</div>
 </section>
 
+
+<!-- ===================== ONBOARDING (v1.10) =====================
+     A signed-in user with no active/pending universe membership
+     chooses: create their own universe (they become its admin)
+     or join someone else's with an invite code (then wait for
+     that admin's approval). No universe switcher anywhere —
+     one person, one universe. Every string here is i18n. -->
+<section id="onboardView" class="view fade-in hidden">
+  <div class="lang-switch" role="group" data-i18n-aria="languageSelectorLabel" aria-label="Language">
+    <button type="button" data-lang-btn="en">English</button>
+    <button type="button" data-lang-btn="bn">বাংলা</button>
+  </div>
+  <div class="brand">
+    <div class="brand-mark">
+      <svg width="38" height="38" viewBox="0 0 64 64" aria-hidden="true"><path d="M10 12h44v30H29l-11 11v-11h-8z" fill="#f2a54a"/><circle cx="22" cy="27" r="3.4" fill="#0e0e12"/><circle cx="32" cy="27" r="3.4" fill="#0e0e12"/><circle cx="42" cy="27" r="3.4" fill="#0e0e12"/></svg>
+    </div>
+    <h1 data-i18n="onboardTitle">Welcome</h1>
+    <p data-i18n="onboardSub">Create your own universe, or join someone else's with an invite code.</p>
+  </div>
+
+  <div class="auth-card">
+    <!-- choice -->
+    <div id="onboardChoice">
+      <button class="choice-card" id="choiceCreateBtn" type="button">
+        <div class="c-title" data-i18n="choiceCreateTitle">Create my own universe</div>
+        <div class="c-body" data-i18n="choiceCreateBody">You will be the admin. You control the rooms, members and invites.</div>
+      </button>
+      <button class="choice-card" id="choiceJoinBtn" type="button">
+        <div class="c-title" data-i18n="choiceJoinTitle">Join someone else's universe</div>
+        <div class="c-body" data-i18n="choiceJoinBody">Use an invite code from that universe's admin.</div>
+      </button>
+      <div class="onboard-signout"><button type="button" id="onboardSignOutBtn" data-i18n="menuSignOut">Sign out</button></div>
+    </div>
+
+    <!-- create -->
+    <div id="onboardCreate" class="hidden">
+      <div class="onboard-title" data-i18n="createUniverseTitle">Create your universe</div>
+      <p class="onboard-hint" data-i18n="createUniverseHint">Give it a name. You can add a picture now or later.</p>
+      <div id="createUniverseError" class="error-box hidden"></div>
+      <div class="field">
+        <label for="universeNameInput" data-i18n="universeNameLabel">Universe name</label>
+        <input id="universeNameInput" type="text" placeholder="e.g. Rahman's Universe" data-i18n-ph="universeNamePh" maxlength="60" autocomplete="off">
+      </div>
+      <div class="field">
+        <label data-i18n="universeIconLabel">Universe picture (optional)</label>
+        <div class="icon-pick-row">
+          <div id="universeIconPreview"></div>
+          <div class="icon-pick-meta">
+            <button class="btn btn-ghost" id="universeIconBtn" type="button" data-i18n="choosePicture">Choose a picture</button>
+            <div class="icon-pick-name" id="universeIconName" data-i18n="noPictureChosen">No picture chosen</div>
+          </div>
+        </div>
+        <input type="file" id="universeIconInput" class="hidden" accept="image/*">
+      </div>
+      <button class="btn" id="createUniverseSubmit" type="button" data-i18n="createUniverseBtn">Create universe</button>
+      <button class="btn btn-ghost" id="createUniverseBack" type="button" style="margin-top:9px" data-i18n="backBtn">Back</button>
+    </div>
+
+    <!-- join -->
+    <div id="onboardJoin" class="hidden">
+      <div class="onboard-title" data-i18n="joinUniverseTitle">Join a universe</div>
+      <p class="onboard-hint" data-i18n="joinUniverseHint">Enter the invite code the admin gave you.</p>
+      <div id="joinUniverseError" class="error-box hidden"></div>
+      <div class="field">
+        <label for="inviteCodeInput" data-i18n="inviteCodeLabel">Invite code</label>
+        <input id="inviteCodeInput" type="text" placeholder="Enter invite code" data-i18n-ph="inviteCodePh" maxlength="80" autocomplete="off" autocapitalize="none" spellcheck="false">
+      </div>
+      <button class="btn" id="joinUniverseSubmit" type="button" data-i18n="joinBtn">Join</button>
+      <button class="btn btn-ghost" id="joinUniverseBack" type="button" style="margin-top:9px" data-i18n="backBtn">Back</button>
+    </div>
+
+    <!-- pending approval -->
+    <div id="onboardPending" class="hidden">
+      <div class="pending-head">
+        <div id="pendingUniverseIcon"></div>
+        <div class="pending-name" id="pendingUniverseName"></div>
+      </div>
+      <div class="onboard-title" style="text-align:center" data-i18n="pendingTitle">Waiting for approval</div>
+      <p class="pending-body" id="pendingBody"></p>
+      <div id="pendingError" class="error-box hidden"></div>
+      <div id="pendingNote" class="notice-box hidden"></div>
+      <button class="btn" id="pendingCheckBtn" type="button" data-i18n="checkAgain">Check again</button>
+      <div class="onboard-signout"><button type="button" id="pendingSignOutBtn" data-i18n="menuSignOut">Sign out</button></div>
+    </div>
+  </div>
+  <div class="version-label" id="versionLabelOnboard"></div>
+  <div class="dev-credit">Developed by Arefin Rahman · AREFIN CO.</div>
+</section>
+
 <!-- ===================== ROOM LIST ===================== -->
 <section id="roomsView" class="view hidden">
   <header class="topbar">
@@ -1046,6 +1211,8 @@ try {
   <div id="ownerBar" class="hidden">
     <button class="btn" id="newRoomBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg><span data-i18n="newRoom">New room</span></button>
   </div>
+  <div id="universeChip" class="hidden"></div>
+  <div id="universeNotice" class="hidden" role="button" tabindex="0"></div>
   <div id="roomSearchRow" class="search-row hidden">
     <input id="roomSearchInput" type="text" placeholder="Search rooms…" data-i18n-ph="searchRooms" autocomplete="off">
   </div>
@@ -1234,7 +1401,7 @@ try {
   <div class="scrim"></div>
   <div class="sheet">
     <h3 data-i18n="createRoomTitle">New room</h3>
-    <p class="hint" data-i18n="createRoomHint">Only you can create rooms. Pick who is in it — you can change members any time.</p>
+    <p class="hint" id="createRoomHint" data-i18n="createRoomHint">Only you can create rooms. Pick who is in it — you can change members any time.</p>
     <div id="createRoomError" class="error-box hidden"></div>
     <div class="field">
       <label for="createRoomName" data-i18n="roomNameLabel">Room name</label>
@@ -1353,7 +1520,7 @@ const APP_NAME = "Arefin's Agentic Universe";
    the first number moves only for a ground-up rewrite. Keep
    this in step with the CACHE_NAME in sw.js and the version
    history in README.md. */
-const APP_VERSION = "1.9.1";
+const APP_VERSION = "1.10.0";
 
 /* ============================================================
    LANGUAGE (v1.8) — English / Bangla for the WHOLE interface.
@@ -1537,6 +1704,97 @@ en: {
   recUnsupported: "Voice recording isn't supported in this browser.",
   micNeededRec: "Microphone permission is needed to record a voice message.",
   micNeededDict: "Microphone permission is needed for dictation.",
+  languageSelectorLabel: "Language",
+  onboardTitle: "Welcome",
+  onboardSub: "Create your own universe, or join someone else's with an invite code.",
+  choiceCreateTitle: "Create my own universe",
+  choiceCreateBody: "You will be the admin. You control the rooms, members and invites.",
+  choiceJoinTitle: "Join someone else's universe",
+  choiceJoinBody: "Use an invite code from that universe's admin.",
+  createUniverseTitle: "Create your universe",
+  createUniverseHint: "Give it a name. You can add a picture now or later.",
+  universeNameLabel: "Universe name",
+  universeNamePh: "e.g. Rahman's Universe",
+  universeIconLabel: "Universe picture (optional)",
+  choosePicture: "Choose a picture",
+  changePicture: "Change picture",
+  noPictureChosen: "No picture chosen",
+  createUniverseBtn: "Create universe",
+  creatingUniverseBtn: "Creating…",
+  backBtn: "Back",
+  joinUniverseTitle: "Join a universe",
+  joinUniverseHint: "Enter the invite code the admin gave you.",
+  inviteCodeLabel: "Invite code",
+  inviteCodePh: "Enter invite code",
+  joinBtn: "Join",
+  joiningBtn: "Joining…",
+  pendingTitle: "Waiting for approval",
+  pendingBody: "You asked to join {name}. The admin needs to approve you before you can enter.",
+  pendingStill: "Still waiting — the admin hasn't approved yet.",
+  checkAgain: "Check again",
+  checkingBtn: "Checking…",
+  giveUniverseName: "Give your universe a name first.",
+  enterInviteCode: "Enter an invite code first.",
+  errAlreadyMember: "You already belong to a universe.",
+  errInvalidUniverseName: "Please give your universe a valid name.",
+  errInvalidUniverseIcon: "That picture couldn't be used. Try a different image.",
+  errNotSignedIn: "Your session has ended. Please sign in again.",
+  errInvalidInvite: "That invite code isn't valid. Check it and try again.",
+  errNotAdmin: "Only the universe admin can do this.",
+  errMemberNotActive: "One of the selected people isn't an active member yet.",
+  errNotMember: "You're not a member of this universe.",
+  errMemberNotFound: "That person couldn't be found in this universe.",
+  errCannotChangeSelf: "You can't change your own status.",
+  errCannotChangeOwner: "The universe owner's status can't be changed.",
+  errInvalidStatus: "That status change isn't allowed.",
+  errInvalidMaxUses: "That invite limit isn't valid.",
+  errInvalidExpiry: "That invite expiry isn't valid.",
+  errUniverseNotActive: "This universe isn't active right now.",
+  errTooManyMembers: "Too many members — please select fewer people.",
+  errInvalidRoomName: "Please give the room a valid name.",
+  errGeneric: "Something went wrong. Please try again.",
+  errNetwork: "Can't reach the server. Check your internet connection and try again.",
+  errWrongCredentials: "Wrong email or password. Please check and try again.",
+  errEmailNotConfirmed: "Your email isn't confirmed yet. Please tap the link in the confirmation email first.",
+  errAlreadyRegistered: "An account with this email already exists. Try signing in instead.",
+  errPasswordShort: "Password is too short — please use at least 6 characters.",
+  iconUploadFailedNotice: "Your universe was created, but the picture couldn't be uploaded. You can add it later from the Members page.",
+  noRoomsAdminTitle: "Your universe is ready.",
+  noRoomsAdminBody: "Create your first room with the + button below, then invite people from the Members page.",
+  noRoomsMemberBody: "You're in {name}, but not in any room yet. Ask the admin to add you to a room.",
+  createRoomHintAdmin: "Pick who is in it — you can change members any time.",
+  membersSubAdmin: "Approve people, invite others and manage your universe",
+  pendingApprovals: "Waiting for approval",
+  approveBtn: "Approve",
+  approvingBtn: "Approving…",
+  universeMembersLabel: "Universe members",
+  inviteSection: "Invite people",
+  inviteHint: "Create a code and share it. Anyone with the code can ask to join — you approve them here. Each code works 10 times and expires in 30 days.",
+  createInviteBtn: "Create invite code",
+  inviteCodeOnce: "Share this code now — it won't be shown again.",
+  copyCodeBtn: "Copy code",
+  copiedBtn: "Copied",
+  copyFailed: "Couldn't copy — please copy the code by hand.",
+  activeInvites: "Invite codes",
+  noInvites: "No invite codes yet.",
+  inviteUses: "{uses} of {max} used",
+  inviteUsesUnlimited: "Used {uses} times",
+  inviteExpires: "Expires {date}",
+  inviteNoExpiry: "No expiry",
+  inviteRevoked: "Revoked",
+  inviteExpired: "Expired",
+  revokeBtn: "Revoke",
+  revokingBtn: "Revoking…",
+  couldntLoadInvites: "Couldn't load invite codes. Try again.",
+  couldntCreateInvite: "Couldn't create an invite code. Try again.",
+  couldntRevokeInvite: "Couldn't revoke that code. Try again.",
+  couldntApprove: "Couldn't approve {name}. Try again.",
+  couldntRejectMember: "Couldn't reject {name}. Try again.",
+  universeSettings: "Your universe",
+  saveUniverseBtn: "Save universe",
+  universeSaved: "Universe updated.",
+  universeSavedIconFailed: "Universe updated, but the picture couldn't be uploaded. Try the picture again.",
+  couldntUpdateUniverse: "Couldn't update your universe. Try again.",
   messageWord: "Message"
 },
 bn: {
@@ -1710,6 +1968,97 @@ bn: {
   recUnsupported: "এই ব্রাউজারে ভয়েস রেকর্ডিং চলে না।",
   micNeededRec: "ভয়েস মেসেজ রেকর্ড করতে মাইক্রোফোনের অনুমতি লাগবে।",
   micNeededDict: "বলে লিখতে মাইক্রোফোনের অনুমতি লাগবে।",
+  languageSelectorLabel: "ভাষা",
+  onboardTitle: "স্বাগতম",
+  onboardSub: "নিজের ইউনিভার্স বানান, অথবা আমন্ত্রণ কোড দিয়ে অন্য কারো ইউনিভার্সে যোগ দিন।",
+  choiceCreateTitle: "আমার নিজের ইউনিভার্স বানান",
+  choiceCreateBody: "আপনিই অ্যাডমিন হবেন। রুম, সদস্য আর আমন্ত্রণ আপনার নিয়ন্ত্রণে থাকবে।",
+  choiceJoinTitle: "অন্য কারো ইউনিভার্সে যোগ দিন",
+  choiceJoinBody: "সেই ইউনিভার্সের অ্যাডমিনের দেওয়া আমন্ত্রণ কোড ব্যবহার করুন।",
+  createUniverseTitle: "আপনার ইউনিভার্স বানান",
+  createUniverseHint: "একটা নাম দিন। ছবি এখনই দিতে পারেন, পরে দিলেও চলবে।",
+  universeNameLabel: "ইউনিভার্সের নাম",
+  universeNamePh: "যেমন: রহমানের ইউনিভার্স",
+  universeIconLabel: "ইউনিভার্সের ছবি (ঐচ্ছিক)",
+  choosePicture: "ছবি বেছে নিন",
+  changePicture: "ছবি বদলান",
+  noPictureChosen: "কোনো ছবি বেছে নেওয়া হয়নি",
+  createUniverseBtn: "ইউনিভার্স বানান",
+  creatingUniverseBtn: "বানানো হচ্ছে…",
+  backBtn: "ফিরে যান",
+  joinUniverseTitle: "ইউনিভার্সে যোগ দিন",
+  joinUniverseHint: "অ্যাডমিন যে আমন্ত্রণ কোড দিয়েছেন সেটা লিখুন।",
+  inviteCodeLabel: "আমন্ত্রণ কোড",
+  inviteCodePh: "আমন্ত্রণ কোড লিখুন",
+  joinBtn: "যোগ দিন",
+  joiningBtn: "যোগ দেওয়া হচ্ছে…",
+  pendingTitle: "অনুমোদনের অপেক্ষায়",
+  pendingBody: "আপনি {name}-এ যোগ দিতে চেয়েছেন। ঢোকার আগে অ্যাডমিনকে অনুমোদন দিতে হবে।",
+  pendingStill: "এখনো অপেক্ষায় — অ্যাডমিন এখনো অনুমোদন দেননি।",
+  checkAgain: "আবার দেখুন",
+  checkingBtn: "দেখা হচ্ছে…",
+  giveUniverseName: "আগে আপনার ইউনিভার্সের একটা নাম দিন।",
+  enterInviteCode: "আগে একটা আমন্ত্রণ কোড লিখুন।",
+  errAlreadyMember: "আপনি ইতিমধ্যে একটা ইউনিভার্সের সদস্য।",
+  errInvalidUniverseName: "আপনার ইউনিভার্সের একটা ঠিকঠাক নাম দিন।",
+  errInvalidUniverseIcon: "ওই ছবিটা ব্যবহার করা যায়নি। অন্য একটা ছবি দিয়ে চেষ্টা করুন।",
+  errNotSignedIn: "আপনার সেশন শেষ হয়ে গেছে। আবার সাইন ইন করুন।",
+  errInvalidInvite: "ওই আমন্ত্রণ কোডটা ঠিক নয়। দেখে আবার চেষ্টা করুন।",
+  errNotAdmin: "শুধু ইউনিভার্সের অ্যাডমিনই এটা করতে পারেন।",
+  errMemberNotActive: "বেছে নেওয়া একজন এখনো সক্রিয় সদস্য নন।",
+  errNotMember: "আপনি এই ইউনিভার্সের সদস্য নন।",
+  errMemberNotFound: "ওই মানুষটাকে এই ইউনিভার্সে পাওয়া যায়নি।",
+  errCannotChangeSelf: "নিজের অবস্থা নিজে বদলাতে পারবেন না।",
+  errCannotChangeOwner: "ইউনিভার্সের মালিকের অবস্থা বদলানো যায় না।",
+  errInvalidStatus: "ওই অবস্থা-বদলটা করা যায় না।",
+  errInvalidMaxUses: "আমন্ত্রণের ওই সীমাটা ঠিক নয়।",
+  errInvalidExpiry: "আমন্ত্রণের মেয়াদটা ঠিক নয়।",
+  errUniverseNotActive: "এই ইউনিভার্সটা এখন সক্রিয় নয়।",
+  errTooManyMembers: "সদস্য বেশি হয়ে গেছে — আরেকটু কম মানুষ বেছে নিন।",
+  errInvalidRoomName: "রুমের একটা ঠিকঠাক নাম দিন।",
+  errGeneric: "কিছু একটা সমস্যা হয়েছে। আবার চেষ্টা করুন।",
+  errNetwork: "সার্ভারে পৌঁছানো যাচ্ছে না। ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।",
+  errWrongCredentials: "ইমেইল বা পাসওয়ার্ড ভুল। দেখে আবার চেষ্টা করুন।",
+  errEmailNotConfirmed: "আপনার ইমেইল এখনো কনফার্ম হয়নি। আগে কনফার্মেশন ইমেইলের লিংকে ট্যাপ করুন।",
+  errAlreadyRegistered: "এই ইমেইল দিয়ে ইতিমধ্যে অ্যাকাউন্ট আছে। সাইন ইন করে দেখুন।",
+  errPasswordShort: "পাসওয়ার্ড বেশি ছোট — অন্তত ৬ অক্ষরের দিন।",
+  iconUploadFailedNotice: "আপনার ইউনিভার্স বানানো হয়েছে, কিন্তু ছবিটা আপলোড করা যায়নি। পরে সদস্য পেজ থেকে যোগ করতে পারবেন।",
+  noRoomsAdminTitle: "আপনার ইউনিভার্স তৈরি।",
+  noRoomsAdminBody: "নিচের + বোতাম দিয়ে প্রথম রুমটা বানান, তারপর সদস্য পেজ থেকে মানুষকে আমন্ত্রণ জানান।",
+  noRoomsMemberBody: "আপনি {name}-এর সদস্য, কিন্তু এখনো কোনো রুমে নেই। অ্যাডমিনকে বলুন আপনাকে একটা রুমে যোগ করতে।",
+  createRoomHintAdmin: "কে থাকবে বেছে নিন — সদস্য যেকোনো সময় বদলাতে পারবেন।",
+  membersSubAdmin: "মানুষকে অনুমোদন দিন, আমন্ত্রণ জানান আর আপনার ইউনিভার্স সামলান",
+  pendingApprovals: "অনুমোদনের অপেক্ষায়",
+  approveBtn: "অনুমোদন দিন",
+  approvingBtn: "অনুমোদন দেওয়া হচ্ছে…",
+  universeMembersLabel: "ইউনিভার্সের সদস্যরা",
+  inviteSection: "মানুষকে আমন্ত্রণ জানান",
+  inviteHint: "একটা কোড বানিয়ে শেয়ার করুন। কোড যার কাছে থাকবে সে যোগ দিতে চাইতে পারবে — আপনি এখান থেকে অনুমোদন দেবেন। প্রতিটা কোড ১০ বার চলবে আর ৩০ দিন পর মেয়াদ শেষ হবে।",
+  createInviteBtn: "আমন্ত্রণ কোড বানান",
+  inviteCodeOnce: "কোডটা এখনই শেয়ার করুন — এটা আর দেখানো হবে না।",
+  copyCodeBtn: "কোড কপি করুন",
+  copiedBtn: "কপি হয়েছে",
+  copyFailed: "কপি করা যায়নি — কোডটা নিজে কপি করে নিন।",
+  activeInvites: "আমন্ত্রণ কোড",
+  noInvites: "এখনো কোনো আমন্ত্রণ কোড নেই।",
+  inviteUses: "{max}টির মধ্যে {uses}টি ব্যবহৃত",
+  inviteUsesUnlimited: "{uses} বার ব্যবহৃত",
+  inviteExpires: "মেয়াদ শেষ {date}",
+  inviteNoExpiry: "মেয়াদ শেষ হয় না",
+  inviteRevoked: "বাতিল করা হয়েছে",
+  inviteExpired: "মেয়াদ শেষ",
+  revokeBtn: "বাতিল করুন",
+  revokingBtn: "বাতিল হচ্ছে…",
+  couldntLoadInvites: "আমন্ত্রণ কোড লোড করা যায়নি। আবার চেষ্টা করুন।",
+  couldntCreateInvite: "আমন্ত্রণ কোড বানানো যায়নি। আবার চেষ্টা করুন।",
+  couldntRevokeInvite: "ওই কোডটা বাতিল করা যায়নি। আবার চেষ্টা করুন।",
+  couldntApprove: "{name}-কে অনুমোদন দেওয়া যায়নি। আবার চেষ্টা করুন।",
+  couldntRejectMember: "{name}-কে বাতিল করা যায়নি। আবার চেষ্টা করুন।",
+  universeSettings: "আপনার ইউনিভার্স",
+  saveUniverseBtn: "ইউনিভার্স সেভ করুন",
+  universeSaved: "ইউনিভার্স আপডেট হয়েছে।",
+  universeSavedIconFailed: "ইউনিভার্স আপডেট হয়েছে, কিন্তু ছবিটা আপলোড করা যায়নি। ছবিটা আবার দিয়ে দেখুন।",
+  couldntUpdateUniverse: "আপনার ইউনিভার্স আপডেট করা যায়নি। আবার চেষ্টা করুন।",
   messageWord: "মেসেজ"
 }
 };
@@ -1775,9 +2124,17 @@ function applyLang(lang){
   document.querySelectorAll("[data-i18n-ph]").forEach(function(n){
     n.setAttribute("placeholder", tr(n.getAttribute("data-i18n-ph")));
   });
+  document.querySelectorAll("[data-i18n-aria]").forEach(function(n){
+    n.setAttribute("aria-label", tr(n.getAttribute("data-i18n-aria")));
+  });
+  if (typeof renderLangSelectors === "function") renderLangSelectors();
+  if (typeof renderOnboardDynamic === "function") renderOnboardDynamic();
   var mi = $("msgInput");
   if (mi) mi.placeholder = tr("messagePh");
   if (typeof authMode !== "undefined") setAuthMode(authMode);
+  ["createUniverseError","joinUniverseError","pendingError","pendingNote"].forEach(function(id){
+    var n = $(id); if (n) n.classList.add("hidden");
+  });
   if (typeof me !== "undefined" && me) {
     if (!$("roomsView").classList.contains("hidden")) loadRooms();
     if (!$("peopleView").classList.contains("hidden")) loadPeople();
@@ -1807,6 +2164,7 @@ document.getElementById("brandName").textContent = APP_NAME;
 document.getElementById("splashName").textContent = APP_NAME;
 document.getElementById("versionLabelAuth").textContent = "v" + APP_VERSION;
 document.getElementById("versionLabelRooms").textContent = "v" + APP_VERSION;
+document.getElementById("versionLabelOnboard").textContent = "v" + APP_VERSION;
 document.getElementById("wordmark").innerHTML = "";
 var wmText = document.createElement("span");
 wmText.id = "wordmarkText";
@@ -1962,7 +2320,7 @@ function el(tag, cls, text){
   return n;
 }
 function showView(id){
-  ["splashView","authView","roomsView","chatView","peopleView"].forEach(function(v){ $(v).classList.toggle("hidden", v !== id); });
+  ["splashView","authView","onboardView","roomsView","chatView","peopleView"].forEach(function(v){ $(v).classList.toggle("hidden", v !== id); });
   if (typeof updateBottomNav === "function") updateBottomNav(id);
 }
 function showBanner(on){ $("connBanner").classList.toggle("show", !!on); }
@@ -2165,13 +2523,15 @@ window.addEventListener("offline", function(){ showBanner(true); });
 window.addEventListener("online", function(){ showBanner(false); });
 
 function friendlyError(err){
-  var m = (err && err.message) ? err.message : String(err || "Something went wrong.");
-  if (/invalid login credentials/i.test(m)) return "Wrong email or password. Please check and try again.";
-  if (/email not confirmed/i.test(m)) return "Your email isn't confirmed yet. Please tap the link in the confirmation email first.";
-  if (/user already registered/i.test(m)) return "An account with this email already exists. Try signing in instead.";
-  if (/password should be at least/i.test(m)) return "Password is too short — please use at least 6 characters.";
-  if (/failed to fetch|network/i.test(m)) return "Can't reach the server. Check your internet connection and try again.";
-  if (/exceeded the maximum allowed size|entity too large|payload too large|\b413\b/i.test(m)) return "That file is too large — up to 50 MB per file on the free plan.";
+  var m = (err && err.message) ? err.message : String(err || "");
+  if (/invalid login credentials/i.test(m)) return tr("errWrongCredentials");
+  if (/email not confirmed/i.test(m)) return tr("errEmailNotConfirmed");
+  if (/user already registered/i.test(m)) return tr("errAlreadyRegistered");
+  if (/password should be at least/i.test(m)) return tr("errPasswordShort");
+  if (/failed to fetch|network/i.test(m)) return tr("errNetwork");
+  if (/exceeded the maximum allowed size|entity too large|payload too large|\b413\b/i.test(m)) return tr("tooLarge");
+  // Never surface raw (English) server text in Bangla mode.
+  if (LANG === "bn" || !m) return tr("errGeneric");
   return m;
 }
 function initials(name){
@@ -2303,7 +2663,8 @@ $("authForm").addEventListener("submit", async function(ev){
 
 async function doSignOut(){
   try { if (sb) await sb.auth.signOut(); } catch (e) {}
-  me = null; myProfile = null; currentRoom = null;
+  me = null; myProfile = null; currentRoom = null; myRooms = {};
+  if (typeof clearUniverseState === "function") clearUniverseState();
   unsubscribe();
   resetNav();
   showView("authView");
@@ -2328,13 +2689,25 @@ async function afterSignIn(session){
     // itself never opens. (The database seals the data too:
     // can_see_room() returns nothing for a rejected profile.)
     try { await sb.auth.signOut(); } catch (e) {}
-    me = null; myProfile = null; currentRoom = null;
+    me = null; myProfile = null; currentRoom = null; myRooms = {};
+    if (typeof clearUniverseState === "function") clearUniverseState();
     unsubscribe();
     resetNav();
     showView("authView");
     authFail(tr("removedByOwner"));
     return;
   }
+  // v1.10 universe gate: active membership (or the pre-migration
+  // legacy fallback) enters the app exactly as before; pending
+  // waits for approval; no membership gets the create/join choice.
+  var gate = await resolveUniverseGate();
+  if (gate !== "app") { resetNav(); return; }
+  await enterApp();
+}
+
+/* Enter the app proper (room list). Split out of afterSignIn so
+   the onboarding flows (create / approved) land here too. */
+async function enterApp(){
   updateOwnerUI();
   await loadRooms();
   resetNav();
@@ -2355,6 +2728,7 @@ function updateOwnerUI(){
   if (typeof updateBottomNav === "function") updateBottomNav();
   $("roomsTitle").classList.toggle("owner-tappable", isOwner);
   if (isOwner) refreshMyIconBtn();
+  if (typeof renderUniverseChip === "function") renderUniverseChip();
 }
 
 /* ---------- My profile icon (owner only) ----------
@@ -2433,8 +2807,14 @@ async function loadRooms(){
   list.appendChild(el("div", "loading-screen", tr("loadingRooms")));
 
   var mem = await sb.from("memberships")
-    .select("role, rooms(id, name, created_at, is_private, created_by)")
+    .select("role, rooms(id, name, created_at, is_private, created_by, universe_id)")
     .eq("user_id", me.id);
+  if (mem.error && /universe_id/.test(mem.error.message || "")) {
+    // Pre-universe schema: same query without the column.
+    mem = await sb.from("memberships")
+      .select("role, rooms(id, name, created_at, is_private, created_by)")
+      .eq("user_id", me.id);
+  }
 
   list.innerHTML = "";
   if (mem.error) {
@@ -2445,6 +2825,13 @@ async function loadRooms(){
     return;
   }
   var rooms = (mem.data || []).map(function(r){ return r.rooms; }).filter(Boolean);
+  // Scope to the current universe when known. A room with no
+  // universe_id is a pre-universe room I already belong to —
+  // it stays (existing members see no change).
+  if (typeof activeUniverseId === "function" && activeUniverseId()) {
+    var uidNow = activeUniverseId();
+    rooms = rooms.filter(function(r){ return !r.universe_id || r.universe_id === uidNow; });
+  }
   myRooms = {};
   rooms.forEach(function(r){ myRooms[r.id] = r; });
   // The owner also sees rooms he created even if he isn't a
@@ -2453,8 +2840,17 @@ async function loadRooms(){
   if (myProfile && myProfile.is_owner) {
     try {
       var own = await sb.from("rooms")
-        .select("id, name, created_at, is_private, created_by")
+        .select("id, name, created_at, is_private, created_by, universe_id")
         .eq("created_by", me.id);
+      if (own.error && /universe_id/.test(own.error.message || "")) {
+        own = await sb.from("rooms")
+          .select("id, name, created_at, is_private, created_by")
+          .eq("created_by", me.id);
+      }
+      if (!own.error && own.data && typeof activeUniverseId === "function" && activeUniverseId()) {
+        var ownUid = activeUniverseId();
+        own.data = own.data.filter(function(r){ return !r.universe_id || r.universe_id === ownUid; });
+      }
       if (!own.error && own.data) {
         own.data.forEach(function(r){
           if (!myRooms[r.id]) { myRooms[r.id] = r; rooms.push(r); }
@@ -2467,10 +2863,19 @@ async function loadRooms(){
   if (!rooms.length) {
     var empty = el("div", "empty");
     empty.appendChild(emptyIconEl("chat"));
-    var strong = el("strong", null, tr("noRoomsTitle"));
+    var emptyTitle = tr("noRoomsTitle");
+    var emptyBody = tf("noRoomsBody", { app: APP_NAME });
+    if (typeof isUniverseAdmin === "function" && isUniverseAdmin() && !(myProfile && myProfile.is_owner)) {
+      emptyTitle = tr("noRoomsAdminTitle");
+      emptyBody = tr("noRoomsAdminBody");
+    } else if (typeof activeUniverseId === "function" && activeUniverseId()
+               && universeMembership && !(myProfile && myProfile.is_owner)) {
+      emptyBody = tf("noRoomsMemberBody", { name: universeMembership.universe_name || "" });
+    }
+    var strong = el("strong", null, emptyTitle);
     empty.appendChild(strong);
     empty.appendChild(document.createElement("br"));
-    empty.appendChild(document.createTextNode(tf("noRoomsBody", { app: APP_NAME })));
+    empty.appendChild(document.createTextNode(emptyBody));
     list.appendChild(empty);
     return;
   }
@@ -2535,8 +2940,38 @@ function setSeenProfiles(ids){
 }
 async function refreshMemberDot(){
   var dot = $("peopleDot");
-  if (!dot || !sb || !me || !myProfile || !myProfile.is_owner) return;
+  var bdot = $("bnPeopleDot");
+  if (!sb || !me || !myProfile) return;
+  var iAmAdmin = (typeof isUniverseAdmin === "function") && isUniverseAdmin();
+  if (!myProfile.is_owner && !iAmAdmin) return;
   try {
+    // In a universe, "someone new" means new to THIS universe —
+    // and anyone waiting for approval lights the dot for its admin.
+    if (typeof activeUniverseId === "function" && activeUniverseId()) {
+      var um = await listUniverseMembers();
+      if (!um) return;
+      var hasPending = iAmAdmin && um.some(function(m){ return m.status === "pending"; });
+      if (myProfile.is_owner) {
+        var uids = um.map(function(m){ return m.user_id; });
+        var storedU = null;
+        try { storedU = window.localStorage.getItem(seenProfilesKey()); } catch (e) {}
+        if (storedU === null) {
+          setSeenProfiles(uids);
+          if (dot) dot.classList.toggle("hidden", !hasPending);
+          if (bdot) bdot.classList.toggle("hidden", !hasPending);
+          return;
+        }
+        var seenU = getSeenProfiles();
+        var unseenU = uids.some(function(id){ return id !== me.id && seenU.indexOf(id) === -1; });
+        if (dot) dot.classList.toggle("hidden", !(unseenU || hasPending));
+        if (bdot) bdot.classList.toggle("hidden", !(unseenU || hasPending));
+      } else {
+        if (dot) dot.classList.toggle("hidden", !hasPending);
+        if (bdot) bdot.classList.toggle("hidden", !hasPending);
+      }
+      return;
+    }
+    if (!dot || !myProfile.is_owner) return;
     var res = await sb.from("profiles")
       .select("id, display_name, is_bot, is_owner, is_rejected, avatar_url, username")
       .order("display_name");
@@ -3355,7 +3790,7 @@ $("topMenuScrim").addEventListener("click", closeTopMenu);
 $("roomsMenuBtn").addEventListener("click", function(){
   var isOwner = !!(myProfile && myProfile.is_owner);
   var items = [{ label: tr("menuSearchRooms"), icon: ICONS.search, action: toggleRoomSearch }];
-  if (isOwner) items.push({
+  if (isOwner || (typeof isUniverseAdmin === "function" && isUniverseAdmin())) items.push({
     label: tr("menuMembers"),
     icon: ICONS.users,
     dot: !$("peopleDot").classList.contains("hidden"),
@@ -3655,6 +4090,9 @@ $("composer").addEventListener("submit", async function(ev){
   msgInput.style.height = "auto";
   try {
     var payload = { room_id: currentRoom.id, sender_id: me.id, body: body || null };
+    var msgUid = currentRoom.universe_id
+      || ((typeof activeUniverseId === "function") ? activeUniverseId() : null);
+    if (msgUid) payload.universe_id = msgUid;
     if (replyTarget) payload.reply_to = replyTarget.id;
     if (att) {
       var meta = await uploadAttachment(att);
@@ -4105,17 +4543,36 @@ function personAvatar(p){
 async function openCreateRoom(){
   $("createRoomName").value = "";
   $("createRoomError").classList.add("hidden");
+  var hintEl = $("createRoomHint");
+  if (hintEl) {
+    hintEl.textContent = (myProfile && myProfile.is_owner)
+      ? tr("createRoomHint") : tr("createRoomHintAdmin");
+  }
   var list = $("createMemberList");
   list.innerHTML = "";
   list.appendChild(el("div", "hint", tr("loadingWord")));
   openSheetEl("createRoomWrap");
-  var res = await sb.from("profiles").select("id, display_name, is_bot, is_rejected, avatar_url, username").order("display_name");
-  list.innerHTML = "";
-  if (res.error) {
-    list.appendChild(el("div", "hint", tr("couldntLoadList") + friendlyError(res.error)));
-    return;
+  var others = null;
+  if (typeof activeUniverseId === "function" && activeUniverseId()) {
+    // Universe admin: pick from this universe's ACTIVE members only.
+    var umembers = await listUniverseMembers();
+    list.innerHTML = "";
+    if (!umembers) {
+      list.appendChild(el("div", "hint", tr("couldntLoadList") + tr("errGeneric")));
+      return;
+    }
+    others = umembers
+      .filter(function(m){ return m.status === "active" && m.user_id !== me.id; })
+      .map(universeMemberPerson);
+  } else {
+    var res = await sb.from("profiles").select("id, display_name, is_bot, is_rejected, avatar_url, username").order("display_name");
+    list.innerHTML = "";
+    if (res.error) {
+      list.appendChild(el("div", "hint", tr("couldntLoadList") + friendlyError(res.error)));
+      return;
+    }
+    others = (res.data || []).filter(function(p){ return p.id !== me.id && !p.is_rejected; });
   }
-  var others = (res.data || []).filter(function(p){ return p.id !== me.id && !p.is_rejected; });
   if (!others.length) {
     list.appendChild(el("div", "hint", tr("nobodyElse")));
     return;
@@ -4155,18 +4612,37 @@ $("createRoomSubmit").addEventListener("click", async function(){
   btn.disabled = true;
   btn.textContent = tr("creatingBtn");
   try {
-    var roomRes = await sb.from("rooms")
-      .insert({ name: name, created_by: me.id })
-      .select("id, name, created_at, is_private, created_by")
-      .single();
-    if (roomRes.error) throw roomRes.error;
-    var room = roomRes.data;
-    var rows = [{ room_id: room.id, user_id: me.id, role: "admin" }];
-    $("createMemberList").querySelectorAll("input.pick-check").forEach(function(c){
-      if (c.checked) rows.push({ room_id: room.id, user_id: c.dataset.userId, role: "member" });
-    });
-    var memRes = await sb.from("memberships").insert(rows);
-    if (memRes.error) throw memRes.error;
+    var room = null;
+    if (typeof activeUniverseId === "function" && activeUniverseId()) {
+      // Universe admin path: the RPC creates the room inside the
+      // universe and adds the picked active members.
+      var pickedIds = [];
+      $("createMemberList").querySelectorAll("input.pick-check").forEach(function(c){
+        if (c.checked) pickedIds.push(c.dataset.userId);
+      });
+      var rpcRes = await sb.rpc("create_universe_room", {
+        p_universe_id: activeUniverseId(), p_name: name, p_member_ids: pickedIds
+      });
+      if (rpcRes.error) {
+        errBox.textContent = universeErrorText(rpcRes.error, "room");
+        errBox.classList.remove("hidden");
+        return;
+      }
+      room = rpcRes.data;
+    } else {
+      var roomRes = await sb.from("rooms")
+        .insert({ name: name, created_by: me.id })
+        .select("id, name, created_at, is_private, created_by")
+        .single();
+      if (roomRes.error) throw roomRes.error;
+      room = roomRes.data;
+      var rows = [{ room_id: room.id, user_id: me.id, role: "admin" }];
+      $("createMemberList").querySelectorAll("input.pick-check").forEach(function(c){
+        if (c.checked) rows.push({ room_id: room.id, user_id: c.dataset.userId, role: "member" });
+      });
+      var memRes = await sb.from("memberships").insert(rows);
+      if (memRes.error) throw memRes.error;
+    }
     // One gesture, two moves: the sheet closes and the new room
     // opens. Swap the sheet's history layer for the room's
     // (navReplaceTop) instead of pop + push, so a single back
@@ -4193,7 +4669,19 @@ async function loadPeople(){
   showView("peopleView");
   var iAmOwnerP = !!(myProfile && myProfile.is_owner);
   var subEl = document.querySelector("#peopleView .topbar .sub");
-  if (subEl) subEl.textContent = tr(iAmOwnerP ? "membersSub" : "membersSubMember");
+  if (subEl) {
+    subEl.textContent = iAmOwnerP ? tr("membersSub")
+      : ((typeof isUniverseAdmin === "function" && isUniverseAdmin())
+          ? tr("membersSubAdmin") : tr("membersSubMember"));
+  }
+  if (typeof activeUniverseId === "function" && activeUniverseId()) {
+    var handled = await loadUniversePeople();
+    if (handled) return;
+    // RPC unavailable: fall through to the legacy list below.
+  }
+  await loadPeopleLegacy();
+}
+async function loadPeopleLegacy(){
   var list = $("peopleList");
   list.innerHTML = "";
   list.appendChild(el("div", "loading-screen", tr("loadingEveryone")));
@@ -4329,7 +4817,7 @@ $("peopleBackBtn").addEventListener("click", function(){
 async function openAssignSheet(person){
   assignPerson = person;
   assignCurrent = {};
-  $("assignTitle").textContent = person.display_name + " — rooms";
+  $("assignTitle").textContent = tf("assignSuffix", { name: person.display_name });
   $("assignError").classList.add("hidden");
   $("assignUsername").value = person.username ? "@" + person.username : "";
   $("assignUsernameError").classList.add("hidden");
@@ -4340,7 +4828,9 @@ async function openAssignSheet(person){
   openSheetEl("assignWrap");
   var res = await sb.from("memberships").select("room_id").eq("user_id", person.id);
   if (!res.error && res.data) {
-    res.data.forEach(function(r){ assignCurrent[r.room_id] = true; });
+    // Only rooms in the current scope (myRooms is universe-filtered):
+    // saving must never remove someone from a room outside it.
+    res.data.forEach(function(r){ if (myRooms[r.room_id]) assignCurrent[r.room_id] = true; });
   }
   list.innerHTML = "";
   var rooms = Object.values(myRooms);
@@ -4461,13 +4951,26 @@ async function openAddMembers(){
   list.innerHTML = "";
   list.appendChild(el("div", "hint", tr("loadingWord")));
   openSheetEl("addMembersWrap");
-  var res = await sb.from("profiles").select("id, display_name, is_bot, is_rejected, avatar_url, username").order("display_name");
-  list.innerHTML = "";
-  if (res.error) {
-    list.appendChild(el("div", "hint", tr("couldntLoadList") + friendlyError(res.error)));
-    return;
+  var candidates = null;
+  if (typeof activeUniverseId === "function" && activeUniverseId()) {
+    var um2 = await listUniverseMembers();
+    list.innerHTML = "";
+    if (!um2) {
+      list.appendChild(el("div", "hint", tr("couldntLoadList") + tr("errGeneric")));
+      return;
+    }
+    candidates = um2
+      .filter(function(m){ return m.status === "active" && !roomMembers[m.user_id]; })
+      .map(universeMemberPerson);
+  } else {
+    var res = await sb.from("profiles").select("id, display_name, is_bot, is_rejected, avatar_url, username").order("display_name");
+    list.innerHTML = "";
+    if (res.error) {
+      list.appendChild(el("div", "hint", tr("couldntLoadList") + friendlyError(res.error)));
+      return;
+    }
+    candidates = (res.data || []).filter(function(p){ return !roomMembers[p.id] && !p.is_rejected; });
   }
-  var candidates = (res.data || []).filter(function(p){ return !roomMembers[p.id] && !p.is_rejected; });
   if (!candidates.length) {
     list.appendChild(el("div", "hint", tr("everyoneAlready")));
     return;
@@ -4519,6 +5022,8 @@ $("addMembersCancel").addEventListener("click", function(){ navCloseSheet("addMe
 function shareTargets(){
   return Object.values(myRooms).filter(function(r){
     if (currentRoom && r.id === currentRoom.id) return false;
+    if (typeof activeUniverseId === "function" && activeUniverseId()
+        && r.universe_id && r.universe_id !== activeUniverseId()) return false;
     if (!r.is_private) return true;
     return !!(myProfile && myProfile.is_owner && r.created_by === me.id);
   });
@@ -4592,6 +5097,9 @@ async function doShare(targetRoom, btn){
     var label = currentRoom ? tf("forwardedFrom", { name: currentRoom.name }) : tr("forwardedFromOther");
     var body = m.body ? label + "\n" + m.body : label;
     var payload = { room_id: targetRoom.id, sender_id: me.id, body: body };
+    var shareUid = targetRoom.universe_id
+      || ((typeof activeUniverseId === "function") ? activeUniverseId() : null);
+    if (shareUid) payload.universe_id = shareUid;
     if (m.attachment_path) {
       var meta = await copyAttachmentToRoom(m, targetRoom);
       for (var k in meta) payload[k] = meta[k];
@@ -4648,7 +5156,7 @@ function updateBottomNav(viewId){
   $("bnChats").classList.toggle("active", currentTab === "chats");
   $("bnMembers").classList.toggle("active", currentTab === "members");
   $("bnProfile").classList.toggle("active", currentTab === "profile");
-  $("bnPlus").classList.toggle("hidden", !(myProfile && myProfile.is_owner));
+  $("bnPlus").classList.toggle("hidden", !((typeof canCreateRooms === "function") ? canCreateRooms() : (myProfile && myProfile.is_owner)));
   refreshNavProfileIcon();
 }
 $("bnChats").addEventListener("click", function(){
@@ -4667,7 +5175,7 @@ $("bnMembers").addEventListener("click", function(){
   }
 });
 $("bnPlus").addEventListener("click", function(){
-  if (myProfile && myProfile.is_owner) openCreateRoom();
+  if ((typeof canCreateRooms === "function") ? canCreateRooms() : (myProfile && myProfile.is_owner)) openCreateRoom();
 });
 function openProfileSheet(){
   if (!myProfile) return;
@@ -4871,6 +5379,930 @@ async function togglePin(m){
   loadPins(currentRoom.id);
 }
 
+/* ============================================================
+   v1.10 — UNIVERSES: admin/member onboarding, invites, approvals
+   One person, one universe — there is deliberately NO universe
+   switcher (privacy decision, 2026-12-15). After sign-in the
+   gate asks the backend who I am:
+     active  -> straight into the app (existing members: no change)
+     pending -> waiting-for-approval screen
+     none    -> choice: create my own universe (I become admin)
+                or join someone else's with an invite code
+     RPC missing / unreachable (pre-migration) -> LEGACY fallback
+                straight into the current app, so nobody who is
+                already inside ever sees a choice screen.
+   All backend access goes through the B3 RPC contract; every
+   string here is i18n (EN + BN) and AU_* errors are mapped to
+   localized text — raw server English never reaches Bangla UI.
+   ============================================================ */
+var universeMembership = null;  // my_universe_membership jsonb, or null
+var universeState = "unknown";  // unknown | legacy | active | pending | none
+var universeCheckSeq = 0;       // guards against sign-out mid-check
+var onboardPanel = "choice";    // choice | create | join | pending
+var onboardIconFile = null;     // picture picked on the create form
+
+function clearUniverseState(){
+  universeCheckSeq++;
+  universeMembership = null;
+  universeState = "unknown";
+  onboardPanel = "choice";
+  onboardIconFile = null;
+  var chip = $("universeChip");
+  if (chip) chip.classList.add("hidden");
+  var notice = $("universeNotice");
+  if (notice) notice.classList.add("hidden");
+}
+function activeUniverseId(){
+  return (universeState === "active" && universeMembership && universeMembership.universe_id)
+    ? universeMembership.universe_id : null;
+}
+function isUniverseAdmin(){
+  if (!activeUniverseId() || !me) return false;
+  return universeMembership.owner_admin_id === me.id
+    || universeMembership.role === "admin"
+    || universeMembership.role === "owner";
+}
+function canCreateRooms(){
+  if (isUniverseAdmin()) return true;
+  // Legacy fallback (pre-migration): platform owner only, as before.
+  return universeState === "legacy" && !!(myProfile && myProfile.is_owner);
+}
+function normalizeMembership(data){
+  var m = Array.isArray(data) ? data[0] : data;
+  return (m && typeof m === "object" && m.universe_id) ? m : null;
+}
+function errText(err){
+  if (!err) return "";
+  return [err.message, err.details, err.hint, err.code, err.status]
+    .filter(Boolean).join(" ");
+}
+function isMissingRpc(err){
+  return (err && err.code === "PGRST202")
+    || /could not find the function|function .* does not exist|schema cache/i.test(errText(err));
+}
+function isTransientError(err){
+  return /failed to fetch|network|timeout|timed out|\b(502|503|504)\b/i.test(errText(err))
+    || (err && typeof err.status === "number" && err.status >= 500);
+}
+/* Map backend AU_* errors to localized text. context "room"
+   disambiguates AU_INVALID_NAME. Unknown errors stay generic —
+   never raw server text. */
+function universeErrorText(err, context){
+  var t = errText(err);
+  if (/AU_ALREADY_MEMBER/.test(t)) return tr("errAlreadyMember");
+  if (/AU_INVALID_ICON/.test(t)) return tr("errInvalidUniverseIcon");
+  if (/AU_INVALID_INVITE/.test(t)) return tr("errInvalidInvite");
+  if (/AU_NOT_SIGNED_IN/.test(t)) return tr("errNotSignedIn");
+  if (/AU_NOT_ADMIN/.test(t)) return tr("errNotAdmin");
+  if (/AU_MEMBER_NOT_ACTIVE/.test(t)) return tr("errMemberNotActive");
+  if (/AU_NOT_MEMBER/.test(t)) return tr("errNotMember");
+  if (/AU_MEMBER_NOT_FOUND/.test(t)) return tr("errMemberNotFound");
+  if (/AU_CANNOT_CHANGE_SELF/.test(t)) return tr("errCannotChangeSelf");
+  if (/AU_CANNOT_CHANGE_OWNER/.test(t)) return tr("errCannotChangeOwner");
+  if (/AU_INVALID_STATUS/.test(t)) return tr("errInvalidStatus");
+  if (/AU_INVALID_MAX_USES/.test(t)) return tr("errInvalidMaxUses");
+  if (/AU_INVALID_EXPIRY/.test(t)) return tr("errInvalidExpiry");
+  if (/AU_UNIVERSE_NOT_ACTIVE/.test(t)) return tr("errUniverseNotActive");
+  if (/AU_TOO_MANY_MEMBERS/.test(t)) return tr("errTooManyMembers");
+  if (/AU_INVALID_NAME/.test(t)) {
+    return tr(context === "room" ? "errInvalidRoomName" : "errInvalidUniverseName");
+  }
+  if (/failed to fetch|network/i.test(t)) return tr("errNetwork");
+  return tr("errGeneric");
+}
+function delayMs(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
+
+/* ---------- language selectors (auth + onboarding) ---------- */
+function renderLangSelectors(){
+  document.querySelectorAll("[data-lang-btn]").forEach(function(b){
+    b.classList.toggle("active", b.getAttribute("data-lang-btn") === LANG);
+  });
+}
+document.querySelectorAll("[data-lang-btn]").forEach(function(b){
+  b.addEventListener("click", function(){ applyLang(b.getAttribute("data-lang-btn")); });
+});
+
+/* ---------- universe icon / chip / notice ---------- */
+function universeAvatarEl(name, iconUrl){
+  if (iconUrl) {
+    var img = el("img", "avatar");
+    img.src = iconUrl;
+    img.alt = "";
+    img.loading = "lazy";
+    return img;
+  }
+  var av = el("div", "avatar", initials(name || "?"));
+  av.style.background = avatarColor(name || "?");
+  return av;
+}
+/* A small universe header on the room list — only for a NEW
+   universe admin (not the platform owner), so existing members'
+   home screen is pixel-for-pixel what it was. */
+function renderUniverseChip(){
+  var chip = $("universeChip");
+  if (!chip) return;
+  var show = isUniverseAdmin() && !(myProfile && myProfile.is_owner);
+  chip.classList.toggle("hidden", !show);
+  if (!show) return;
+  chip.innerHTML = "";
+  chip.appendChild(universeAvatarEl(universeMembership.universe_name,
+                                     universeMembership.universe_icon_url));
+  chip.appendChild(el("div", "u-name", universeMembership.universe_name || ""));
+}
+function showUniverseNotice(text){
+  var n = $("universeNotice");
+  if (!n) return;
+  n.textContent = text;
+  n.classList.remove("hidden");
+}
+$("universeNotice").addEventListener("click", function(){
+  $("universeNotice").classList.add("hidden");
+});
+
+/* ---------- onboarding screens ---------- */
+function showOnboardPanel(panel){
+  onboardPanel = panel;
+  $("onboardChoice").classList.toggle("hidden", panel !== "choice");
+  $("onboardCreate").classList.toggle("hidden", panel !== "create");
+  $("onboardJoin").classList.toggle("hidden", panel !== "join");
+  $("onboardPending").classList.toggle("hidden", panel !== "pending");
+  renderOnboardDynamic();
+}
+function showOnboarding(panel){
+  showView("onboardView");
+  showOnboardPanel(panel);
+}
+/* Dynamic (non data-i18n) onboarding text, re-rendered on every
+   language switch so Bangla mode is Bangla everywhere. Universe
+   names and file names are content and stay as they are. */
+function renderOnboardDynamic(){
+  var v = $("versionLabelOnboard");
+  if (v) v.textContent = "v" + APP_VERSION;
+  // create-form picture row
+  var prev = $("universeIconPreview");
+  if (prev) {
+    prev.innerHTML = "";
+    if (onboardIconFile) {
+      var img = el("img", "avatar");
+      try { img.src = URL.createObjectURL(onboardIconFile); } catch (e) {}
+      img.alt = "";
+      prev.appendChild(img);
+    } else {
+      var nameVal = ($("universeNameInput") && $("universeNameInput").value.trim()) || "?";
+      prev.appendChild(universeAvatarEl(nameVal, null));
+    }
+  }
+  var iconBtn = $("universeIconBtn");
+  if (iconBtn) iconBtn.textContent = tr(onboardIconFile ? "changePicture" : "choosePicture");
+  var iconName = $("universeIconName");
+  if (iconName) iconName.textContent = onboardIconFile ? onboardIconFile.name : tr("noPictureChosen");
+  var createBtn = $("createUniverseSubmit");
+  if (createBtn && !createBtn.disabled) createBtn.textContent = tr("createUniverseBtn");
+  var joinBtn = $("joinUniverseSubmit");
+  if (joinBtn && !joinBtn.disabled) joinBtn.textContent = tr("joinBtn");
+  var checkBtn = $("pendingCheckBtn");
+  if (checkBtn && !checkBtn.disabled) checkBtn.textContent = tr("checkAgain");
+  // pending screen
+  if (universeMembership) {
+    var pIcon = $("pendingUniverseIcon");
+    if (pIcon) {
+      pIcon.innerHTML = "";
+      pIcon.appendChild(universeAvatarEl(universeMembership.universe_name,
+                                         universeMembership.universe_icon_url));
+    }
+    var pName = $("pendingUniverseName");
+    if (pName) pName.textContent = universeMembership.universe_name || "";
+    var pBody = $("pendingBody");
+    if (pBody) pBody.textContent = tf("pendingBody", { name: universeMembership.universe_name || "" });
+  }
+}
+function onboardError(boxId, text){
+  var box = $(boxId);
+  box.textContent = text;
+  box.classList.remove("hidden");
+}
+
+/* ---------- the gate ---------- */
+/* Returns "app" when the user may enter, "onboarding" when a
+   choice/pending screen is up, "stale" if they signed out
+   mid-check. Missing RPC (pre-migration) and persistent errors
+   fall back to LEGACY: straight into the current app. */
+async function resolveUniverseGate(){
+  if (!sb || !me) return "app";
+  var seq = ++universeCheckSeq;
+  var uid = me.id;
+  showView("splashView");
+  var attempt = 0;
+  while (true) {
+    var res = null, thrown = null;
+    try { res = await sb.rpc("my_universe_membership"); }
+    catch (e) { thrown = e; }
+    if (seq !== universeCheckSeq || !me || me.id !== uid) return "stale";
+    var err = thrown || (res && res.error);
+    if (!err) {
+      var m = normalizeMembership(res.data);
+      if (!m) {
+        universeMembership = null;
+        universeState = "none";
+        showOnboarding("choice");
+        return "onboarding";
+      }
+      universeMembership = m;
+      if (m.status === "active") {
+        universeState = "active";
+        return "app";
+      }
+      if (m.status === "pending") {
+        universeState = "pending";
+        showOnboarding("pending");
+        return "onboarding";
+      }
+      // Any other status (e.g. rejected) is no membership: choose again.
+      universeMembership = null;
+      universeState = "none";
+      showOnboarding("choice");
+      return "onboarding";
+    }
+    if (isMissingRpc(err)) {
+      universeMembership = null;
+      universeState = "legacy";
+      return "app";
+    }
+    attempt++;
+    if (isTransientError(err) && attempt <= 2) {
+      await delayMs(attempt * 800);
+      if (seq !== universeCheckSeq || !me || me.id !== uid) return "stale";
+      continue;
+    }
+    // Persistent error: legacy fallback — existing members are
+    // never locked out by an onboarding check.
+    universeMembership = null;
+    universeState = "legacy";
+    return "app";
+  }
+}
+/* Route a fresh membership (create / redeem / re-check) onward. */
+async function routeMembership(m){
+  if (!m) { showOnboarding("choice"); return; }
+  universeMembership = m;
+  if (m.status === "active") {
+    universeState = "active";
+    await enterApp();
+  } else if (m.status === "pending") {
+    universeState = "pending";
+    showOnboarding("pending");
+  } else {
+    universeMembership = null;
+    universeState = "none";
+    showOnboarding("choice");
+  }
+}
+async function handleAlreadyMember(){
+  // The backend says a membership exists — ask where it stands
+  // and go there instead of leaving the user on an error.
+  var gate = await resolveUniverseGate();
+  if (gate === "app") await enterApp();
+}
+async function handleNotSignedIn(){
+  await doSignOut();
+  authFail(tr("errNotSignedIn"));
+}
+
+/* Upload a universe picture into my own avatars folder and
+   return its public URL. Throws AU_INVALID_ICON for non-images. */
+async function uploadUniverseIcon(file, universeId){
+  if (!file || !/^image\//.test(file.type || "")) {
+    throw { message: "AU_INVALID_ICON" };
+  }
+  var path = me.id + "/universe-" + universeId + ".jpg";
+  var up = await sb.storage.from("avatars").upload(path, file, {
+    contentType: file.type || "image/jpeg",
+    upsert: true
+  });
+  if (up.error) throw up.error;
+  return SUPABASE_URL + "/storage/v1/object/public/avatars/" + path + "?v=" + Date.now();
+}
+
+/* ---------- create my universe ---------- */
+$("choiceCreateBtn").addEventListener("click", function(){
+  $("createUniverseError").classList.add("hidden");
+  showOnboardPanel("create");
+});
+$("choiceJoinBtn").addEventListener("click", function(){
+  $("joinUniverseError").classList.add("hidden");
+  showOnboardPanel("join");
+});
+$("createUniverseBack").addEventListener("click", function(){ showOnboardPanel("choice"); });
+$("joinUniverseBack").addEventListener("click", function(){ showOnboardPanel("choice"); });
+$("onboardSignOutBtn").addEventListener("click", doSignOut);
+$("pendingSignOutBtn").addEventListener("click", doSignOut);
+$("universeIconBtn").addEventListener("click", function(){ $("universeIconInput").click(); });
+$("universeIconInput").addEventListener("change", function(){
+  var input = $("universeIconInput");
+  var file = input.files && input.files[0];
+  input.value = "";
+  if (!file) return;
+  if (!/^image\//.test(file.type || "")) {
+    onboardError("createUniverseError", tr("errInvalidUniverseIcon"));
+    return;
+  }
+  $("createUniverseError").classList.add("hidden");
+  onboardIconFile = file;
+  renderOnboardDynamic();
+});
+$("universeNameInput").addEventListener("input", function(){
+  if (!onboardIconFile) renderOnboardDynamic();
+});
+$("universeNameInput").addEventListener("keydown", function(ev){
+  if (ev.key === "Enter") { ev.preventDefault(); $("createUniverseSubmit").click(); }
+});
+$("inviteCodeInput").addEventListener("keydown", function(ev){
+  if (ev.key === "Enter") { ev.preventDefault(); $("joinUniverseSubmit").click(); }
+});
+
+$("createUniverseSubmit").addEventListener("click", async function(){
+  if (!sb || !me) return;
+  var name = $("universeNameInput").value.trim();
+  $("createUniverseError").classList.add("hidden");
+  if (!name) { onboardError("createUniverseError", tr("giveUniverseName")); return; }
+  var btn = $("createUniverseSubmit");
+  btn.disabled = true;
+  btn.textContent = tr("creatingUniverseBtn");
+  try {
+    var res = await sb.rpc("create_universe", { p_name: name, p_icon_url: null });
+    if (res.error) throw res.error;
+    var m = normalizeMembership(res.data);
+    if (!m) { onboardError("createUniverseError", tr("errGeneric")); return; }
+    universeMembership = m;
+    universeState = (m.status === "pending") ? "pending" : "active";
+    // Optional picture: upload, then point the universe at it.
+    // A picture failure never loses the universe — it is kept
+    // and a localized notice explains the picture can come later.
+    var iconFailed = false;
+    if (onboardIconFile && m.universe_id) {
+      try {
+        var url = await uploadUniverseIcon(onboardIconFile, m.universe_id);
+        var upd = await sb.rpc("update_universe_identity", {
+          p_universe_id: m.universe_id, p_name: m.universe_name || name, p_icon_url: url
+        });
+        if (upd.error) throw upd.error;
+        var m2 = normalizeMembership(upd.data);
+        if (m2) universeMembership = m2;
+        else universeMembership.universe_icon_url = url;
+      } catch (e) { iconFailed = true; }
+    }
+    onboardIconFile = null;
+    await routeMembership(universeMembership);
+    if (iconFailed && universeState === "active") {
+      showUniverseNotice(tr("iconUploadFailedNotice"));
+    }
+  } catch (err) {
+    if (/AU_ALREADY_MEMBER/.test(errText(err))) { await handleAlreadyMember(); return; }
+    if (/AU_NOT_SIGNED_IN/.test(errText(err))) { await handleNotSignedIn(); return; }
+    onboardError("createUniverseError", universeErrorText(err));
+  } finally {
+    btn.disabled = false;
+    btn.textContent = tr("createUniverseBtn");
+  }
+});
+
+/* ---------- join with an invite code ---------- */
+$("joinUniverseSubmit").addEventListener("click", async function(){
+  if (!sb || !me) return;
+  var code = $("inviteCodeInput").value.trim();
+  $("joinUniverseError").classList.add("hidden");
+  if (!code) { onboardError("joinUniverseError", tr("enterInviteCode")); return; }
+  var btn = $("joinUniverseSubmit");
+  btn.disabled = true;
+  btn.textContent = tr("joiningBtn");
+  try {
+    var res = await sb.rpc("redeem_universe_invite", { p_code: code });
+    if (res.error) throw res.error;
+    var m = normalizeMembership(res.data);
+    if (!m) { onboardError("joinUniverseError", tr("errGeneric")); return; }
+    $("inviteCodeInput").value = "";
+    await routeMembership(m);
+  } catch (err) {
+    if (/AU_ALREADY_MEMBER/.test(errText(err))) { await handleAlreadyMember(); return; }
+    if (/AU_NOT_SIGNED_IN/.test(errText(err))) { await handleNotSignedIn(); return; }
+    onboardError("joinUniverseError", universeErrorText(err));
+  } finally {
+    btn.disabled = false;
+    btn.textContent = tr("joinBtn");
+  }
+});
+
+/* ---------- pending: check again ---------- */
+$("pendingCheckBtn").addEventListener("click", async function(){
+  if (!sb || !me) return;
+  var btn = $("pendingCheckBtn");
+  btn.disabled = true;
+  btn.textContent = tr("checkingBtn");
+  $("pendingError").classList.add("hidden");
+  $("pendingNote").classList.add("hidden");
+  try {
+    var res = await sb.rpc("my_universe_membership");
+    if (res.error) throw res.error;
+    var m = normalizeMembership(res.data);
+    if (!m) {
+      universeMembership = null;
+      universeState = "none";
+      showOnboardPanel("choice");
+      return;
+    }
+    if (m.status === "pending") {
+      universeMembership = m;
+      renderOnboardDynamic();
+      var note = $("pendingNote");
+      note.textContent = tr("pendingStill");
+      note.classList.remove("hidden");
+      return;
+    }
+    await routeMembership(m);
+  } catch (err) {
+    // Stay on the pending screen — a failed re-check must not
+    // dump a waiting user into the app or back to the choice.
+    onboardError("pendingError", universeErrorText(err));
+  } finally {
+    btn.disabled = false;
+    btn.textContent = tr("checkAgain");
+  }
+});
+
+/* ---------- universe members (Members view, pickers, dot) ---------- */
+/* Returns the member array, or null when the RPC is unavailable
+   (callers then fall back to the legacy profile list). */
+async function listUniverseMembers(){
+  if (!sb || !activeUniverseId()) return null;
+  try {
+    var res = await sb.rpc("list_universe_members", { p_universe_id: activeUniverseId() });
+    if (res.error) {
+      // Rejected/suspended/non-member: an empty universe list,
+      // never the legacy all-profiles fallback.
+      if (/AU_NOT_MEMBER/.test(errText(res.error))) return [];
+      return null;
+    }
+    return Array.isArray(res.data) ? res.data : [];
+  } catch (e) { return null; }
+}
+/* Adapt a universe-member row to the person shape the existing
+   rows/pickers render (display name / username may be
+   universe-scoped overrides). */
+function universeMemberPerson(m){
+  return {
+    id: m.user_id,
+    display_name: m.universe_display_name || m.display_name || "",
+    username: m.universe_username || m.username || null,
+    avatar_url: m.avatar_url || null,
+    is_bot: !!m.is_bot || m.kind === "agent" || m.kind === "bot",
+    is_owner: !!m.is_owner,
+    is_rejected: m.status === "rejected",
+    _status: m.status,
+    _role: m.role
+  };
+}
+function universeRoleText(p){
+  if (p.is_bot) return tr("roleAssistant");
+  if (p.is_owner || p._role === "admin" || p._role === "owner") return tr("roleAdmin");
+  return tr("roleMember");
+}
+
+/* Members view scoped to the current universe. Returns false
+   when the RPC is unavailable so loadPeople can run legacy. */
+async function loadUniversePeople(){
+  var list = $("peopleList");
+  list.innerHTML = "";
+  list.appendChild(el("div", "loading-screen", tr("loadingEveryone")));
+  var members = await listUniverseMembers();
+  if (!members) return false;
+  await renderUniversePeople(members);
+  return true;
+}
+
+async function renderUniversePeople(members){
+  var list = $("peopleList");
+  list.innerHTML = "";
+  var admin = isUniverseAdmin();
+  var iAmOwner = !!(myProfile && myProfile.is_owner);
+  var pending = members.filter(function(m){ return m.status === "pending"; });
+  var active = members.filter(function(m){ return m.status === "active"; });
+  active.sort(function(a, b){
+    var pa = universeMemberPerson(a), pb = universeMemberPerson(b);
+    var ra = (pa.is_owner || pa._role === "admin") ? 0 : 1;
+    var rb = (pb.is_owner || pb._role === "admin") ? 0 : 1;
+    if (ra !== rb) return ra - rb;
+    return pa.display_name.localeCompare(pb.display_name);
+  });
+
+  // Room counts keep the platform owner's assign flow exactly as
+  // it was — counted only over rooms in the current scope.
+  var counts = {};
+  if (iAmOwner) {
+    try {
+      var mems = await sb.from("memberships").select("user_id, room_id");
+      if (!mems.error && mems.data) {
+        mems.data.forEach(function(r){
+          if (myRooms[r.room_id]) counts[r.user_id] = (counts[r.user_id] || 0) + 1;
+        });
+      }
+    } catch (e) {}
+  }
+  var seenSnapshot = getSeenProfiles();
+
+  function personRow(p, subText, subHot){
+    var row = el("div", "person-row");
+    var awrap = el("span", "avatar-wrap");
+    awrap.appendChild(personAvatar(p));
+    if (iAmOwner && p.id !== me.id && seenSnapshot.indexOf(p.id) === -1) {
+      awrap.appendChild(el("span", "member-dot"));
+    }
+    row.appendChild(awrap);
+    row.appendChild(personRowMeta(p, subText, subHot));
+    return row;
+  }
+  function ownerSub(p){
+    var n = counts[p.id] || 0;
+    return {
+      text: n === 0 ? tr("notInAnyRoomSub")
+        : (LANG === "bn" ? tf("inRoomBn", { n: n })
+           : (n === 1 ? tr("inRoomOne") : tf("inRoomMany", { n: n }))),
+      hot: n === 0
+    };
+  }
+
+  // Pending approvals — admin only, first (they need action).
+  if (admin && pending.length) {
+    list.appendChild(el("div", "group-label hot", tr("pendingApprovals")));
+    pending.forEach(function(m){
+      var p = universeMemberPerson(m);
+      var row = personRow(p, tr("pendingTitle"), true);
+      row.style.cursor = "default";
+      var approve = el("button", "row-btn approve", tr("approveBtn"));
+      approve.type = "button";
+      approve.addEventListener("click", function(ev){
+        ev.stopPropagation();
+        setUniverseMemberStatus(p, "active", approve);
+      });
+      row.appendChild(approve);
+      var reject = el("button", "row-btn danger", tr("rejectBtn"));
+      reject.type = "button";
+      var armTimer = null;
+      reject.addEventListener("click", function(ev){
+        ev.stopPropagation();
+        if (!reject.classList.contains("armed")) {
+          reject.classList.add("armed");
+          reject.textContent = tf("rejectArm", { name: p.display_name });
+          armTimer = setTimeout(function(){
+            reject.classList.remove("armed");
+            reject.textContent = tr("rejectBtn");
+          }, 4000);
+          return;
+        }
+        if (armTimer) { clearTimeout(armTimer); armTimer = null; }
+        setUniverseMemberStatus(p, "rejected", reject);
+      });
+      row.appendChild(reject);
+      list.appendChild(row);
+    });
+  }
+
+  // Active members. Non-admins see this list only.
+  list.appendChild(el("div", "group-label", tr("universeMembersLabel")));
+  if (!active.length) {
+    list.appendChild(el("div", "empty", tr("nobodyYet")));
+  }
+  active.forEach(function(m){
+    var p = universeMemberPerson(m);
+    var sub = iAmOwner ? ownerSub(p) : { text: universeRoleText(p), hot: false };
+    var row = personRow(p, sub.text, sub.hot);
+    (function(person){
+      if (iAmOwner && !person.is_rejected) {
+        row.addEventListener("click", function(){ openAssignSheet(person); });
+      } else {
+        row.style.cursor = "default";
+      }
+      // Legacy platform reject stays for the platform owner —
+      // never on himself or on a bot, exactly as before.
+      if (iAmOwner && !person.is_owner && !person.is_bot && !person.is_rejected
+          && !(me && person.id === me.id)) {
+        var rb = el("button", "row-btn danger", tr("rejectBtn"));
+        rb.type = "button";
+        var armTimer2 = null;
+        rb.addEventListener("click", function(ev){
+          ev.stopPropagation();
+          if (!rb.classList.contains("armed")) {
+            rb.classList.add("armed");
+            rb.textContent = tf("rejectArm", { name: person.display_name });
+            armTimer2 = setTimeout(function(){
+              rb.classList.remove("armed");
+              rb.textContent = tr("rejectBtn");
+            }, 4000);
+            return;
+          }
+          if (armTimer2) { clearTimeout(armTimer2); armTimer2 = null; }
+          rb.disabled = true;
+          rb.textContent = tr("rejectingBtn");
+          rejectPerson(person);
+        });
+        row.appendChild(rb);
+      }
+    })(p);
+    list.appendChild(row);
+  });
+
+  if (iAmOwner) {
+    setSeenProfiles(members.map(function(m){ return m.user_id; }));
+    var keepDot = admin && pending.length > 0;
+    var pd = $("peopleDot");
+    if (pd) pd.classList.toggle("hidden", !keepDot);
+    var bpd = $("bnPeopleDot");
+    if (bpd) bpd.classList.toggle("hidden", !keepDot);
+  }
+
+  if (admin) {
+    list.appendChild(buildInviteCard());
+    list.appendChild(buildUniverseSettingsCard());
+  }
+}
+
+async function setUniverseMemberStatus(person, status, btn){
+  if (!activeUniverseId()) return;
+  if (btn) {
+    btn.disabled = true;
+    btn.textContent = status === "active" ? tr("approvingBtn") : tr("rejectingBtn");
+  }
+  try {
+    var res = await sb.rpc("set_universe_member_status", {
+      p_universe_id: activeUniverseId(), p_user_id: person.id, p_status: status
+    });
+    if (res.error) throw res.error;
+  } catch (err) {
+    alert(/AU_/.test(errText(err)) ? universeErrorText(err)
+      : tf(status === "active" ? "couldntApprove" : "couldntRejectMember",
+           { name: person.display_name }));
+    if (btn) {
+      btn.disabled = false;
+      btn.textContent = status === "active" ? tr("approveBtn") : tr("rejectBtn");
+      btn.classList.remove("armed");
+    }
+    return;
+  }
+  await loadPeople();
+  refreshMemberDot();
+}
+
+/* ---------- invites (admin) ---------- */
+function fmtInviteDate(iso){
+  var d = new Date(iso);
+  if (isNaN(d.getTime())) return "";
+  return d.toLocaleDateString(LANG === "bn" ? "bn-BD" : "en-GB",
+    { day: "numeric", month: "short", year: "numeric" });
+}
+function buildInviteCard(){
+  var card = el("div", "universe-card");
+  card.appendChild(el("div", "uc-title", tr("inviteSection")));
+  card.appendChild(el("div", "uc-hint", tr("inviteHint")));
+  var errBox = el("div", "error-box hidden");
+  card.appendChild(errBox);
+  var codeWrap = el("div", "hidden");
+  var codeBox = el("div", "invite-code-box");
+  codeWrap.appendChild(codeBox);
+  codeWrap.appendChild(el("div", "uc-hint", tr("inviteCodeOnce")));
+  var copyBtn = el("button", "btn btn-ghost", tr("copyCodeBtn"));
+  copyBtn.type = "button";
+  copyBtn.style.marginBottom = "12px";
+  copyBtn.addEventListener("click", async function(){
+    var code = codeBox.textContent;
+    var ok = false;
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(code);
+        ok = true;
+      }
+    } catch (e) {}
+    if (!ok) {
+      try {
+        var ta = document.createElement("textarea");
+        ta.value = code;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        ok = document.execCommand("copy");
+        document.body.removeChild(ta);
+      } catch (e) {}
+    }
+    if (ok) {
+      copyBtn.textContent = tr("copiedBtn");
+      setTimeout(function(){ copyBtn.textContent = tr("copyCodeBtn"); }, 2000);
+    } else {
+      alert(tr("copyFailed"));
+    }
+  });
+  codeWrap.appendChild(copyBtn);
+  card.appendChild(codeWrap);
+  var createBtn = el("button", "btn", tr("createInviteBtn"));
+  createBtn.type = "button";
+  var listBox = el("div");
+  listBox.style.marginTop = "12px";
+  createBtn.addEventListener("click", async function(){
+    errBox.classList.add("hidden");
+    createBtn.disabled = true;
+    createBtn.textContent = tr("creatingBtn");
+    try {
+      var expires = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
+      var res = await sb.rpc("create_universe_invite", {
+        p_universe_id: activeUniverseId(), p_max_uses: 10, p_expires_at: expires
+      });
+      if (res.error) throw res.error;
+      var inv = Array.isArray(res.data) ? res.data[0] : res.data;
+      if (!inv || !inv.code) throw { message: "no code" };
+      codeBox.textContent = inv.code;
+      codeWrap.classList.remove("hidden");
+      renderInviteList(listBox);
+    } catch (err) {
+      errBox.textContent = /AU_/.test(errText(err))
+        ? universeErrorText(err) : tr("couldntCreateInvite");
+      errBox.classList.remove("hidden");
+    } finally {
+      createBtn.disabled = false;
+      createBtn.textContent = tr("createInviteBtn");
+    }
+  });
+  card.appendChild(createBtn);
+  card.appendChild(el("div", "group-label", tr("activeInvites")));
+  card.appendChild(listBox);
+  renderInviteList(listBox);
+  return card;
+}
+async function renderInviteList(box){
+  box.innerHTML = "";
+  box.appendChild(el("div", "uc-hint", tr("loadingWord")));
+  var res = null;
+  try {
+    res = await sb.rpc("list_universe_invites", { p_universe_id: activeUniverseId() });
+  } catch (e) { res = { error: e }; }
+  box.innerHTML = "";
+  if (!res || res.error) {
+    box.appendChild(el("div", "uc-hint", tr("couldntLoadInvites")));
+    return;
+  }
+  var invites = Array.isArray(res.data) ? res.data.slice() : [];
+  invites.sort(function(a, b){
+    return String(b.created_at || "").localeCompare(String(a.created_at || ""));
+  });
+  if (!invites.length) {
+    box.appendChild(el("div", "uc-hint", tr("noInvites")));
+    return;
+  }
+  invites.forEach(function(inv){
+    var row = el("div", "invite-row");
+    var meta = el("div", "meta");
+    var uses = (inv.max_uses == null)
+      ? tf("inviteUsesUnlimited", { uses: inv.uses || 0 })
+      : tf("inviteUses", { uses: inv.uses || 0, max: inv.max_uses });
+    meta.appendChild(el("div", "i-main", uses));
+    var expired = inv.expires_at && new Date(inv.expires_at).getTime() < Date.now();
+    var sub = inv.revoked_at ? tr("inviteRevoked")
+      : expired ? tr("inviteExpired")
+      : inv.expires_at ? tf("inviteExpires", { date: fmtInviteDate(inv.expires_at) })
+      : tr("inviteNoExpiry");
+    meta.appendChild(el("div", "i-sub", sub));
+    row.appendChild(meta);
+    if (!inv.revoked_at && !expired) {
+      var revoke = el("button", "row-btn danger", tr("revokeBtn"));
+      revoke.type = "button";
+      revoke.addEventListener("click", async function(){
+        revoke.disabled = true;
+        revoke.textContent = tr("revokingBtn");
+        try {
+          var r = await sb.rpc("revoke_universe_invite", { p_invite_id: inv.invite_id });
+          if (r.error) throw r.error;
+          renderInviteList(box);
+        } catch (err) {
+          alert(/AU_/.test(errText(err)) ? universeErrorText(err) : tr("couldntRevokeInvite"));
+          revoke.disabled = false;
+          revoke.textContent = tr("revokeBtn");
+        }
+      });
+      row.appendChild(revoke);
+    }
+    box.appendChild(row);
+  });
+}
+
+/* ---------- universe name / picture (admin) ---------- */
+function buildUniverseSettingsCard(){
+  var card = el("div", "universe-card");
+  card.appendChild(el("div", "uc-title", tr("universeSettings")));
+  var errBox = el("div", "error-box hidden");
+  card.appendChild(errBox);
+  var noteBox = el("div", "notice-box hidden");
+  card.appendChild(noteBox);
+  var chosenFile = null;
+  var nameField = el("div", "field");
+  var nameLabel = el("label", null, tr("universeNameLabel"));
+  nameField.appendChild(nameLabel);
+  var nameInput = document.createElement("input");
+  nameInput.type = "text";
+  nameInput.maxLength = 60;
+  nameInput.autocomplete = "off";
+  nameInput.value = universeMembership.universe_name || "";
+  nameField.appendChild(nameInput);
+  card.appendChild(nameField);
+  var pickRow = el("div", "icon-pick-row");
+  var preview = el("div");
+  function renderPreview(){
+    preview.innerHTML = "";
+    if (chosenFile) {
+      var img = el("img", "avatar");
+      try { img.src = URL.createObjectURL(chosenFile); } catch (e) {}
+      img.alt = "";
+      preview.appendChild(img);
+    } else {
+      preview.appendChild(universeAvatarEl(
+        nameInput.value.trim() || universeMembership.universe_name,
+        universeMembership.universe_icon_url));
+    }
+  }
+  renderPreview();
+  pickRow.appendChild(preview);
+  var pickMeta = el("div", "icon-pick-meta");
+  var pickBtn = el("button", "btn btn-ghost",
+    tr(universeMembership.universe_icon_url ? "changePicture" : "choosePicture"));
+  pickBtn.type = "button";
+  var fileInput = document.createElement("input");
+  fileInput.type = "file";
+  fileInput.accept = "image/*";
+  fileInput.className = "hidden";
+  pickBtn.addEventListener("click", function(){ fileInput.click(); });
+  fileInput.addEventListener("change", function(){
+    var file = fileInput.files && fileInput.files[0];
+    fileInput.value = "";
+    if (!file) return;
+    if (!/^image\//.test(file.type || "")) {
+      errBox.textContent = tr("errInvalidUniverseIcon");
+      errBox.classList.remove("hidden");
+      return;
+    }
+    errBox.classList.add("hidden");
+    chosenFile = file;
+    pickBtn.textContent = tr("changePicture");
+    renderPreview();
+  });
+  pickMeta.appendChild(pickBtn);
+  pickRow.appendChild(pickMeta);
+  card.appendChild(pickRow);
+  card.appendChild(fileInput);
+  var saveBtn = el("button", "btn", tr("saveUniverseBtn"));
+  saveBtn.type = "button";
+  saveBtn.addEventListener("click", async function(){
+    var name = nameInput.value.trim();
+    errBox.classList.add("hidden");
+    noteBox.classList.add("hidden");
+    if (!name) {
+      errBox.textContent = tr("giveUniverseName");
+      errBox.classList.remove("hidden");
+      return;
+    }
+    saveBtn.disabled = true;
+    saveBtn.textContent = tr("savingBtn");
+    try {
+      var iconUrl = universeMembership.universe_icon_url || null;
+      var iconFailed = false;
+      if (chosenFile) {
+        try {
+          iconUrl = await uploadUniverseIcon(chosenFile, activeUniverseId());
+        } catch (e) { iconFailed = true; }
+      }
+      var res = await sb.rpc("update_universe_identity", {
+        p_universe_id: activeUniverseId(), p_name: name, p_icon_url: iconUrl
+      });
+      if (res.error) throw res.error;
+      var m = normalizeMembership(res.data);
+      if (m) universeMembership = m;
+      else {
+        universeMembership.universe_name = name;
+        universeMembership.universe_icon_url = iconUrl;
+      }
+      chosenFile = null;
+      renderPreview();
+      renderUniverseChip();
+      noteBox.textContent = tr(iconFailed ? "universeSavedIconFailed" : "universeSaved");
+      noteBox.classList.remove("hidden");
+    } catch (err) {
+      errBox.textContent = /AU_/.test(errText(err))
+        ? universeErrorText(err) : tr("couldntUpdateUniverse");
+      errBox.classList.remove("hidden");
+    } finally {
+      saveBtn.disabled = false;
+      saveBtn.textContent = tr("saveUniverseBtn");
+    }
+  });
+  card.appendChild(saveBtn);
+  return card;
+}
+
 /* ---------- Boot ----------
    The splash screen is the only visible view until the saved
    session has been checked — Messenger-style. A signed-in user
@@ -4894,7 +6326,7 @@ async function togglePin(m){
     showView("authView");
   }
   sb.auth.onAuthStateChange(function(event, session){
-    if (event === "SIGNED_OUT") { resetNav(); showView("authView"); }
+    if (event === "SIGNED_OUT") { me = null; myProfile = null; currentRoom = null; myRooms = {}; clearUniverseState(); resetNav(); showView("authView"); }
   });
 })();
 </script>
