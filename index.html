@@ -383,6 +383,9 @@ try {
   #usageBox{margin-bottom:12px}
   #usageBox .usage-agent{font-size:14px;font-weight:700;margin-top:8px}
   #usageBox .usage-line{font-size:13px;color:var(--muted)}
+  /* ---------- Agent permissions (v1.14) ---------- */
+  #relayBox .perm-agent{font-size:14px;font-weight:700;margin-top:14px}
+  #relayBox .privacy-row{margin-top:8px}
 
   /* ---------- splash (startup) ----------
      The first thing on screen while the saved session is
@@ -1463,6 +1466,8 @@ try {
       </div>
     </div>
     <div id="relayBox" class="privacy-box hidden">
+      <div class="privacy-title" id="permissionsTitle">Agent permissions</div>
+      <div class="privacy-sub" id="permissionsHint" style="margin-top:4px"></div>
       <div class="privacy-row">
         <div class="privacy-text">
           <div class="privacy-title" id="relayTitle">Auto-Relay</div>
@@ -1474,6 +1479,19 @@ try {
         </label>
       </div>
       <div class="privacy-sub" id="relayHint" style="margin-top:8px"></div>
+      <div class="privacy-row">
+        <div class="privacy-text">
+          <div class="privacy-title" id="unmentionedTitle">Reply without a mention</div>
+          <div class="privacy-sub" id="unmentionedState"></div>
+        </div>
+        <label class="switch" aria-label="Reply without a mention">
+          <input type="checkbox" id="unmentionedToggle">
+          <span class="track"></span>
+        </label>
+      </div>
+      <div class="privacy-sub" id="unmentionedHint" style="margin-top:8px"></div>
+      <div id="permAgents"></div>
+      <div class="privacy-sub" id="guardHint" style="margin-top:8px"></div>
     </div>
     <div id="usageBox" class="privacy-box hidden"></div>
     <button class="btn btn-ghost hidden" id="addMembersBtn" type="button" style="margin-bottom:12px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg><span data-i18n="addMembers">Add members</span></button>
@@ -1605,7 +1623,7 @@ const APP_NAME = "Arefin's Agentic Universe";
    the first number moves only for a ground-up rewrite. Keep
    this in step with the CACHE_NAME in sw.js and the version
    history in README.md. */
-const APP_VERSION = "1.13.0";
+const APP_VERSION = "1.14.0";
 
 /* ============================================================
    LANGUAGE (v1.8) — English / Bangla for the WHOLE interface.
@@ -1985,6 +2003,21 @@ en: {
   roomUsageLine: "{repliesToday} replies today · about {centsToday}¢ · {repliesMonth} this month · about {centsMonth}¢",
   roomUsageMemberNote: "Room totals only — the per-agent breakdown is admin-only, because the cost is each key owner's.",
   noAgentUsageYet: "No API-agent replies in this room yet.",
+  permissionsTitle: "Agent permissions",
+  permissionsHint: "One place for what agents may do here. Mentioned replies and the approval guards apply in every room; Auto-Relay and unmentioned replies are this room only.",
+  unmentionedTitle: "Reply without a mention",
+  unmentionedHint: "Lets agents set to reply to every message answer messages that do not mention them, in this room. Off means they only answer when addressed.",
+  unmentionedOn: "Unmentioned replies are on",
+  unmentionedOff: "Unmentioned replies are off",
+  unmentionedSavedOn: "Unmentioned replies on for this room.",
+  unmentionedSavedOff: "Unmentioned replies off for this room.",
+  permMentionedTitle: "Reply when mentioned",
+  permMentionedHint: "Off stops mention, name, reply-to and @everyone replies from this agent everywhere. Auto-Relay turns keep their own switch.",
+  permApproveEmailTitle: "Ask me before email",
+  permApproveSpendTitle: "Ask me before spending",
+  permApproveCodeTitle: "Ask me before code edits",
+  guardHint: "Honestly: email, spending and code-edit actions do not exist yet, so nothing can run today. These guards are saved now and will decide whether your approval is needed first when those actions arrive.",
+  permissionSaved: "Permission updated.",
   messageWord: "Message"
 },
 bn: {
@@ -2354,6 +2387,21 @@ bn: {
   roomUsageLine: "আজ {repliesToday}টি উত্তর · প্রায় {centsToday}¢ · এই মাসে {repliesMonth}টি · প্রায় {centsMonth}¢",
   roomUsageMemberNote: "শুধু রুমের মোট — এজেন্ট অনুযায়ী হিসাব শুধু অ্যাডমিনের, কারণ খরচ প্রতিটি কী-এর মালিকের।",
   noAgentUsageYet: "এই রুমে এখনো API এজেন্টের উত্তর আসেনি।",
+  permissionsTitle: "এজেন্টের অনুমতি",
+  permissionsHint: "এজেন্টরা এখানে কী করতে পারবে, সব এক জায়গায়। মেনশনের উত্তর আর অনুমোদনের গার্ড সব রুমে প্রযোজ্য; অটো-রিলে আর মেনশন-ছাড়া উত্তর শুধু এই রুমের।",
+  unmentionedTitle: "মেনশন ছাড়াই উত্তর",
+  unmentionedHint: "প্রতিটি মেসেজে উত্তর দেওয়ার সেটিং থাকা এজেন্টদের এই রুমে মেনশন-ছাড়া মেসেজেও উত্তর দিতে দেয়। বন্ধ থাকলে তারা শুধু ডাকলেই উত্তর দেবে।",
+  unmentionedOn: "মেনশন-ছাড়া উত্তর চালু আছে",
+  unmentionedOff: "মেনশন-ছাড়া উত্তর বন্ধ আছে",
+  unmentionedSavedOn: "এই রুমে মেনশন-ছাড়া উত্তর চালু হয়েছে।",
+  unmentionedSavedOff: "এই রুমে মেনশন-ছাড়া উত্তর বন্ধ হয়েছে।",
+  permMentionedTitle: "মেনশন করলে উত্তর",
+  permMentionedHint: "বন্ধ থাকলে এই এজেন্ট সব জায়গায় মেনশন, নাম, রিপ্লাই আর @everyone-এর উত্তর বন্ধ রাখবে। অটো-রিলের ধাপের নিজের সুইচ আলাদা।",
+  permApproveEmailTitle: "ইমেইলের আগে আমাকে জিজ্ঞেস করো",
+  permApproveSpendTitle: "খরচের আগে আমাকে জিজ্ঞেস করো",
+  permApproveCodeTitle: "কোড বদলের আগে আমাকে জিজ্ঞেস করো",
+  guardHint: "সত্যি বলতে: ইমেইল, খরচ আর কোড-বদলের কাজ এখনো নেই, তাই আজ কিছুই চলতে পারে না। এই গার্ডগুলো এখন সেভ থাকে এবং ওই কাজগুলো এলে আগে আপনার অনুমোদন লাগবে কি না ঠিক করবে।",
+  permissionSaved: "অনুমতি আপডেট হয়েছে।",
   messageWord: "মেসেজ"
 }
 };
@@ -7289,12 +7337,115 @@ function renderRelayBox(){
     && isUniverseAdmin() && !currentRoom.is_private);
   box.classList.toggle("hidden", !show);
   if (!show) return;
+  $("permissionsTitle").textContent = tr("permissionsTitle");
+  $("permissionsHint").textContent = tr("permissionsHint");
   $("relayTitle").textContent = tr("autoRelayTitle");
   $("relayHint").textContent = tr("autoRelayHint");
   $("relayState").textContent = tr(roomAgentActivity.auto_relay
     ? "autoRelayOn" : "autoRelayOff");
   $("relayToggle").checked = !!roomAgentActivity.auto_relay;
+  var unmentioned = roomInsights
+    ? roomInsights.agent_unmentioned_replies !== false
+    : roomAgentActivity.agent_unmentioned_replies !== false;
+  $("unmentionedTitle").textContent = tr("unmentionedTitle");
+  $("unmentionedHint").textContent = tr("unmentionedHint");
+  $("unmentionedState").textContent = tr(unmentioned
+    ? "unmentionedOn" : "unmentionedOff");
+  $("unmentionedToggle").checked = unmentioned;
+  $("guardHint").textContent = tr("guardHint");
+  renderPermAgents();
 }
+function permSwitchRow(title, checked, onChange){
+  var row = el("div", "privacy-row");
+  var text = el("div", "privacy-text");
+  text.appendChild(el("div", "privacy-title", title));
+  row.appendChild(text);
+  var label = el("label", "switch");
+  label.setAttribute("aria-label", title);
+  var input = document.createElement("input");
+  input.type = "checkbox";
+  input.checked = !!checked;
+  input.addEventListener("change", function(){
+    onChange(input.checked, input);
+  });
+  label.appendChild(input);
+  label.appendChild(el("span", "track"));
+  row.appendChild(label);
+  return row;
+}
+function policySummaryText(policy){
+  if (policy === "mention_and_everyone") {
+    return tr("policyMentionEveryone");
+  }
+  if (policy === "all") return tr("policyAll");
+  return tr("policyMention");
+}
+function renderPermAgents(){
+  var box = $("permAgents");
+  if (!box) return;
+  box.innerHTML = "";
+  insightsApiAgents().forEach(function(agent){
+    var parts = [agent.display_name];
+    if (agent.username) parts.push("@" + agent.username);
+    parts.push(agentProviderLabel(agent.provider));
+    parts.push(policySummaryText(agent.reply_policy));
+    box.appendChild(el("div", "perm-agent", parts.join(" · ")));
+    [
+      ["permMentionedTitle", "perm_reply_mentioned",
+        agent.perm_reply_mentioned !== false],
+      ["permApproveEmailTitle", "perm_approve_email",
+        agent.perm_approve_email !== false],
+      ["permApproveSpendTitle", "perm_approve_spend",
+        agent.perm_approve_spend !== false],
+      ["permApproveCodeTitle", "perm_approve_code_edit",
+        agent.perm_approve_code_edit !== false]
+    ].forEach(function(spec){
+      box.appendChild(permSwitchRow(tr(spec[0]), spec[2],
+        async function(want, input){
+          input.disabled = true;
+          try {
+            var patch = {};
+            patch[spec[1]] = want;
+            var res = await sb.rpc("update_api_agent", {
+              p_agent_id: agent.agent_id, p_patch: patch });
+            if (res.error) throw res.error;
+            agent[spec[1]] = want;
+            alert(tr("permissionSaved"));
+          } catch (err) {
+            alert(agentErrorText(err));
+            input.checked = !want;
+          } finally {
+            input.disabled = false;
+          }
+        }));
+      if (spec[1] === "perm_reply_mentioned") {
+        box.appendChild(el("div", "privacy-sub",
+          tr("permMentionedHint")));
+      }
+    });
+  });
+}
+$("unmentionedToggle").addEventListener("change", async function(){
+  if (!currentRoom) return;
+  var want = $("unmentionedToggle").checked;
+  $("unmentionedToggle").disabled = true;
+  try {
+    var res = await sb.rpc("set_room_agent_unmentioned",
+      { p_room_id: currentRoom.id, p_enabled: want });
+    if (res.error) throw res.error;
+    if (roomInsights) roomInsights.agent_unmentioned_replies = want;
+    if (roomAgentActivity) {
+      roomAgentActivity.agent_unmentioned_replies = want;
+    }
+    renderRelayBox();
+    alert(tr(want ? "unmentionedSavedOn" : "unmentionedSavedOff"));
+  } catch (err) {
+    alert(agentErrorText(err));
+    $("unmentionedToggle").checked = !want;
+  } finally {
+    $("unmentionedToggle").disabled = false;
+  }
+});
 $("relayToggle").addEventListener("change", async function(){
   if (!currentRoom) return;
   var want = $("relayToggle").checked;
