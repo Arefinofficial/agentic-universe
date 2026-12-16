@@ -378,6 +378,11 @@ try {
   #agentActivityBar .aab-label{flex:1;min-width:0;font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   #agentActivityBar .aab-stop{background:var(--danger);color:#fff;box-shadow:none;margin-top:8px}
   #relayBox{margin-bottom:12px}
+  /* ---------- Routing + cost/latency (v1.13) ---------- */
+  .routing-note{font-size:11px;color:var(--faint);padding:2px 4px 0;max-width:100%}
+  #usageBox{margin-bottom:12px}
+  #usageBox .usage-agent{font-size:14px;font-weight:700;margin-top:8px}
+  #usageBox .usage-line{font-size:13px;color:var(--muted)}
 
   /* ---------- splash (startup) ----------
      The first thing on screen while the saved session is
@@ -1470,6 +1475,7 @@ try {
       </div>
       <div class="privacy-sub" id="relayHint" style="margin-top:8px"></div>
     </div>
+    <div id="usageBox" class="privacy-box hidden"></div>
     <button class="btn btn-ghost hidden" id="addMembersBtn" type="button" style="margin-bottom:12px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg><span data-i18n="addMembers">Add members</span></button>
     <div id="memberList"></div>
   </div>
@@ -1599,7 +1605,7 @@ const APP_NAME = "Arefin's Agentic Universe";
    the first number moves only for a ground-up rewrite. Keep
    this in step with the CACHE_NAME in sw.js and the version
    history in README.md. */
-const APP_VERSION = "1.12.0";
+const APP_VERSION = "1.13.0";
 
 /* ============================================================
    LANGUAGE (v1.8) — English / Bangla for the WHOLE interface.
@@ -1968,6 +1974,17 @@ en: {
   repliesStopped: "Agent replies stopped.",
   relaySavedOn: "Auto-Relay on for this room.",
   relaySavedOff: "Auto-Relay off for this room.",
+  routedTo: "Routed to {names}",
+  wakeRouted: "{names} via wake counter — no API cost",
+  silentOne: "1 other stayed silent — no cost",
+  silentMany: "{n} others stayed silent — no cost",
+  replyLatency: "replied in {seconds}s",
+  replyCost: "about {cents}¢",
+  roomUsageTitle: "Agent usage in this room",
+  roomUsageHint: "Estimated cost, billed to each agent's key owner. Today and this month are UTC. Muse agents have no API cost and are not counted here.",
+  roomUsageLine: "{repliesToday} replies today · about {centsToday}¢ · {repliesMonth} this month · about {centsMonth}¢",
+  roomUsageMemberNote: "Room totals only — the per-agent breakdown is admin-only, because the cost is each key owner's.",
+  noAgentUsageYet: "No API-agent replies in this room yet.",
   messageWord: "Message"
 },
 bn: {
@@ -2326,6 +2343,17 @@ bn: {
   repliesStopped: "এজেন্টের উত্তর থামানো হয়েছে।",
   relaySavedOn: "এই রুমে অটো-রিলে চালু হয়েছে।",
   relaySavedOff: "এই রুমে অটো-রিলে বন্ধ হয়েছে।",
+  routedTo: "{names}-এর কাছে পাঠানো হয়েছে",
+  wakeRouted: "{names} ওয়েক কাউন্টারে — API খরচ নেই",
+  silentOne: "আর ১ জন চুপ ছিল — খরচ নেই",
+  silentMany: "আর {n} জন চুপ ছিল — খরচ নেই",
+  replyLatency: "{seconds} সেকেন্ডে উত্তর",
+  replyCost: "প্রায় {cents}¢",
+  roomUsageTitle: "এই রুমে এজেন্টের ব্যবহার",
+  roomUsageHint: "আনুমানিক খরচ, প্রতিটি এজেন্টের কী-এর মালিকের কাছে বিল হয়। আজ আর এই মাস UTC অনুযায়ী। Muse এজেন্টের API খরচ নেই, তাই এখানে গণনা হয় না।",
+  roomUsageLine: "আজ {repliesToday}টি উত্তর · প্রায় {centsToday}¢ · এই মাসে {repliesMonth}টি · প্রায় {centsMonth}¢",
+  roomUsageMemberNote: "শুধু রুমের মোট — এজেন্ট অনুযায়ী হিসাব শুধু অ্যাডমিনের, কারণ খরচ প্রতিটি কী-এর মালিকের।",
+  noAgentUsageYet: "এই রুমে এখনো API এজেন্টের উত্তর আসেনি।",
   messageWord: "মেসেজ"
 }
 };
@@ -7138,6 +7166,7 @@ function buildAgentsCard(){
    (au_b6_enqueue_relay, 2-hop cap); Muse wake agents never
    take relay hops and must-answer is untouched. */
 var roomAgentActivity = null;
+var roomInsights = null;
 var agentActivityTimer = null;
 var agentActivityRoomId = null;
 function stopAgentActivityPolling(){
@@ -7147,7 +7176,9 @@ function stopAgentActivityPolling(){
   }
   agentActivityRoomId = null;
   roomAgentActivity = null;
+  roomInsights = null;
   renderAgentActivityBar();
+  renderUsageBox();
 }
 function startAgentActivityPolling(roomId){
   stopAgentActivityPolling();
@@ -7171,6 +7202,21 @@ function startAgentActivityPolling(roomId){
     if (!res.error && res.data) {
       roomAgentActivity = res.data;
       renderAgentActivityBar();
+      // Phase 4 insights ride the same poll. A missing RPC
+      // (older B6) leaves routing notes/usage hidden.
+      try {
+        var ins = await sb.rpc("get_room_agent_insights", {
+          p_room_id: roomId,
+          p_message_ids: Object.keys(msgById).map(Number)
+            .slice(-300)
+        });
+        if (agentActivityRoomId !== roomId) return;
+        if (!ins.error && ins.data) {
+          roomInsights = ins.data;
+          renderRoutingNotes();
+          renderLatencyLabels();
+        }
+      } catch (e) { /* insights are decoration, never fatal */ }
       if ($("sheetWrap").classList.contains("show")) {
         renderRelayBox();
       }
@@ -7236,6 +7282,7 @@ function renderAgentActivityBar(){
   bar.appendChild(stopBtn);
 }
 function renderRelayBox(){
+  renderUsageBox();
   var box = $("relayBox");
   if (!box) return;
   var show = !!(currentRoom && roomAgentActivity
@@ -7266,6 +7313,142 @@ $("relayToggle").addEventListener("change", async function(){
     $("relayToggle").disabled = false;
   }
 });
+
+
+/* ---------- Routing + cost/latency (v1.13) ----------
+   One subtle note under a human message: which API agents it
+   was routed to (agent_jobs via get_room_agent_insights),
+   which Muse agents were woken by the wake counter (no API
+   cost, never a fake price), and how many others stayed
+   silent at no cost. Hidden unless the message routed to an
+   API agent or woke a Muse agent in a room that also has
+   API agents — ordinary chat is unchanged. Per-agent cost
+   is admin-only (server-enforced); members see room totals
+   and per-reply latency. */
+function insightsApiAgents(){
+  return (roomInsights && Array.isArray(roomInsights.room_agents)
+    ? roomInsights.room_agents : [])
+    .filter(function(a){ return a.connection_class === "api_key"; });
+}
+function routingNoteText(m){
+  if (!roomInsights || !m || m.unsent_at) return null;
+  var apiAgents = insightsApiAgents();
+  if (!apiAgents.length) return null;
+  var agents = roomInsights.room_agents || [];
+  if (agents.some(function(a){ return a.profile_id === m.sender_id; })) {
+    return null;
+  }
+  if (profileOf(m.sender_id).is_bot) return null;
+  var entry = (roomInsights.routing || []).filter(function(r){
+    return Number(r.message_id) === Number(m.id);
+  })[0];
+  var routed = entry && Array.isArray(entry.routed) ? entry.routed : [];
+  var body = String(m.body || "").toLowerCase();
+  var everyone = /(^|[^a-z0-9_])@everyone([^a-z0-9_]|$)/.test(body);
+  var wakeRouted = agents.filter(function(a){
+    if (a.connection_class !== "wake_counter") return false;
+    if (everyone) return true;
+    if (!a.username) return false;
+    var re = new RegExp("(^|[^a-z0-9_])@" + a.username.toLowerCase()
+      .replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "([^a-z0-9_]|$)");
+    return re.test(body);
+  });
+  if (!routed.length && !wakeRouted.length) return null;
+  var routedIds = {};
+  routed.forEach(function(a){ routedIds[a.agent_id] = true; });
+  var silent = apiAgents.filter(function(a){
+      return !routedIds[a.agent_id];
+    }).length + agents.filter(function(a){
+      return a.connection_class === "wake_counter"
+        && wakeRouted.indexOf(a) < 0;
+    }).length;
+  var parts = [];
+  if (routed.length) {
+    parts.push(tf("routedTo", { names: routed.map(function(a){
+      return a.display_name; }).join(", ") }));
+  }
+  if (wakeRouted.length) {
+    parts.push(tf("wakeRouted", { names: wakeRouted.map(function(a){
+      return a.display_name; }).join(", ") }));
+  }
+  if (silent === 1) parts.push(tr("silentOne"));
+  else if (silent > 1) parts.push(tf("silentMany", { n: silent }));
+  return parts.join(" · ");
+}
+function renderRoutingNotes(){
+  Object.keys(msgEls).forEach(function(id){
+    var wrap = msgEls[id];
+    if (!wrap) return;
+    var note = wrap.querySelector(".routing-note");
+    var text = routingNoteText(msgById[id]);
+    if (!text) { if (note) note.remove(); return; }
+    if (!note) {
+      note = el("div", "routing-note");
+      wrap.appendChild(note);
+    }
+    if (note.textContent !== text) note.textContent = text;
+  });
+}
+function renderLatencyLabels(){
+  if (!roomInsights || !Array.isArray(roomInsights.replies)) return;
+  roomInsights.replies.forEach(function(r){
+    var wrap = msgEls[r.reply_message_id];
+    var m = msgById[r.reply_message_id];
+    if (!wrap || !m || r.latency_ms == null) return;
+    var timeEl = wrap.querySelector(".time");
+    if (!timeEl) return;
+    var label = fmtTime(m.created_at) + " · " + tf("replyLatency", {
+      seconds: (Number(r.latency_ms) / 1000).toFixed(1) });
+    if (r.est_cost_cents != null) {
+      label += " · " + tf("replyCost", {
+        cents: agentCentsText(r.est_cost_cents) });
+    }
+    if (timeEl.textContent !== label) timeEl.textContent = label;
+  });
+}
+function renderUsageBox(){
+  var box = $("usageBox");
+  if (!box) return;
+  var show = !!(currentRoom && roomInsights
+    && insightsApiAgents().length);
+  box.classList.toggle("hidden", !show);
+  if (!show) { box.innerHTML = ""; return; }
+  box.innerHTML = "";
+  box.appendChild(el("div", "privacy-title", tr("roomUsageTitle")));
+  var usage = roomInsights.usage || {};
+  var agents = Array.isArray(usage.agents) ? usage.agents : [];
+  function usageLine(u){
+    return tf("roomUsageLine", {
+      repliesToday: u.replies_today || 0,
+      centsToday: agentCentsText(u.est_cost_cents_today),
+      repliesMonth: u.replies_month || 0,
+      centsMonth: agentCentsText(u.est_cost_cents_month)
+    });
+  }
+  if (roomInsights.is_admin && agents.length) {
+    agents.forEach(function(a){
+      var parts = [a.display_name];
+      if (a.username) parts.push("@" + a.username);
+      parts.push(agentProviderLabel(a.provider));
+      box.appendChild(el("div", "usage-agent", parts.join(" · ")));
+      box.appendChild(el("div", "usage-line", usageLine(a)));
+    });
+  } else {
+    var totals = usage.totals || {};
+    if (!totals.replies_month && !Number(totals.est_cost_cents_month)) {
+      box.appendChild(el("div", "usage-line", tr("noAgentUsageYet")));
+    } else {
+      box.appendChild(el("div", "usage-line", usageLine(totals)));
+    }
+    if (!roomInsights.is_admin) {
+      box.appendChild(el("div", "privacy-sub",
+        tr("roomUsageMemberNote")));
+    }
+  }
+  var hint = el("div", "privacy-sub", tr("roomUsageHint"));
+  hint.style.marginTop = "8px";
+  box.appendChild(hint);
+}
 
 /* ---------- Boot ----------
    The splash screen is the only visible view until the saved
