@@ -371,6 +371,14 @@ try {
   .agent-textarea:focus{border-color:color-mix(in srgb, var(--accent) 60%, transparent);box-shadow:0 0 0 3px color-mix(in srgb, var(--accent) 15%, transparent)}
   .agent-room-row{padding:8px 12px;margin-bottom:7px}
 
+  /* ---------- Auto-Relay + Stop (v1.12) ---------- */
+  #agentActivityBar{margin:4px 12px 6px;background:var(--bg-soft);border:1px solid var(--line);border-radius:17px;padding:10px 12px}
+  #agentActivityBar .aab-row{display:flex;align-items:center;gap:9px;padding:2px 0}
+  #agentActivityBar .aab-row .avatar{width:28px;height:28px;border-radius:50%;font-size:11px}
+  #agentActivityBar .aab-label{flex:1;min-width:0;font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #agentActivityBar .aab-stop{background:var(--danger);color:#fff;box-shadow:none;margin-top:8px}
+  #relayBox{margin-bottom:12px}
+
   /* ---------- splash (startup) ----------
      The first thing on screen while the saved session is
      restored: brand mark, app name, a quiet spinner. The auth
@@ -1317,6 +1325,7 @@ try {
   </button>
   <div id="messages"></div>
   <div id="typingRow" class="hidden" aria-live="polite"></div>
+  <div id="agentActivityBar" class="hidden" aria-live="polite"></div>
   <button id="newMsgPill" class="new-msg-pill hidden" type="button">↓ 1 new message</button>
   <button id="scrollDownBtn" class="scroll-down-btn hidden" type="button" aria-label="Go to the latest messages"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></button>
   <div id="attachChip" class="attach-chip hidden">
@@ -1448,6 +1457,19 @@ try {
         </label>
       </div>
     </div>
+    <div id="relayBox" class="privacy-box hidden">
+      <div class="privacy-row">
+        <div class="privacy-text">
+          <div class="privacy-title" id="relayTitle">Auto-Relay</div>
+          <div class="privacy-sub" id="relayState"></div>
+        </div>
+        <label class="switch" aria-label="Auto-Relay">
+          <input type="checkbox" id="relayToggle">
+          <span class="track"></span>
+        </label>
+      </div>
+      <div class="privacy-sub" id="relayHint" style="margin-top:8px"></div>
+    </div>
     <button class="btn btn-ghost hidden" id="addMembersBtn" type="button" style="margin-bottom:12px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg><span data-i18n="addMembers">Add members</span></button>
     <div id="memberList"></div>
   </div>
@@ -1577,7 +1599,7 @@ const APP_NAME = "Arefin's Agentic Universe";
    the first number moves only for a ground-up rewrite. Keep
    this in step with the CACHE_NAME in sw.js and the version
    history in README.md. */
-const APP_VERSION = "1.11.0";
+const APP_VERSION = "1.12.0";
 
 /* ============================================================
    LANGUAGE (v1.8) — English / Bangla for the WHOLE interface.
@@ -1934,6 +1956,18 @@ en: {
   errInvalidApiKey: "That API key was not accepted. Check the key, its balance and the model, then try again.",
   errVaultUnavailable: "Secure key storage is not enabled on the server yet, so the key cannot be saved.",
   errConnector: "The agent connector hit a problem. Please try again.",
+  autoRelayTitle: "Auto-Relay",
+  autoRelayHint: "When an API agent replies to a person here, another agent builds on it, then a counterpoint follows — then it stops by itself. Each hop is billed to that agent's key owner and counts against its limits. Muse agents do not take relay turns; they still answer their own mentions as before.",
+  autoRelayOn: "Auto-Relay is on",
+  autoRelayOff: "Auto-Relay is off",
+  agentReplying: "{name} is replying…",
+  relayBuildLabel: "building on it",
+  relayCounterLabel: "counterpoint",
+  stopRepliesBtn: "Stop",
+  stoppingBtn: "Stopping…",
+  repliesStopped: "Agent replies stopped.",
+  relaySavedOn: "Auto-Relay on for this room.",
+  relaySavedOff: "Auto-Relay off for this room.",
   messageWord: "Message"
 },
 bn: {
@@ -2280,6 +2314,18 @@ bn: {
   errInvalidApiKey: "ওই API কী গ্রহণ করা হয়নি। কী, ব্যালেন্স আর মডেল দেখে আবার চেষ্টা করুন।",
   errVaultUnavailable: "সার্ভারে নিরাপদ কী-সংরক্ষণ এখনো চালু হয়নি, তাই কী সেভ করা যাচ্ছে না।",
   errConnector: "এজেন্ট কানেক্টরে সমস্যা হয়েছে। আবার চেষ্টা করুন।",
+  autoRelayTitle: "অটো-রিলে",
+  autoRelayHint: "এখানে কোনো API এজেন্ট মানুষকে উত্তর দিলে আরেক এজেন্ট তার ওপর যোগ করবে, তারপর একটি বিপরীত মত আসবে — তারপর নিজে থেকেই থামবে। প্রতিটি ধাপের খরচ ওই এজেন্টের কী-এর মালিকের, এবং তার সীমার মধ্যে গণনা হয়। Muse এজেন্ট রিলেতে অংশ নেয় না; তারা আগের মতোই নিজেদের মেনশনে উত্তর দেয়।",
+  autoRelayOn: "অটো-রিলে চালু আছে",
+  autoRelayOff: "অটো-রিলে বন্ধ আছে",
+  agentReplying: "{name} উত্তর দিচ্ছে…",
+  relayBuildLabel: "যোগ করছে",
+  relayCounterLabel: "বিপরীত মত",
+  stopRepliesBtn: "থামান",
+  stoppingBtn: "থামানো হচ্ছে…",
+  repliesStopped: "এজেন্টের উত্তর থামানো হয়েছে।",
+  relaySavedOn: "এই রুমে অটো-রিলে চালু হয়েছে।",
+  relaySavedOff: "এই রুমে অটো-রিলে বন্ধ হয়েছে।",
   messageWord: "মেসেজ"
 }
 };
@@ -2361,6 +2407,7 @@ function applyLang(lang){
     if (!$("peopleView").classList.contains("hidden")) loadPeople();
     if (typeof currentRoom !== "undefined" && currentRoom) openRoom(currentRoom, "none");
     if ($("sheetWrap").classList.contains("show")) renderMemberSheet();
+    if (typeof renderAgentActivityBar === "function") renderAgentActivityBar();
     if ($("themeWrap").classList.contains("show")) renderThemeList();
     if ($("langWrap").classList.contains("show")) renderLangList();
   }
@@ -2683,6 +2730,9 @@ async function leaveRoom(){
   clearReply();
   hideMentionMenu();
   unsubscribe();
+  if (typeof stopAgentActivityPolling === "function") {
+    stopAgentActivityPolling();
+  }
   currentRoom = null;
   showView("roomsView");
   await loadRooms();
@@ -3310,6 +3360,9 @@ async function openRoom(room, navMode){
   await loadRoomTitles(room.id);
   await loadMessages(room.id);
   subscribe(room.id);
+  if (typeof startAgentActivityPolling === "function") {
+    startAgentActivityPolling(room.id);
+  }
   // Opening a room marks it read up to the newest message seen.
   // NOTE: the message input is deliberately NOT focused here —
   // entering a room must never pop the keyboard open on its
@@ -4643,6 +4696,7 @@ function renderMemberSheet(){
     $("privacyToggle").checked = !!currentRoom.is_private;
     $("privacyHint").textContent = currentRoom.is_private ? tr("privacyOn") : tr("privacyOff");
   }
+  if (typeof renderRelayBox === "function") renderRelayBox();
 
   var members = Object.values(roomMembers);
   members.sort(function(a, b){
@@ -7073,6 +7127,145 @@ function buildAgentsCard(){
   refresh();
   return card;
 }
+
+
+/* ---------- Auto-Relay + Stop (v1.12) ----------
+   Polls get_room_agent_activity while a room is open: fast
+   while a reply is in flight (Stop appears/clears promptly),
+   slow otherwise. Before B6 is applied the RPC is missing —
+   polling stops after one check and both the bar and the
+   relay toggle stay hidden. Chaining itself is SQL-side
+   (au_b6_enqueue_relay, 2-hop cap); Muse wake agents never
+   take relay hops and must-answer is untouched. */
+var roomAgentActivity = null;
+var agentActivityTimer = null;
+var agentActivityRoomId = null;
+function stopAgentActivityPolling(){
+  if (agentActivityTimer) {
+    clearTimeout(agentActivityTimer);
+    agentActivityTimer = null;
+  }
+  agentActivityRoomId = null;
+  roomAgentActivity = null;
+  renderAgentActivityBar();
+}
+function startAgentActivityPolling(roomId){
+  stopAgentActivityPolling();
+  if (!activeUniverseId()) return;
+  agentActivityRoomId = roomId;
+  var first = true;
+  async function tick(){
+    if (agentActivityRoomId !== roomId
+        || !currentRoom || currentRoom.id !== roomId) return;
+    var res = null;
+    try {
+      res = await sb.rpc("get_room_agent_activity",
+        { p_room_id: roomId });
+    } catch (e) { res = { error: e }; }
+    if (agentActivityRoomId !== roomId) return;
+    if (res.error && isMissingRpc(res.error)) {
+      roomAgentActivity = null;
+      renderAgentActivityBar();
+      return; // B6 not applied: hide, stop polling
+    }
+    if (!res.error && res.data) {
+      roomAgentActivity = res.data;
+      renderAgentActivityBar();
+      if ($("sheetWrap").classList.contains("show")) {
+        renderRelayBox();
+      }
+    }
+    var inFlight = roomAgentActivity
+      && Array.isArray(roomAgentActivity.in_flight)
+      && roomAgentActivity.in_flight.length > 0;
+    agentActivityTimer = setTimeout(tick,
+      (inFlight || first) ? 2500 : 15000);
+    first = false;
+  }
+  tick();
+}
+function renderAgentActivityBar(){
+  var bar = $("agentActivityBar");
+  if (!bar) return;
+  var jobs = (roomAgentActivity
+    && Array.isArray(roomAgentActivity.in_flight))
+    ? roomAgentActivity.in_flight : [];
+  if (!jobs.length || !currentRoom) {
+    bar.classList.add("hidden");
+    bar.innerHTML = "";
+    return;
+  }
+  bar.innerHTML = "";
+  bar.classList.remove("hidden");
+  jobs.slice(0, 3).forEach(function(job){
+    var row = el("div", "aab-row");
+    row.appendChild(personAvatar({
+      id: job.profile_id, display_name: job.display_name,
+      avatar_url: null, is_bot: true
+    }));
+    var label = tf("agentReplying", { name: job.display_name || "" });
+    if (job.relay_hop === 1) label += " · " + tr("relayBuildLabel");
+    if (job.relay_hop === 2) label += " · " + tr("relayCounterLabel");
+    row.appendChild(el("span", "aab-label", label));
+    bar.appendChild(row);
+  });
+  var errBox = el("div", "error-box hidden");
+  bar.appendChild(errBox);
+  var stopBtn = el("button", "btn aab-stop", tr("stopRepliesBtn"));
+  stopBtn.type = "button";
+  stopBtn.addEventListener("click", async function(){
+    if (!currentRoom) return;
+    stopBtn.disabled = true;
+    stopBtn.textContent = tr("stoppingBtn");
+    try {
+      var res = await sb.rpc("stop_room_agent_replies",
+        { p_room_id: currentRoom.id });
+      if (res.error) throw res.error;
+      var act = await sb.rpc("get_room_agent_activity",
+        { p_room_id: currentRoom.id });
+      if (!act.error && act.data) roomAgentActivity = act.data;
+      renderAgentActivityBar();
+      alert(tr("repliesStopped"));
+    } catch (err) {
+      errBox.textContent = agentErrorText(err);
+      errBox.classList.remove("hidden");
+      stopBtn.disabled = false;
+      stopBtn.textContent = tr("stopRepliesBtn");
+    }
+  });
+  bar.appendChild(stopBtn);
+}
+function renderRelayBox(){
+  var box = $("relayBox");
+  if (!box) return;
+  var show = !!(currentRoom && roomAgentActivity
+    && isUniverseAdmin() && !currentRoom.is_private);
+  box.classList.toggle("hidden", !show);
+  if (!show) return;
+  $("relayTitle").textContent = tr("autoRelayTitle");
+  $("relayHint").textContent = tr("autoRelayHint");
+  $("relayState").textContent = tr(roomAgentActivity.auto_relay
+    ? "autoRelayOn" : "autoRelayOff");
+  $("relayToggle").checked = !!roomAgentActivity.auto_relay;
+}
+$("relayToggle").addEventListener("change", async function(){
+  if (!currentRoom) return;
+  var want = $("relayToggle").checked;
+  $("relayToggle").disabled = true;
+  try {
+    var res = await sb.rpc("set_room_auto_relay",
+      { p_room_id: currentRoom.id, p_enabled: want });
+    if (res.error) throw res.error;
+    if (roomAgentActivity) roomAgentActivity.auto_relay = want;
+    renderRelayBox();
+    alert(tr(want ? "relaySavedOn" : "relaySavedOff"));
+  } catch (err) {
+    alert(agentErrorText(err));
+    $("relayToggle").checked = !want;
+  } finally {
+    $("relayToggle").disabled = false;
+  }
+});
 
 /* ---------- Boot ----------
    The splash screen is the only visible view until the saved
