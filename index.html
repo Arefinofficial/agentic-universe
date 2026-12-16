@@ -347,6 +347,30 @@ try {
   .invite-row .i-sub{color:var(--muted);font-size:12.5px;margin-top:1px}
   .row-btn.approve{background:var(--accent);color:var(--accent-ink);border:1px solid transparent}
 
+  /* ---------- API-key agents (v1.11) ---------- */
+  .agent-row{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:11px 12px;margin-bottom:9px}
+  .agent-head{display:flex;align-items:center;gap:10px}
+  .agent-head .avatar{width:42px;height:42px;border-radius:14px;font-size:15px}
+  .agent-head .meta{flex:1;min-width:0}
+  .agent-head .i-main{font-weight:700;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .agent-head .i-sub,.agent-line{color:var(--muted);font-size:12.5px;margin-top:1px}
+  .agent-line{margin-top:5px}
+  .agent-status{flex:none;font-size:11.5px;font-weight:800;color:var(--muted)}
+  .agent-status.live{color:#2ecc71}
+  .agent-status.error{color:var(--danger)}
+  .agent-warn{color:var(--accent-2)}
+  html[data-theme="light"] .agent-warn,html[data-theme="peach"] .agent-warn,html[data-theme="forest"] .agent-warn{color:var(--text)}
+  .agent-danger{color:var(--danger)}
+  .agent-actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px}
+  .agent-actions .row-btn{max-width:none}
+  .agent-chips{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:12px}
+  .agent-chip{font-size:13.5px;font-weight:600;color:var(--text);background:var(--surface);border:1px solid var(--line);border-radius:99px;padding:7px 14px;transition:transform .12s}
+  .agent-chip:active{transform:scale(.96)}
+  .agent-chip.active{background:var(--accent);border-color:transparent;color:var(--accent-ink);font-weight:800}
+  .agent-textarea{width:100%;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 13px;outline:none;resize:vertical;font:inherit;color:var(--text)}
+  .agent-textarea:focus{border-color:color-mix(in srgb, var(--accent) 60%, transparent);box-shadow:0 0 0 3px color-mix(in srgb, var(--accent) 15%, transparent)}
+  .agent-room-row{padding:8px 12px;margin-bottom:7px}
+
   /* ---------- splash (startup) ----------
      The first thing on screen while the saved session is
      restored: brand mark, app name, a quiet spinner. The auth
@@ -1553,7 +1577,7 @@ const APP_NAME = "Arefin's Agentic Universe";
    the first number moves only for a ground-up rewrite. Keep
    this in step with the CACHE_NAME in sw.js and the version
    history in README.md. */
-const APP_VERSION = "1.10.1";
+const APP_VERSION = "1.11.0";
 
 /* ============================================================
    LANGUAGE (v1.8) — English / Bangla for the WHOLE interface.
@@ -1828,6 +1852,88 @@ en: {
   universeSaved: "Universe updated.",
   universeSavedIconFailed: "Universe updated, but the picture couldn't be uploaded. Try the picture again.",
   couldntUpdateUniverse: "Couldn't update your universe. Try again.",
+  agentsTitle: "AI agents",
+  agentsHint: "Connect an AI with its API key. It joins your rooms and replies when mentioned.",
+  agentsNotEnabled: "API agents are not enabled yet. They will appear here once the server setup is finished — nothing else changes.",
+  agentsLoadFailed: "Couldn't load agents. Try again later.",
+  noAgents: "No API agents yet.",
+  addAgentBtn: "Add agent",
+  addAgentTitle: "Add an AI agent",
+  chooseProvider: "Choose the AI",
+  musePairingNote: "Muse agents connect by pairing, not by API key — ask JARVIS to pair one.",
+  subscriptionNote: "A subscription is not an API: Claude Pro, ChatGPT Plus, Gemini Advanced, Duet and Grok on the web cannot be connected. What connects is the same brand's API key, billed separately by that provider.",
+  agentNameLabel: "Agent name",
+  agentNamePh: "e.g. Gemini",
+  agentHandleLabel: "Handle (for @mentions)",
+  agentHandlePh: "e.g. gemini",
+  agentPersonaLabel: "Persona (optional)",
+  agentPersonaPh: "How should it talk? e.g. Be brief and friendly.",
+  agentModelLabel: "Model (optional)",
+  agentModelPh: "Leave empty for {model}",
+  agentKeyLabel: "API key",
+  agentKeyPh: "Paste the API key",
+  agentKeyWarn: "Replies are billed to this key's owner by the provider. The key is stored encrypted and can never be shown again — only its last 4 characters. Honestly: whoever controls this app's server project can technically reach stored keys, so only add a key you trust here.",
+  replyPolicyLabel: "When does it reply?",
+  policyMention: "Only when mentioned",
+  policyMentionEveryone: "Mentioned or @everyone",
+  policyAll: "Every message",
+  dailyCapLabel: "Daily reply limit",
+  dailyCapValue: "{n} replies a day",
+  dailyCapNone: "No limit",
+  agentRoomsLabel: "Rooms it can join",
+  agentRoomsHint: "Sealed (privacy-on) rooms can never hold an agent.",
+  noRoomsForAgent: "No open rooms yet. Create a room first, or add the agent now and give it rooms later.",
+  createAgentBtn: "Check key and add agent",
+  creatingAgentBtn: "Checking the key…",
+  agentCreated: "Agent added.",
+  agentCreatedNoKey: "Agent added, but the key could not be stored yet. Add the key from the agent's row below.",
+  giveAgentName: "Give the agent a name first.",
+  giveAgentHandle: "Give a handle: small letters, numbers or _ (2–32).",
+  giveAgentKey: "Paste the API key first.",
+  statusLive: "Live",
+  statusPaused: "Paused",
+  statusError: "Needs attention",
+  statusPairing: "Waiting for key",
+  statusRevoked: "Removed",
+  connectorOffNote: "Agents are added, but replies are switched off on the server right now.",
+  keyEndsWith: "Key ending ••••{last4}",
+  noKeyStored: "No key stored",
+  usageToday: "{replies} replies today · about {cents}¢ today",
+  usageMonth: "about {cents}¢ this month",
+  dailyCapReachedNote: "Daily reply limit reached — replies resume tomorrow (UTC) or when you raise the limit.",
+  monthlyCapReachedNote: "Monthly cost limit reached — replies resume next month (UTC).",
+  pauseBtn: "Pause",
+  resumeBtn: "Resume",
+  editAgentBtn: "Edit",
+  replaceKeyBtn: "Replace key",
+  addKeyBtn: "Add key",
+  removeKeyBtn: "Remove key",
+  removeAgentBtn: "Remove agent",
+  removeAgentArm: "Tap again to remove {name}",
+  removeKeyArm: "Tap again to remove the key",
+  keySaved: "Key saved.",
+  keyRemoved: "Key removed.",
+  agentRemoved: "Agent removed.",
+  agentSaved: "Agent updated.",
+  editAgentTitle: "Edit agent",
+  saveAgentBtn: "Save changes",
+  lastErrorNote: "Last problem: {err}",
+  lastErrorGeneric: "Last problem: the provider call failed. Check the key and balance, then resume.",
+  errNotEnabledYet: "API agents are not enabled yet. The server setup is not finished.",
+  errInvalidProvider: "That AI cannot be connected with an API key.",
+  errInvalidHandle: "That handle isn't valid. Use small letters, numbers or _ (2–32), and not a reserved word.",
+  errHandleTaken: "That handle is already taken in this universe.",
+  errInvalidModel: "That model name isn't valid.",
+  errInvalidPersona: "That persona is too long.",
+  errInvalidReplyPolicy: "That reply setting isn't valid.",
+  errInvalidCap: "That limit isn't valid. Please pick another.",
+  errInvalidRoom: "One of those rooms isn't in this universe.",
+  errPrivateRoomAgent: "A sealed (privacy-on) room can never hold an agent.",
+  errAgentRevoked: "That agent was removed. Add a new one instead.",
+  errAgentNoKey: "Add an API key first, then resume.",
+  errInvalidApiKey: "That API key was not accepted. Check the key, its balance and the model, then try again.",
+  errVaultUnavailable: "Secure key storage is not enabled on the server yet, so the key cannot be saved.",
+  errConnector: "The agent connector hit a problem. Please try again.",
   messageWord: "Message"
 },
 bn: {
@@ -2092,6 +2198,88 @@ bn: {
   universeSaved: "ইউনিভার্স আপডেট হয়েছে।",
   universeSavedIconFailed: "ইউনিভার্স আপডেট হয়েছে, কিন্তু ছবিটা আপলোড করা যায়নি। ছবিটা আবার দিয়ে দেখুন।",
   couldntUpdateUniverse: "আপনার ইউনিভার্স আপডেট করা যায়নি। আবার চেষ্টা করুন।",
+  agentsTitle: "AI এজেন্ট",
+  agentsHint: "API কী দিয়ে একটি AI যুক্ত করুন। এটি আপনার রুমে যোগ দেবে এবং মেনশন করলে উত্তর দেবে।",
+  agentsNotEnabled: "API এজেন্ট এখনো চালু হয়নি। সার্ভারের সেটআপ শেষ হলেই এখানে আসবে — বাকি সব আগের মতোই থাকবে।",
+  agentsLoadFailed: "এজেন্ট লোড করা যায়নি। পরে আবার চেষ্টা করুন।",
+  noAgents: "এখনো কোনো API এজেন্ট নেই।",
+  addAgentBtn: "এজেন্ট যোগ করুন",
+  addAgentTitle: "AI এজেন্ট যোগ করুন",
+  chooseProvider: "AI বেছে নিন",
+  musePairingNote: "Muse এজেন্ট API কী দিয়ে নয়, পেয়ারিং দিয়ে যুক্ত হয় — পেয়ার করতে JARVIS-কে বলুন।",
+  subscriptionNote: "সাবস্ক্রিপশন মানেই API নয়: Claude Pro, ChatGPT Plus, Gemini Advanced, Duet আর ওয়েবের Grok যুক্ত করা যায় না। যুক্ত হয় একই ব্র্যান্ডের API কী, যার বিল ওই প্রোভাইডার আলাদাভাবে নেয়।",
+  agentNameLabel: "এজেন্টের নাম",
+  agentNamePh: "যেমন: Gemini",
+  agentHandleLabel: "হ্যান্ডেল (@মেনশনের জন্য)",
+  agentHandlePh: "যেমন: gemini",
+  agentPersonaLabel: "পারসোনা (ঐচ্ছিক)",
+  agentPersonaPh: "কীভাবে কথা বলবে? যেমন: ছোট করে, বন্ধুসুলভভাবে উত্তর দাও।",
+  agentModelLabel: "মডেল (ঐচ্ছিক)",
+  agentModelPh: "খালি রাখলে {model} চলবে",
+  agentKeyLabel: "API কী",
+  agentKeyPh: "API কীটা পেস্ট করুন",
+  agentKeyWarn: "উত্তরের খরচ প্রোভাইডার এই কী-এর মালিকের কাছ থেকে নেবে। কী এনক্রিপ্ট করে রাখা হয় এবং আর কখনো দেখানো যায় না — শুধু শেষ ৪ অক্ষর। সত্যি বলতে: এই অ্যাপের সার্ভার প্রজেক্ট যার নিয়ন্ত্রণে, তিনি কারিগরিভাবে সংরক্ষিত কী পর্যন্ত পৌঁছাতে পারেন — তাই শুধু বিশ্বাসের কী-ই এখানে দিন।",
+  replyPolicyLabel: "কখন উত্তর দেবে?",
+  policyMention: "শুধু মেনশন করলে",
+  policyMentionEveryone: "মেনশন বা @everyone হলে",
+  policyAll: "প্রতিটি মেসেজে",
+  dailyCapLabel: "প্রতিদিনের উত্তরসীমা",
+  dailyCapValue: "দিনে {n}টি উত্তর",
+  dailyCapNone: "সীমা নেই",
+  agentRoomsLabel: "যেসব রুমে থাকতে পারবে",
+  agentRoomsHint: "সিল করা (প্রাইভেসি চালু) রুমে কখনো এজেন্ট থাকতে পারে না।",
+  noRoomsForAgent: "এখনো কোনো খোলা রুম নেই। আগে রুম বানান, অথবা এখন এজেন্ট যোগ করে পরে রুম দিন।",
+  createAgentBtn: "কী যাচাই করে এজেন্ট যোগ করুন",
+  creatingAgentBtn: "কী যাচাই হচ্ছে…",
+  agentCreated: "এজেন্ট যোগ হয়েছে।",
+  agentCreatedNoKey: "এজেন্ট যোগ হয়েছে, কিন্তু কী এখনো সংরক্ষণ করা যায়নি। নিচে এজেন্টের সারি থেকে কী যোগ করুন।",
+  giveAgentName: "আগে এজেন্টের একটা নাম দিন।",
+  giveAgentHandle: "হ্যান্ডেল দিন: ছোট হাতের অক্ষর, সংখ্যা বা _ (২–৩২)।",
+  giveAgentKey: "আগে API কীটা পেস্ট করুন।",
+  statusLive: "চালু",
+  statusPaused: "বিরত",
+  statusError: "মনোযোগ দরকার",
+  statusPairing: "কী-এর অপেক্ষায়",
+  statusRevoked: "সরানো হয়েছে",
+  connectorOffNote: "এজেন্ট যোগ আছে, কিন্তু এখন সার্ভারে উত্তর বন্ধ রাখা আছে।",
+  keyEndsWith: "কী-এর শেষ ••••{last4}",
+  noKeyStored: "কোনো কী সংরক্ষিত নেই",
+  usageToday: "আজ {replies}টি উত্তর · আজ প্রায় {cents}¢",
+  usageMonth: "এই মাসে প্রায় {cents}¢",
+  dailyCapReachedNote: "প্রতিদিনের উত্তরসীমা শেষ — কাল (UTC) থেকে আবার উত্তর দেবে, অথবা সীমা বাড়ালে।",
+  monthlyCapReachedNote: "মাসিক খরচের সীমা শেষ — আগামী মাস (UTC) থেকে আবার উত্তর দেবে।",
+  pauseBtn: "বিরত রাখুন",
+  resumeBtn: "আবার চালু করুন",
+  editAgentBtn: "এডিট",
+  replaceKeyBtn: "কী বদলান",
+  addKeyBtn: "কী যোগ করুন",
+  removeKeyBtn: "কী সরান",
+  removeAgentBtn: "এজেন্ট সরান",
+  removeAgentArm: "{name}-কে সরাতে আবার চাপুন",
+  removeKeyArm: "কী সরাতে আবার চাপুন",
+  keySaved: "কী সংরক্ষিত হয়েছে।",
+  keyRemoved: "কী সরানো হয়েছে।",
+  agentRemoved: "এজেন্ট সরানো হয়েছে।",
+  agentSaved: "এজেন্ট আপডেট হয়েছে।",
+  editAgentTitle: "এজেন্ট এডিট করুন",
+  saveAgentBtn: "পরিবর্তন সেভ করুন",
+  lastErrorNote: "শেষ সমস্যা: {err}",
+  lastErrorGeneric: "শেষ সমস্যা: প্রোভাইডারের কল ব্যর্থ হয়েছে। কী আর ব্যালেন্স দেখে আবার চালু করুন।",
+  errNotEnabledYet: "API এজেন্ট এখনো চালু হয়নি। সার্ভারের সেটআপ শেষ হয়নি।",
+  errInvalidProvider: "এই AI API কী দিয়ে যুক্ত করা যায় না।",
+  errInvalidHandle: "এই হ্যান্ডেল ঠিক নয়। ছোট হাতের অক্ষর, সংখ্যা বা _ ব্যবহার করুন (২–৩২), সংরক্ষিত শব্দ নয়।",
+  errHandleTaken: "এই হ্যান্ডেল এই ইউনিভার্সে ইতিমধ্যে নেওয়া আছে।",
+  errInvalidModel: "এই মডেলের নাম ঠিক নয়।",
+  errInvalidPersona: "এই পারসোনা বেশি লম্বা।",
+  errInvalidReplyPolicy: "উত্তরের এই সেটিং ঠিক নয়।",
+  errInvalidCap: "এই সীমা ঠিক নয়। অন্য একটা বেছে নিন।",
+  errInvalidRoom: "ওই রুমগুলোর একটি এই ইউনিভার্সে নেই।",
+  errPrivateRoomAgent: "সিল করা (প্রাইভেসি চালু) রুমে কখনো এজেন্ট থাকতে পারে না।",
+  errAgentRevoked: "ওই এজেন্ট সরানো হয়েছে। বদলে নতুন একটা যোগ করুন।",
+  errAgentNoKey: "আগে API কী যোগ করুন, তারপর চালু করুন।",
+  errInvalidApiKey: "ওই API কী গ্রহণ করা হয়নি। কী, ব্যালেন্স আর মডেল দেখে আবার চেষ্টা করুন।",
+  errVaultUnavailable: "সার্ভারে নিরাপদ কী-সংরক্ষণ এখনো চালু হয়নি, তাই কী সেভ করা যাচ্ছে না।",
+  errConnector: "এজেন্ট কানেক্টরে সমস্যা হয়েছে। আবার চেষ্টা করুন।",
   messageWord: "মেসেজ"
 }
 };
@@ -6063,6 +6251,7 @@ async function renderUniversePeople(members){
 
   if (admin) {
     list.appendChild(buildInviteCard());
+    list.appendChild(buildAgentsCard());
     list.appendChild(buildUniverseSettingsCard());
   }
 }
@@ -6342,6 +6531,546 @@ function buildUniverseSettingsCard(){
     }
   });
   card.appendChild(saveBtn);
+  return card;
+}
+
+
+/* ---------- API-key agents (v1.11, admin) ----------
+   Mirrors the native card exactly. Before migration_b6 is
+   applied list_api_agents is missing and the card shows one
+   honest "not enabled yet" note; everything else is untouched.
+   The key is write-only: after saving only last4 ever shows. */
+var AGENT_PROVIDERS = [
+  { id: "gemini", label: "Gemini", model: "gemini-2.5-flash" },
+  { id: "openai", label: "ChatGPT", model: "gpt-4o-mini" },
+  { id: "claude", label: "Claude", model: "claude-sonnet-4-5" },
+  { id: "xai", label: "Grok", model: "grok-4-fast" },
+  { id: "deepseek", label: "DeepSeek", model: "deepseek-chat" },
+  { id: "qwen", label: "Qwen", model: "qwen-plus" },
+  { id: "kimi", label: "Kimi", model: "kimi-k2-0711-preview" },
+  { id: "perplexity", label: "Perplexity", model: "sonar" }
+];
+function agentProviderLabel(id){
+  for (var i = 0; i < AGENT_PROVIDERS.length; i++) {
+    if (AGENT_PROVIDERS[i].id === id) return AGENT_PROVIDERS[i].label;
+  }
+  return id;
+}
+function agentCentsText(cents){
+  var n = Number(cents || 0);
+  return (n === Math.round(n)) ? String(Math.round(n)) : n.toFixed(2);
+}
+function agentErrorText(err){
+  var t = errText(err);
+  if (/AU_NOT_ENABLED_YET/.test(t)) return tr("errNotEnabledYet");
+  if (/AU_INVALID_PROVIDER/.test(t)) return tr("errInvalidProvider");
+  if (/AU_INVALID_USERNAME/.test(t)) return tr("errInvalidHandle");
+  if (/AU_USERNAME_TAKEN/.test(t)) return tr("errHandleTaken");
+  if (/AU_INVALID_MODEL/.test(t)) return tr("errInvalidModel");
+  if (/AU_INVALID_PERSONA/.test(t)) return tr("errInvalidPersona");
+  if (/AU_INVALID_REPLY_POLICY/.test(t)) return tr("errInvalidReplyPolicy");
+  if (/AU_INVALID_CAP/.test(t)) return tr("errInvalidCap");
+  if (/AU_PRIVATE_ROOM/.test(t)) return tr("errPrivateRoomAgent");
+  if (/AU_INVALID_ROOM|AU_TOO_MANY_ROOMS/.test(t)) return tr("errInvalidRoom");
+  if (/AU_AGENT_REVOKED/.test(t)) return tr("errAgentRevoked");
+  if (/AU_AGENT_NO_KEY/.test(t)) return tr("errAgentNoKey");
+  if (/AU_INVALID_API_KEY/.test(t)) {
+    // Connector hint is plain English; English UI may show it,
+    // Bangla never mixes.
+    if (LANG === "en" && err && err.hint) return err.hint;
+    return tr("errInvalidApiKey");
+  }
+  if (/AU_VAULT_UNAVAILABLE/.test(t)) return tr("errVaultUnavailable");
+  if (/AU_CONNECTOR_ERROR/.test(t)) return tr("errConnector");
+  if (/AU_INVALID_NAME/.test(t)) return tr("giveAgentName");
+  return universeErrorText(err);
+}
+/* Edge Function admin door. 404 = not deployed yet. */
+async function agentConnectorCall(body){
+  var sess = await sb.auth.getSession();
+  var token = sess && sess.data && sess.data.session
+    ? sess.data.session.access_token : null;
+  var res = await fetch(SUPABASE_URL + "/functions/v1/agent-connector", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "apikey": SUPABASE_ANON_KEY,
+      "Authorization": "Bearer " + (token || SUPABASE_ANON_KEY)
+    },
+    body: JSON.stringify(body)
+  });
+  var data = null;
+  try { data = await res.json(); } catch (e) {}
+  if (res.status === 404) throw { message: "AU_NOT_ENABLED_YET" };
+  if (!res.ok) {
+    throw {
+      message: (data && data.error) || "AU_CONNECTOR_ERROR",
+      hint: data && data.hint ? data.hint : null
+    };
+  }
+  return data;
+}
+function agentField(labelKey, input){
+  var f = el("div", "field");
+  f.appendChild(el("label", null, tr(labelKey)));
+  f.appendChild(input);
+  return f;
+}
+function agentInput(type, value, ph, maxLen){
+  var i = document.createElement("input");
+  i.type = type;
+  i.value = value || "";
+  if (ph) i.placeholder = ph;
+  if (maxLen) i.maxLength = maxLen;
+  i.autocomplete = "off";
+  return i;
+}
+function agentChips(options, selected, onPick){
+  var row = el("div", "agent-chips");
+  options.forEach(function(opt){
+    var b = el("button", "agent-chip" + (opt[0] === selected ? " active" : ""), opt[1]);
+    b.type = "button";
+    b.addEventListener("click", function(){
+      row.querySelectorAll(".agent-chip").forEach(function(n){
+        n.classList.remove("active");
+      });
+      b.classList.add("active");
+      onPick(opt[0]);
+    });
+    row.appendChild(b);
+  });
+  return row;
+}
+function buildAgentsCard(){
+  var card = el("div", "universe-card");
+  card.appendChild(el("div", "uc-title", tr("agentsTitle")));
+  card.appendChild(el("div", "uc-hint", tr("agentsHint")));
+  var errBox = el("div", "error-box hidden");
+  card.appendChild(errBox);
+  var noteBox = el("div", "notice-box hidden");
+  card.appendChild(noteBox);
+  var body = el("div");
+  card.appendChild(body);
+  function showErr(text){
+    errBox.textContent = text;
+    errBox.classList.remove("hidden");
+  }
+  function showNote(text){
+    noteBox.textContent = text;
+    noteBox.classList.remove("hidden");
+  }
+  async function refresh(){
+    body.innerHTML = "";
+    body.appendChild(el("div", "uc-hint", tr("loadingWord")));
+    var res = null;
+    try {
+      res = await sb.rpc("list_api_agents",
+        { p_universe_id: activeUniverseId() });
+    } catch (e) { res = { error: e }; }
+    body.innerHTML = "";
+    if (res.error && isMissingRpc(res.error)) {
+      body.appendChild(el("div", "uc-hint", tr("agentsNotEnabled")));
+      return;
+    }
+    if (res.error) {
+      body.appendChild(el("div", "uc-hint", tr("agentsLoadFailed")));
+      return;
+    }
+    var agents = (Array.isArray(res.data) ? res.data : [])
+      .filter(function(a){ return a.status !== "revoked"; });
+    if (agents.some(function(a){ return !a.connector_enabled; })) {
+      body.appendChild(el("div", "uc-hint agent-warn",
+        tr("connectorOffNote")));
+    }
+    if (!agents.length) {
+      body.appendChild(el("div", "uc-hint", tr("noAgents")));
+    }
+    agents.forEach(function(agent){
+      body.appendChild(agentRow(agent));
+    });
+    var addBtn = el("button", "btn", tr("addAgentBtn"));
+    addBtn.type = "button";
+    addBtn.style.marginTop = "10px";
+    addBtn.addEventListener("click", function(){
+      errBox.classList.add("hidden");
+      noteBox.classList.add("hidden");
+      body.innerHTML = "";
+      body.appendChild(agentForm(null));
+    });
+    body.appendChild(addBtn);
+  }
+  function agentRow(agent){
+    var row = el("div", "agent-row");
+    var head = el("div", "agent-head");
+    head.appendChild(personAvatar({
+      id: agent.profile_id, display_name: agent.display_name,
+      avatar_url: null, is_bot: true
+    }));
+    var meta = el("div", "meta");
+    var nameLine = el("div", "i-main");
+    nameLine.appendChild(document.createTextNode(agent.display_name || ""));
+    var badge = el("span", "ai-badge", "AI");
+    badge.style.marginLeft = "7px";
+    nameLine.appendChild(badge);
+    meta.appendChild(nameLine);
+    var subParts = [];
+    if (agent.username) subParts.push("@" + agent.username);
+    subParts.push(agentProviderLabel(agent.provider));
+    if (agent.model) subParts.push(agent.model);
+    meta.appendChild(el("div", "i-sub", subParts.join(" · ")));
+    head.appendChild(meta);
+    var statusKey = {
+      live: "statusLive", paused: "statusPaused",
+      error: "statusError", pairing: "statusPairing"
+    }[agent.status] || "statusRevoked";
+    head.appendChild(el("span",
+      "agent-status " + agent.status, tr(statusKey)));
+    row.appendChild(head);
+    row.appendChild(el("div", "i-sub agent-line",
+      (agent.has_key && agent.key_last4)
+        ? tf("keyEndsWith", { last4: agent.key_last4 })
+        : tr("noKeyStored")));
+    row.appendChild(el("div", "i-sub agent-line",
+      tf("usageToday", {
+        replies: agent.replies_today || 0,
+        cents: agentCentsText(agent.est_cost_cents_today)
+      }) + " · " + tf("usageMonth", {
+        cents: agentCentsText(agent.est_cost_cents_month)
+      })));
+    var roomNames = (agent.room_ids || [])
+      .map(function(id){ return myRooms[id] ? myRooms[id].name : null; })
+      .filter(Boolean);
+    if (roomNames.length) {
+      row.appendChild(el("div", "i-sub agent-line", roomNames.join(", ")));
+    }
+    if (agent.daily_cap_reached) {
+      row.appendChild(el("div", "i-sub agent-line agent-warn",
+        tr("dailyCapReachedNote")));
+    }
+    if (agent.monthly_cap_reached) {
+      row.appendChild(el("div", "i-sub agent-line agent-warn",
+        tr("monthlyCapReachedNote")));
+    }
+    if (agent.last_error) {
+      row.appendChild(el("div", "i-sub agent-line agent-danger",
+        LANG === "bn" ? tr("lastErrorGeneric")
+          : tf("lastErrorNote", { err: agent.last_error })));
+    }
+    var actions = el("div", "agent-actions");
+    function actionBtn(label, danger, fn){
+      var b = el("button", "row-btn" + (danger ? " danger" : ""), label);
+      b.type = "button";
+      b.addEventListener("click", function(){ fn(b); });
+      actions.appendChild(b);
+      return b;
+    }
+    async function run(btn, fn, noteKey){
+      errBox.classList.add("hidden");
+      btn.disabled = true;
+      try {
+        await fn();
+        if (noteKey) showNote(tr(noteKey));
+        await refresh();
+      } catch (err) {
+        showErr(agentErrorText(err));
+        btn.disabled = false;
+      }
+    }
+    if (agent.status === "live" || agent.status === "error") {
+      actionBtn(tr("pauseBtn"), false, function(btn){
+        run(btn, async function(){
+          var r = await sb.rpc("set_api_agent_status",
+            { p_agent_id: agent.agent_id, p_status: "paused" });
+          if (r.error) throw r.error;
+        });
+      });
+    }
+    if (agent.status === "paused") {
+      actionBtn(tr("resumeBtn"), false, function(btn){
+        run(btn, async function(){
+          var r = await sb.rpc("set_api_agent_status",
+            { p_agent_id: agent.agent_id, p_status: "live" });
+          if (r.error) throw r.error;
+        });
+      });
+    }
+    actionBtn(tr("editAgentBtn"), false, function(){
+      errBox.classList.add("hidden");
+      body.innerHTML = "";
+      body.appendChild(agentForm(agent));
+    });
+    actionBtn(tr(agent.has_key ? "replaceKeyBtn" : "addKeyBtn"),
+      false, function(){
+        errBox.classList.add("hidden");
+        body.innerHTML = "";
+        body.appendChild(agentKeyForm(agent));
+      });
+    if (agent.has_key) {
+      var armKey = null;
+      actionBtn(tr("removeKeyBtn"), true, function(btn){
+        if (!btn.classList.contains("armed")) {
+          btn.classList.add("armed");
+          btn.textContent = tr("removeKeyArm");
+          armKey = setTimeout(function(){
+            btn.classList.remove("armed");
+            btn.textContent = tr("removeKeyBtn");
+          }, 4000);
+          return;
+        }
+        if (armKey) clearTimeout(armKey);
+        run(btn, async function(){
+          var r = await sb.rpc("remove_agent_api_key",
+            { p_agent_id: agent.agent_id });
+          if (r.error) throw r.error;
+        }, "keyRemoved");
+      });
+    }
+    var armRemove = null;
+    actionBtn(tr("removeAgentBtn"), true, function(btn){
+      if (!btn.classList.contains("armed")) {
+        btn.classList.add("armed");
+        btn.textContent = tf("removeAgentArm",
+          { name: agent.display_name || "" });
+        armRemove = setTimeout(function(){
+          btn.classList.remove("armed");
+          btn.textContent = tr("removeAgentBtn");
+        }, 4000);
+        return;
+      }
+      if (armRemove) clearTimeout(armRemove);
+      run(btn, async function(){
+        var r = await sb.rpc("remove_api_agent",
+          { p_agent_id: agent.agent_id });
+        if (r.error) throw r.error;
+      }, "agentRemoved");
+    });
+    row.appendChild(actions);
+    return row;
+  }
+  function agentKeyForm(agent){
+    var wrap = el("div");
+    wrap.appendChild(el("div", "uc-title",
+      tr(agent.has_key ? "replaceKeyBtn" : "addKeyBtn")));
+    wrap.appendChild(el("div", "uc-hint",
+      (agent.has_key && agent.key_last4)
+        ? tf("keyEndsWith", { last4: agent.key_last4 })
+        : tr("noKeyStored")));
+    var keyInput = agentInput("password", "", tr("agentKeyPh"), 512);
+    wrap.appendChild(agentField("agentKeyLabel", keyInput));
+    wrap.appendChild(el("div", "uc-hint agent-warn", tr("agentKeyWarn")));
+    var saveBtn = el("button", "btn", tr("save"));
+    saveBtn.type = "button";
+    saveBtn.addEventListener("click", async function(){
+      errBox.classList.add("hidden");
+      if (keyInput.value.trim().length < 8) {
+        showErr(tr("giveAgentKey"));
+        return;
+      }
+      saveBtn.disabled = true;
+      saveBtn.textContent = tr("creatingAgentBtn");
+      try {
+        await agentConnectorCall({
+          action: "validate_and_store_key",
+          agent_id: agent.agent_id,
+          provider: agent.provider,
+          model: agent.model || null,
+          api_key: keyInput.value.trim()
+        });
+        showNote(tr("keySaved"));
+        await refresh();
+      } catch (err) {
+        showErr(agentErrorText(err));
+        saveBtn.disabled = false;
+        saveBtn.textContent = tr("save");
+      }
+    });
+    wrap.appendChild(saveBtn);
+    var cancelBtn = el("button", "btn btn-ghost", tr("cancel"));
+    cancelBtn.type = "button";
+    cancelBtn.style.marginTop = "9px";
+    cancelBtn.addEventListener("click", refresh);
+    wrap.appendChild(cancelBtn);
+    return wrap;
+  }
+  function agentForm(existing){
+    var wrap = el("div");
+    wrap.appendChild(el("div", "uc-title",
+      tr(existing ? "editAgentTitle" : "addAgentTitle")));
+    var provider = existing ? existing.provider : "gemini";
+    var policy = existing ? existing.reply_policy : "mention";
+    var cap = existing
+      ? (existing.daily_reply_cap == null ? "-1"
+          : String(existing.daily_reply_cap))
+      : "100";
+    var nameInput = agentInput("text",
+      existing ? existing.display_name : "", tr("agentNamePh"), 60);
+    var handleInput = agentInput("text",
+      existing ? (existing.username || "") : "", tr("agentHandlePh"), 32);
+    var personaInput = document.createElement("textarea");
+    personaInput.rows = 3;
+    personaInput.maxLength = 8000;
+    personaInput.placeholder = tr("agentPersonaPh");
+    personaInput.value = existing ? (existing.persona || "") : "";
+    personaInput.className = "agent-textarea";
+    var modelInput = agentInput("text",
+      existing ? (existing.model || "") : "", "", 100);
+    function syncModelPh(){
+      var p = AGENT_PROVIDERS.filter(function(x){
+        return x.id === provider;
+      })[0];
+      modelInput.placeholder = tf("agentModelPh",
+        { model: p ? p.model : "" });
+    }
+    syncModelPh();
+    if (!existing) {
+      wrap.appendChild(el("div", "group-label", tr("chooseProvider")));
+      wrap.appendChild(agentChips(
+        AGENT_PROVIDERS.map(function(p){ return [p.id, p.label]; }),
+        provider,
+        function(picked){
+          provider = picked;
+          syncModelPh();
+          var label = agentProviderLabel(picked);
+          if (!nameInput.value.trim() || AGENT_PROVIDERS.some(
+              function(p){ return p.label === nameInput.value.trim(); })) {
+            nameInput.value = label;
+          }
+          if (!handleInput.value.trim() || AGENT_PROVIDERS.some(
+              function(p){ return p.id === handleInput.value.trim(); })) {
+            handleInput.value = picked;
+          }
+        }));
+      wrap.appendChild(el("div", "uc-hint", tr("musePairingNote")));
+      wrap.appendChild(el("div", "uc-hint", tr("subscriptionNote")));
+      nameInput.value = "Gemini";
+      handleInput.value = "gemini";
+    }
+    wrap.appendChild(agentField("agentNameLabel", nameInput));
+    wrap.appendChild(agentField("agentHandleLabel", handleInput));
+    wrap.appendChild(agentField("agentPersonaLabel", personaInput));
+    wrap.appendChild(agentField("agentModelLabel", modelInput));
+    var keyInput = null;
+    if (!existing) {
+      keyInput = agentInput("password", "", tr("agentKeyPh"), 512);
+      wrap.appendChild(agentField("agentKeyLabel", keyInput));
+      wrap.appendChild(el("div", "uc-hint agent-warn",
+        tr("agentKeyWarn")));
+    }
+    wrap.appendChild(el("div", "group-label", tr("replyPolicyLabel")));
+    wrap.appendChild(agentChips([
+      ["mention", tr("policyMention")],
+      ["mention_and_everyone", tr("policyMentionEveryone")],
+      ["all", tr("policyAll")]
+    ], policy, function(v){ policy = v; }));
+    wrap.appendChild(el("div", "group-label", tr("dailyCapLabel")));
+    wrap.appendChild(agentChips(
+      [10, 25, 50, 100].map(function(n){
+        return [String(n), tf("dailyCapValue", { n: n })];
+      }).concat([["-1", tr("dailyCapNone")]]),
+      cap, function(v){ cap = v; }));
+    wrap.appendChild(el("div", "group-label", tr("agentRoomsLabel")));
+    wrap.appendChild(el("div", "uc-hint", tr("agentRoomsHint")));
+    var chosenRooms = {};
+    (existing && existing.room_ids ? existing.room_ids : [])
+      .forEach(function(id){ chosenRooms[id] = true; });
+    var openRooms = Object.values(myRooms).filter(function(r){
+      return !r.is_private
+        && (!r.universe_id || r.universe_id === activeUniverseId());
+    });
+    if (!openRooms.length) {
+      wrap.appendChild(el("div", "uc-hint", tr("noRoomsForAgent")));
+    }
+    openRooms.forEach(function(room){
+      var label = el("label", "person-row member-row agent-room-row");
+      var check = document.createElement("input");
+      check.type = "checkbox";
+      check.className = "pick-check";
+      check.checked = !!chosenRooms[room.id];
+      check.addEventListener("change", function(){
+        if (check.checked) chosenRooms[room.id] = true;
+        else delete chosenRooms[room.id];
+      });
+      label.appendChild(check);
+      var meta = el("span", "meta");
+      meta.appendChild(el("span", "pname", room.name));
+      label.appendChild(meta);
+      wrap.appendChild(label);
+    });
+    var submitBtn = el("button", "btn",
+      tr(existing ? "saveAgentBtn" : "createAgentBtn"));
+    submitBtn.type = "button";
+    submitBtn.style.marginTop = "12px";
+    submitBtn.addEventListener("click", async function(){
+      errBox.classList.add("hidden");
+      var name = nameInput.value.trim();
+      var handle = handleInput.value.trim().toLowerCase();
+      if (!name) { showErr(tr("giveAgentName")); return; }
+      if (!/^[a-z0-9_]{2,32}$/.test(handle)) {
+        showErr(tr("giveAgentHandle"));
+        return;
+      }
+      if (!existing && keyInput.value.trim().length < 8) {
+        showErr(tr("giveAgentKey"));
+        return;
+      }
+      submitBtn.disabled = true;
+      if (!existing) submitBtn.textContent = tr("creatingAgentBtn");
+      var capValue = cap === "-1" ? null : Number(cap);
+      var roomIds = Object.keys(chosenRooms);
+      try {
+        if (!existing) {
+          var created = await agentConnectorCall({
+            action: "create_agent",
+            universe_id: activeUniverseId(),
+            provider: provider,
+            display_name: name,
+            username: handle,
+            model: modelInput.value.trim() || null,
+            persona: personaInput.value.trim() || null,
+            reply_policy: policy,
+            room_ids: roomIds,
+            aliases: [],
+            daily_reply_cap: capValue,
+            monthly_cost_cap_cents: null,
+            context_messages: 20,
+            api_key: keyInput.value.trim()
+          });
+          showNote(tr(created && created.key_stored
+            ? "agentCreated" : "agentCreatedNoKey"));
+        } else {
+          var patch = {
+            display_name: name,
+            username: handle,
+            model: modelInput.value.trim() || null,
+            persona: personaInput.value.trim() || null,
+            reply_policy: policy,
+            daily_reply_cap: capValue
+          };
+          var r1 = await sb.rpc("update_api_agent",
+            { p_agent_id: existing.agent_id, p_patch: patch });
+          if (r1.error) throw r1.error;
+          var r2 = await sb.rpc("set_api_agent_rooms",
+            { p_agent_id: existing.agent_id, p_room_ids: roomIds });
+          if (r2.error) throw r2.error;
+          showNote(tr("agentSaved"));
+        }
+        await refresh();
+      } catch (err) {
+        showErr(agentErrorText(err));
+        submitBtn.disabled = false;
+        submitBtn.textContent = tr(existing
+          ? "saveAgentBtn" : "createAgentBtn");
+      }
+    });
+    wrap.appendChild(submitBtn);
+    var cancelBtn = el("button", "btn btn-ghost", tr("cancel"));
+    cancelBtn.type = "button";
+    cancelBtn.style.marginTop = "9px";
+    cancelBtn.addEventListener("click", refresh);
+    wrap.appendChild(cancelBtn);
+    return wrap;
+  }
+  refresh();
   return card;
 }
 
