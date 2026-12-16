@@ -1623,7 +1623,7 @@ const APP_NAME = "Arefin's Agentic Universe";
    the first number moves only for a ground-up rewrite. Keep
    this in step with the CACHE_NAME in sw.js and the version
    history in README.md. */
-const APP_VERSION = "1.14.0";
+const APP_VERSION = "1.14.1";
 
 /* ============================================================
    LANGUAGE (v1.8) — English / Bangla for the WHOLE interface.
@@ -2499,7 +2499,22 @@ $("langCancel").addEventListener("click", function(){ navCloseSheet("langWrap");
    app simply runs as a normal web page. */
 if ("serviceWorker" in navigator) {
   try {
-    navigator.serviceWorker.register("sw.js").catch(function(){ /* never block the app */ });
+    /* updateViaCache:"none" — never let the HTTP cache serve a
+       stale sw.js (GitHub Pages sends max-age=600), which used
+       to pin phones to an old shell. reg.update() forces the
+       check on every load; when a new worker takes control we
+       reload once so the new UI appears immediately. Sign-in
+       state lives in localStorage and is untouched by this. */
+    var swHadController = !!navigator.serviceWorker.controller;
+    var swReloaded = false;
+    navigator.serviceWorker.addEventListener("controllerchange", function () {
+      if (!swHadController || swReloaded) return;
+      swReloaded = true;
+      window.location.reload();
+    });
+    navigator.serviceWorker.register("sw.js", { updateViaCache: "none" })
+      .then(function (reg) { if (reg) reg.update().catch(function(){}); })
+      .catch(function(){ /* never block the app */ });
   } catch (e) { /* never block the app */ }
 }
 
