@@ -6,7 +6,7 @@
    - Network-first for the page itself (navigations and
      index.html): a phone must never be pinned to an old UI
      by its cache. The cached copy is only the offline
-     fallback. (v1.14.1 fix: cache-first here + an
+     fallback. (v1.15.0: cache-first here + an
      HTTP-cached shell could serve a weeks-old UI forever.)
    - Cache-first only for static assets (manifest, icons).
    - Everything cross-origin is left completely alone — most
@@ -15,7 +15,7 @@
    - Bump CACHE_NAME when the shell files change, so phones
      pick up the new version instead of serving the old one.
    ============================================================ */
-var CACHE_NAME = "agentic-universe-v1.14.1";
+var CACHE_NAME = "agentic-universe-v1.15.0";
 var APP_SHELL = [
   "./",
   "index.html",

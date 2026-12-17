@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
-<meta name="theme-color" content="#0e0e12">
+<meta name="theme-color" content="#000000">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -27,17 +27,17 @@ try {
 </script>
 <style>
   :root{
-    --bg:#0e0e12;
-    --bg-soft:#15151b;
-    --surface:#1b1b23;
-    --surface-2:#23232e;
-    --line:rgba(255,255,255,.07);
-    --text:#f4f1ea;
-    --muted:#9a97a3;
-    --faint:#6b6875;
-    --accent:#f2a54a;
-    --accent-2:#ffcf87;
-    --accent-ink:#241503;
+    --bg:#000000;
+    --bg-soft:#101014;
+    --surface:#1c1c21;
+    --surface-2:#2a2a31;
+    --line:rgba(255,255,255,.09);
+    --text:#ffffff;
+    --muted:#a7a7b0;
+    --faint:#71717c;
+    --accent:#1f8cff;
+    --accent-2:#57a8ff;
+    --accent-ink:#ffffff;
     --danger:#ff7a72;
     --radius:20px;
     --safe-b: env(safe-area-inset-bottom, 0px);
@@ -1115,6 +1115,137 @@ try {
   @media (prefers-reduced-motion: reduce){
     *,*::before,*::after{animation-duration:.01ms !important;transition-duration:.01ms !important}
   }
+
+  /* ==========================================================
+     v1.15 — Muse-app theme (2026-12-17 spec, web).
+     Pure black, charcoal surfaces, bright blue own bubbles.
+     Compact floating room header: circular two-line menu
+     (blue dot = attention), content-sized room capsule,
+     three-dot only. Drawer + grouped settings + 5-icon nav.
+     Overrides only; existing state/actions reused.
+     ========================================================== */
+  body{background:var(--bg)}
+  .topbar{border-bottom:none;background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none;padding:8px 12px 6px;padding-top:calc(8px + env(safe-area-inset-top,0px));gap:8px}
+  .icon-btn{width:40px;height:40px;border-radius:50%;background:var(--surface);border:none}
+  .icon-btn svg{width:20px;height:20px}
+  .menu-dot{position:absolute;top:2px;right:2px;width:10px;height:10px;border-radius:50%;background:var(--accent);border:2px solid var(--bg);pointer-events:none;z-index:2}
+  .menu-dot.hidden{display:none}
+  /* room capsule: hugs its text, centred */
+  #chatView .topbar .title{flex:1;display:flex;justify-content:center;min-width:0}
+  #chatView .topbar .capsule{display:inline-flex;align-items:center;max-width:100%;background:var(--surface);border-radius:999px;padding:9px 16px}
+  #chatView .topbar h2{font-size:15.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #chatView .topbar .sub{display:none}
+  #chatView .topbar{position:absolute;top:0;left:0;right:0;z-index:6;background:linear-gradient(180deg,color-mix(in srgb,var(--bg) 88%,transparent),transparent);backdrop-filter:none;-webkit-backdrop-filter:none}
+  #chatView #messages{padding-top:calc(62px + env(safe-area-inset-top,0px));padding-bottom:6px;
+    -webkit-mask-image:linear-gradient(180deg,transparent 0,#000 30px,#000 calc(100% - 26px),transparent 100%);
+    mask-image:linear-gradient(180deg,transparent 0,#000 30px,#000 calc(100% - 26px),transparent 100%)}
+  #chatView.has-pin #messages{padding-top:calc(98px + env(safe-area-inset-top,0px))}
+  #chatView #pinCapsule{top:calc(56px + env(safe-area-inset-top,0px));left:14px;right:14px;padding:5px 12px;background:color-mix(in srgb,var(--surface) 92%,transparent);border:none;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+  #chatView #chatSearchRow{top:calc(56px + env(safe-area-inset-top,0px))}
+  .pin-capsule .pin-word{color:var(--accent-2)}
+  /* bubbles: content-sized, own bright blue, others charcoal */
+  .msg{max-width:80%;width:fit-content}
+  .bubble{border-radius:20px;padding:8px 13px;font-size:15.5px}
+  .msg.theirs .bubble{background:var(--surface);border:none;border-bottom-left-radius:20px}
+  .msg.mine .bubble{background:var(--accent);color:#fff;border-bottom-right-radius:20px;font-weight:400;box-shadow:none}
+  .msg .sender{color:var(--muted);font-size:12.5px}
+  .ai-badge{background:var(--accent);color:#fff}
+  .msg.group-start{margin-top:9px}
+  /* sent reply: label + quoted card above the bubble */
+  .reply-label{font-size:12px;color:var(--muted);margin:0 6px 3px}
+  .msg-quote{background:var(--surface);border:none;border-radius:16px;padding:7px 11px;margin:0 0 3px;max-width:100%}
+  .msg.mine .msg-quote{background:var(--surface);color:var(--text)}
+  .msg.mine .msg-quote .qname{color:var(--text)}
+  .msg.mine .msg-quote .qbody{color:var(--muted);opacity:1}
+  .msg-quote .qname{color:var(--text)}
+  /* reply bar above composer (Messenger quote bar) */
+  .reply-bar{margin:6px 12px 0;background:var(--surface);border:none;border-left:none;border-radius:18px;padding:8px 10px 8px 14px}
+  .reply-bar .rb-name{color:var(--text)}
+  /* typing: transparent, bottom-left, touching composer top */
+  #typingRow{padding:1px 14px 0;margin-bottom:-3px;background:transparent}
+  .typing-line{align-items:center;gap:7px}
+  .typing-line .avatar{width:22px;height:22px;font-size:9px}
+  .typing-bubble{background:transparent;border:none;height:28px;padding:0 2px}
+  .typing-name{font-size:12.5px;color:var(--muted);white-space:nowrap}
+  /* composer: dark pill, + left, capped expansion, up-arrow send */
+  .composer-anchor{padding:4px 12px calc(8px + var(--safe-b))}
+  .composer{background:var(--surface);border:none;border-radius:999px;padding:5px 6px;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+  .composer textarea{background:transparent;border:none;border-radius:0;padding:7px 6px;min-height:34px;max-height:112px;font-size:15.5px}
+  .composer textarea:focus{border-color:transparent}
+  .tool-btn{background:transparent;border:none;color:var(--text);width:36px;height:36px}
+  .tool-btn svg{width:20px;height:20px}
+  .send-btn{background:var(--accent);color:#fff;width:36px;height:36px;box-shadow:none}
+  .send-btn svg{width:19px;height:19px}
+  .scroll-down-btn{background:var(--accent);color:#fff;border:none;bottom:150px}
+  .new-msg-pill{background:var(--accent);color:#fff;bottom:150px}
+  /* bottom nav: 5 icons, icon-only */
+  .bottom-nav{gap:2px;padding:6px 8px;background:color-mix(in srgb,var(--bg-soft) 94%,transparent);border:none}
+  .bn-item{flex:1;width:auto;height:48px;background:transparent;color:var(--muted)}
+  .bn-item.active{flex:1;background:var(--surface-2);color:var(--text);box-shadow:none}
+  .bn-item .bn-label{display:none}
+  .bn-plus{background:transparent;color:var(--text)}
+  #chatView{padding-bottom:calc(70px + var(--safe-b))}
+  body.kb-open .bottom-nav{display:none}
+  body.kb-open #chatView{padding-bottom:0}
+  /* room list rows on black */
+  .room-card{background:transparent;border:none;border-radius:18px;padding:10px 12px;margin-bottom:2px}
+  .room-card:active{background:var(--surface)}
+  .unread-pill{background:var(--accent);color:#fff}
+  /* three-dot popup: large dark card, date/time header */
+  .top-menu.large{top:calc(var(--app-top) + 58px);right:max(12px,calc(50% - 268px));min-width:min(320px,calc(100vw - 24px));background:#1c1c21;border:none;border-radius:26px;padding:14px 10px 10px;box-shadow:0 24px 60px rgba(0,0,0,.6)}
+  .top-menu-head{font-size:13px;color:var(--muted);padding:2px 12px 12px;border-bottom:1px solid var(--line);margin-bottom:8px}
+  .top-menu.large .top-menu-item{padding:13px 12px;font-size:16px;font-weight:500;border-radius:14px;gap:14px}
+  .top-menu.large .tm-icon{width:22px;height:22px;color:var(--text)}
+  .top-menu.large .tm-icon svg{width:22px;height:22px}
+  .top-menu-item.danger{color:#ff5a52}
+  .top-menu-item.danger .tm-icon{color:#ff5a52}
+  .top-menu-sep{height:1px;background:var(--line);margin:8px 12px}
+  /* drawer */
+  #drawerScrim{position:fixed;inset:0;top:var(--app-top);height:var(--app-h);z-index:70;background:rgba(0,0,0,.55);opacity:0;pointer-events:none;transition:opacity .25s}
+  #drawerScrim.show{opacity:1;pointer-events:auto}
+  #drawer{position:fixed;top:var(--app-top);left:max(0px,calc(50% - 280px));height:var(--app-h);z-index:71;width:min(330px,86vw);background:#000;border-right:1px solid var(--line);transform:translateX(-105%);transition:transform .32s var(--spring-soft);display:flex;flex-direction:column;padding:calc(18px + env(safe-area-inset-top,0px)) 18px calc(14px + var(--safe-b))}
+  #drawer.show{transform:none}
+  .drawer-universe{font-size:27px;font-weight:700;letter-spacing:-.01em;line-height:1.15;overflow-wrap:anywhere;margin:6px 2px 20px}
+  .drawer-label{font-size:12.5px;font-weight:600;letter-spacing:.08em;color:var(--faint);margin:14px 2px 8px}
+  .drawer-scroll{flex:1;overflow-y:auto;min-height:0}
+  .drawer-row{display:flex;align-items:center;gap:16px;width:100%;text-align:left;padding:11px 10px;border-radius:999px;font-size:17px;color:var(--text)}
+  .drawer-row:active{background:var(--surface)}
+  .drawer-row .d-ic{width:25px;height:25px;flex:none;display:grid;place-items:center}
+  .drawer-row .d-ic svg{width:24px;height:24px}
+  .drawer-row .d-name{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .drawer-row.current{background:var(--surface)}
+  .drawer-row .d-pin{color:var(--accent-2);font-size:11px;font-weight:800;letter-spacing:.05em}
+  .drawer-bottom{display:flex;align-items:center;gap:12px;padding-top:12px}
+  .drawer-round{width:54px;height:54px;border-radius:50%;background:var(--surface);display:grid;place-items:center;color:var(--text);flex:none}
+  .drawer-round svg{width:24px;height:24px}
+  .drawer-search{flex:1;height:54px;border-radius:999px;background:var(--surface);display:flex;align-items:center;gap:10px;padding:0 18px;color:var(--muted);font-size:16px;text-align:left}
+  .drawer-search svg{width:21px;height:21px;flex:none}
+  /* settings: full-height scrollable grouped sections */
+  #profileWrap .sheet{top:calc(8px + env(safe-area-inset-top,0px));bottom:calc(8px + var(--safe-b));max-height:none;background:#000;border:none;border-radius:26px;padding:20px 16px 16px}
+  .settings-title{font-size:24px;font-weight:800;margin:2px 4px 16px}
+  .set-label{font-size:12.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--faint);margin:20px 6px 8px}
+  .set-label:first-of-type{margin-top:0}
+  .set-card{background:var(--surface);border-radius:20px;overflow:hidden}
+  .set-row{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:15px 16px;font-size:16px;color:var(--text);border-bottom:1px solid var(--line)}
+  .set-row:last-child{border-bottom:none}
+  .set-row:active{background:var(--surface-2)}
+  .set-row .s-ic{width:23px;height:23px;flex:none;display:grid;place-items:center;color:var(--muted)}
+  .set-row .s-ic svg{width:22px;height:22px}
+  .set-row .s-main{flex:1;min-width:0}
+  .set-row .s-sub{font-size:13px;color:var(--muted);margin-top:2px;line-height:1.4}
+  .set-row .s-chev{color:var(--faint);flex:none}
+  .set-account{display:flex;align-items:center;gap:13px;padding:14px 16px}
+  .set-account .avatar{width:46px;height:46px;border-radius:50%;font-size:17px}
+  .set-account .p-name{font-size:17px;font-weight:700}
+  .set-account .p-user{color:var(--muted);font-size:13.5px;margin-top:1px;overflow-wrap:anywhere}
+  .set-expand{display:none;padding:4px 16px 12px;border-bottom:1px solid var(--line)}
+  .set-expand.show{display:block}
+  .set-toggle-row{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}
+  .set-toggle-row:last-child{border-bottom:none}
+  .set-toggle-row .s-main{flex:1;min-width:0;font-size:15px}
+  .set-note{font-size:13.5px;color:var(--muted);line-height:1.5;padding:6px 0}
+  #profileSignOutBtn{background:var(--surface);border:none;border-radius:20px;color:#ff5a52;justify-content:center;font-size:16.5px;font-weight:600;padding:16px;margin:22px 0 4px;width:100%}
+  #profileSignOutBtn .tm-icon{display:none}
 </style>
 </head>
 <body>
@@ -1272,6 +1403,7 @@ try {
 <!-- ===================== ROOM LIST ===================== -->
 <section id="roomsView" class="view hidden">
   <header class="topbar">
+    <button class="icon-btn" id="roomsDrawerBtn" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><line x1="4" y1="9" x2="20" y2="9"/><line x1="4" y1="15" x2="20" y2="15"/></svg><span class="menu-dot hidden" id="roomsMenuDot"></span></button>
     <div class="title" id="roomsTitle">
       <div class="wordmark" id="wordmark">Arefin's Agentic Universe<span>.</span></div>
       <div class="sub" id="roomsSub" data-i18n="yourRooms">Your rooms</div>
@@ -1311,11 +1443,12 @@ try {
 <!-- ===================== CHAT ===================== -->
 <section id="chatView" class="view hidden">
   <header class="topbar">
-    <button class="icon-btn" id="backBtn" aria-label="Back to rooms">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+    <button class="icon-btn" id="backBtn" aria-label="Menu">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><line x1="4" y1="9" x2="20" y2="9"/><line x1="4" y1="15" x2="20" y2="15"/></svg>
+      <span class="menu-dot hidden" id="chatMenuDot"></span>
     </button>
     <div class="title">
-      <h2 id="chatRoomName">Room</h2>
+      <div class="capsule"><h2 id="chatRoomName">Room</h2></div>
       <div class="sub" id="chatRoomSub">…</div>
     </div>
     <button class="icon-btn" id="chatMenuBtn" aria-label="Menu">
@@ -1392,7 +1525,7 @@ try {
       <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="3" y="10" width="2.6" height="4" rx="1.3"/><rect x="8" y="7" width="2.6" height="10" rx="1.3"/><rect x="13" y="4" width="2.6" height="16" rx="1.3"/><rect x="18" y="8" width="2.6" height="8" rx="1.3"/></svg>
     </button>
     <button class="send-btn" id="sendBtn" type="submit" aria-label="Send">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2" fill="currentColor" stroke="none"/></svg>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
     </button>
   </form>
   </div>
@@ -1416,28 +1549,81 @@ try {
     <span class="bn-label" data-i18n="menuMembers">Members</span>
     <span class="member-dot hidden" id="bnPeopleDot"></span>
   </button>
+  <button class="bn-item" id="bnSearch" type="button" aria-label="Search">
+    <span class="bn-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></span>
+    <span class="bn-label" data-i18n="navSearch">Search</span>
+  </button>
   <button class="bn-item" id="bnProfile" type="button" aria-label="Profile">
     <span class="bn-ic" id="bnProfileIcon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a8 8 0 0 1 16 0v1"/></svg></span>
     <span class="bn-label" data-i18n="navProfile">Profile</span>
   </button>
-  <button class="bn-item bn-plus hidden" id="bnPlus" type="button" aria-label="New room">
+  <button class="bn-item bn-plus" id="bnPlus" type="button" aria-label="New room">
     <span class="bn-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></span>
   </button>
 </nav>
 
-<!-- ===================== PROFILE (v1.9) ===================== -->
+<!-- ===================== DRAWER (v1.15) ===================== -->
+<div id="drawerScrim"></div>
+<aside id="drawer" aria-label="Menu">
+  <div class="drawer-universe" id="drawerUniverseName"></div>
+  <div class="drawer-scroll">
+    <div class="drawer-label" data-i18n="drawerTabs">TABS</div>
+    <div id="drawerNav"></div>
+    <div class="drawer-label" data-i18n="drawerDirectChats">DIRECT CHATS</div>
+    <div id="drawerRooms"></div>
+    <div id="drawerArchived"></div>
+  </div>
+  <div class="drawer-bottom">
+    <button class="drawer-round" id="drawerSettingsBtn" type="button" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
+    <button class="drawer-search" id="drawerSearchBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><span data-i18n="navSearch">Search</span></button>
+    <button class="drawer-round" id="drawerComposeBtn" type="button" aria-label="New room"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg></button>
+  </div>
+</aside>
+
+<!-- ===================== PROFILE / SETTINGS (v1.9, grouped v1.15) ===================== -->
 <div id="profileWrap" class="sheet-wrap">
   <div class="scrim"></div>
   <div class="sheet">
-    <div class="profile-head">
-      <div id="profileAvatar"></div>
-      <div class="p-name" id="profileName"></div>
-      <div class="p-user" id="profileUser"></div>
+    <div class="settings-title" data-i18n="settingsTitle">Settings</div>
+    <div class="set-label" data-i18n="setYourAccount">Your account</div>
+    <div class="set-card">
+      <div class="set-account">
+        <div id="profileAvatar"></div>
+        <div class="s-main"><div class="p-name" id="profileName"></div><div class="p-user" id="profileUser"></div></div>
+      </div>
     </div>
-    <button class="profile-row hidden" id="profileIconBtn" type="button"><span class="tm-icon" id="profileIconIc"></span><span data-i18n="menuMyIcon">My profile icon</span></button>
-    <button class="profile-row" id="profileThemeBtn" type="button"><span class="tm-icon" id="profileThemeIc"></span><span data-i18n="menuTheme">Theme</span></button>
-    <button class="profile-row" id="profileLangBtn" type="button"><span class="tm-icon" id="profileLangIc"></span><span data-i18n="menuLanguage">Language</span></button>
-    <button class="profile-row danger" id="profileSignOutBtn" type="button"><span class="tm-icon" id="profileSignOutIc"></span><span data-i18n="menuSignOut">Sign out</span></button>
+    <div class="set-label" data-i18n="setAiTokens">AI token remaining</div>
+    <div class="set-card"><div class="set-row" style="cursor:default"><span class="s-ic" id="setTokenIc"></span><span class="s-main"><span data-i18n="setTokenTitle">Token remaining</span><div class="s-sub" id="setTokenSub" data-i18n="setTokenEmpty">No token data reported yet. When an agent reports its remaining tokens, it will show here.</div></span></div></div>
+    <div class="set-label" data-i18n="setSecurity">Security</div>
+    <div class="set-card">
+      <button class="set-row" id="setCredBtn" type="button"><span class="s-ic" id="setCredIc"></span><span class="s-main"><span data-i18n="setCredStore">Secure credentials store</span><div class="s-sub" data-i18n="setCredSub">For ordering work from inside the app</div></span><span class="s-chev">›</span></button>
+      <div class="set-expand" id="setCredExpand"><div class="set-note" data-i18n="setCredNote">Not available in the web app yet. Never paste passwords or keys into a chat room — when the secure store is ready, credentials will be kept there, not in messages.</div></div>
+      <button class="set-row" id="setPermBtn" type="button"><span class="s-ic" id="setPermIc"></span><span class="s-main" data-i18n="setPermissions">Permissions</span><span class="s-chev">›</span></button>
+      <div class="set-expand" id="setPermExpand"></div>
+    </div>
+    <div class="set-label" data-i18n="setNotifications">Notifications</div>
+    <div class="set-card">
+      <button class="set-row" id="setNotifBtn" type="button"><span class="s-ic" id="setNotifIc"></span><span class="s-main" data-i18n="setNotifications">Notifications</span><span class="s-chev">›</span></button>
+      <div class="set-expand" id="setNotifExpand"></div>
+    </div>
+    <div class="set-label" data-i18n="setAppearance">Appearance</div>
+    <div class="set-card">
+      <button class="set-row" id="profileThemeBtn" type="button"><span class="s-ic" id="profileThemeIc"></span><span class="s-main" data-i18n="menuTheme">Theme</span><span class="s-chev">›</span></button>
+      <button class="set-row" id="profileLangBtn" type="button"><span class="s-ic" id="profileLangIc"></span><span class="s-main" data-i18n="menuLanguage">Language</span><span class="s-chev">›</span></button>
+      <button class="set-row" id="profileIconBtn" type="button"><span class="s-ic" id="profileIconIc"></span><span class="s-main"><span data-i18n="setAvatars">Avatars</span><div class="s-sub" id="setAvatarSub"></div></span><span class="s-chev">›</span></button>
+    </div>
+    <div class="set-label" data-i18n="setDataSupport">Data &amp; support</div>
+    <div class="set-card">
+      <button class="set-row" id="setDataBtn" type="button"><span class="s-ic" id="setDataIc"></span><span class="s-main" data-i18n="setDataControls">Data controls</span><span class="s-chev">›</span></button>
+      <div class="set-expand" id="setDataExpand"></div>
+      <button class="set-row" id="setReportBtn" type="button"><span class="s-ic" id="setReportIc"></span><span class="s-main" data-i18n="setReportIssue">Report an issue</span><span class="s-chev">›</span></button>
+      <div class="set-expand" id="setReportExpand"><div class="set-note" id="setReportNote"></div></div>
+      <button class="set-row" id="setHelpBtn" type="button"><span class="s-ic" id="setHelpIc"></span><span class="s-main" data-i18n="setHelpSupport">Help &amp; support</span><span class="s-chev">›</span></button>
+      <div class="set-expand" id="setHelpExpand"><div class="set-note" data-i18n="setHelpNote">Use the drawer to move between rooms, the three-dot menu inside a room for rename, pin, archive and delete, and long-press a message to pin or react. For anything else, ask in your room — JARVIS reads mentions there.</div></div>
+      <button class="set-row" id="setAboutBtn" type="button"><span class="s-ic" id="setAboutIc"></span><span class="s-main" data-i18n="setAboutDev">About Developer</span><span class="s-chev">›</span></button>
+      <div class="set-expand" id="setAboutExpand"><div class="set-note" id="setAboutNote"></div></div>
+    </div>
+    <button class="profile-row danger" id="profileSignOutBtn" type="button"><span class="tm-icon" id="profileSignOutIc"></span><span data-i18n="menuSignOut">Log out</span></button>
     <div class="version-label" id="versionLabelProfile"></div>
     <div class="dev-credit">Developed by Arefin Rahman · AREFIN CO.</div>
   </div>
@@ -1623,7 +1809,7 @@ const APP_NAME = "Arefin's Agentic Universe";
    the first number moves only for a ground-up rewrite. Keep
    this in step with the CACHE_NAME in sw.js and the version
    history in README.md. */
-const APP_VERSION = "1.14.1";
+const APP_VERSION = "1.15.0";
 
 /* ============================================================
    LANGUAGE (v1.8) — English / Bangla for the WHOLE interface.
@@ -1695,6 +1881,63 @@ en: {
   recording: "Recording…",
   shareToRoom: "Share to room…",
   messagePh: "Message…",
+  messageInRoom: "Message in {room}",
+  navSearch: "Search",
+  drawerTabs: "TABS",
+  drawerDirectChats: "DIRECT CHATS",
+  drawerArchived: "ARCHIVED",
+  settingsTitle: "Settings",
+  setYourAccount: "Your account",
+  setAiTokens: "AI token remaining",
+  setTokenTitle: "Token remaining",
+  setTokenEmpty: "No token data reported yet. When an agent reports its remaining tokens, it will show here.",
+  setSecurity: "Security",
+  setCredStore: "Secure credentials store",
+  setCredSub: "For ordering work from inside the app",
+  setCredNote: "Not available in the web app yet. Never paste passwords or keys into a chat room — when the secure store is ready, credentials will be kept there, not in messages.",
+  setPermissions: "Permissions",
+  setNotifications: "Notifications",
+  setAppearance: "Appearance",
+  setAvatars: "Avatars",
+  setAvatarOwner: "Change your profile icon",
+  setAvatarMember: "The admin can change member avatars",
+  setDataSupport: "Data & support",
+  setDataControls: "Data controls",
+  setReportIssue: "Report an issue",
+  setHelpSupport: "Help & support",
+  setHelpNote: "Use the drawer to move between rooms, the three-dot menu inside a room for rename, pin, archive and delete, and long-press a message to pin or react. For anything else, ask in your room — JARVIS reads mentions there.",
+  setAboutDev: "About Developer",
+  permNotif: "Allow notifications on this device",
+  permBackground: "Keep working in the background",
+  permAskEmail: "Ask me before sending email",
+  permAskSpend: "Ask me before spending",
+  permAskCode: "Ask me before changing code",
+  permDeviceNote: "These are saved on this device. Agent guards also apply inside each room.",
+  notifOn: "Notifications on",
+  notifPopup: "Popup alerts",
+  notifSound: "Sound",
+  dataArchived: "Archived rooms on this device: {n}",
+  dataRestoreArchived: "Restore archived rooms",
+  dataClearCache: "Clear cached data on this device",
+  dataClearConfirm: "Clear this device's cached read markers, pins, archives and preferences? Your account and messages stay.",
+  dataCleared: "Cached data cleared on this device.",
+  reportCopied: "Diagnostics copied. Paste them where you report the issue (for example, to JARVIS in your room).",
+  reportNote: "Tap again to copy diagnostics (app version and device) for your report.",
+  aboutDevNote: "Developed by Arefin Rahman · AREFIN CO.\nAgentic Universe — a private chat where people and AI agents work in the same rooms.\nVersion {v}",
+  roomRename: "Rename",
+  roomPin: "Pin",
+  roomUnpin: "Unpin",
+  roomArchive: "Archive",
+  roomUnarchive: "Unarchive",
+  roomDelete: "Delete",
+  roomRenamePrompt: "New room name",
+  roomDeleteConfirm: "Delete this room for everyone? This cannot be undone.",
+  roomDeleteOwnerOnly: "Only the room owner or universe admin can delete this room.",
+  roomActionFailed: "That did not work: ",
+  roomArchivedNote: "Room archived on this device. Restore it from the drawer or Settings → Data controls.",
+  youRepliedTo: "You replied to {name}",
+  xRepliedTo: "{name} replied to {target}",
+  composeOwnerOnly: "Only the owner or universe admin can create rooms.",
   photoVideo: "Photo / video",
   attachFile: "Attach a file",
   dictate: "Dictate",
@@ -1741,7 +1984,7 @@ en: {
   themeHint: "Pick a look — it applies instantly and is remembered on this device.",
   langTitle: "Language",
   langHint: "Choose the app language — the whole interface switches at once and is remembered on this device.",
-  thamberD: "Warm charcoal & amber — the original",
+  thamberD: "Pure black & bright blue — the Muse look",
   thmonoD: "Pure black & white",
   thoceanD: "Deep blue, calm and cool",
   thvioletD: "Dark purple, soft glow",
@@ -2079,6 +2322,63 @@ bn: {
   recording: "রেকর্ড হচ্ছে…",
   shareToRoom: "রুমে শেয়ার করুন…",
   messagePh: "মেসেজ লিখুন…",
+  messageInRoom: "{room} রুমে মেসেজ লিখুন",
+  navSearch: "খুঁজুন",
+  drawerTabs: "ট্যাব",
+  drawerDirectChats: "সরাসরি চ্যাট",
+  drawerArchived: "আর্কাইভ করা",
+  settingsTitle: "সেটিংস",
+  setYourAccount: "আপনার অ্যাকাউন্ট",
+  setAiTokens: "AI টোকেন বাকি",
+  setTokenTitle: "টোকেন বাকি",
+  setTokenEmpty: "এখনো কোনো টোকেনের তথ্য আসেনি। কোনো এজেন্ট তার বাকি টোকেন জানালে এখানে দেখা যাবে।",
+  setSecurity: "নিরাপত্তা",
+  setCredStore: "নিরাপদ ক্রেডেনশিয়াল স্টোর",
+  setCredSub: "অ্যাপের ভিতর থেকে কাজ অর্ডার করার জন্য",
+  setCredNote: "ওয়েব অ্যাপে এখনো নেই। পাসওয়ার্ড বা কী কখনো চ্যাট রুমে পেস্ট করবেন না — নিরাপদ স্টোর তৈরি হলে ক্রেডেনশিয়াল সেখানেই থাকবে, মেসেজে নয়।",
+  setPermissions: "অনুমতি",
+  setNotifications: "নোটিফিকেশন",
+  setAppearance: "চেহারা",
+  setAvatars: "অ্যাভাটার",
+  setAvatarOwner: "আপনার প্রোফাইল আইকন বদলান",
+  setAvatarMember: "অ্যাডমিন সদস্যদের অ্যাভাটার বদলাতে পারেন",
+  setDataSupport: "ডেটা ও সাপোর্ট",
+  setDataControls: "ডেটা কন্ট্রোল",
+  setReportIssue: "সমস্যা জানান",
+  setHelpSupport: "সাহায্য ও সাপোর্ট",
+  setHelpNote: "রুম বদলাতে ড্রয়ার ব্যবহার করুন, রুমের ভিতরে তিন-ডট মেনুতে রিনেম, পিন, আর্কাইভ ও ডিলিট আছে, আর মেসেজে লং-প্রেস করলে পিন বা রিঅ্যাক্ট করা যায়। অন্য কিছুর জন্য আপনার রুমে জিজ্ঞেস করুন — JARVIS সেখানে মেনশন পড়ে।",
+  setAboutDev: "ডেভেলপার সম্পর্কে",
+  permNotif: "এই ডিভাইসে নোটিফিকেশন অনুমতি দিন",
+  permBackground: "ব্যাকগ্রাউন্ডে কাজ চলতে থাকুক",
+  permAskEmail: "ইমেইল পাঠানোর আগে আমাকে জিজ্ঞেস করো",
+  permAskSpend: "খরচের আগে আমাকে জিজ্ঞেস করো",
+  permAskCode: "কোড বদলের আগে আমাকে জিজ্ঞেস করো",
+  permDeviceNote: "এগুলো এই ডিভাইসে সেভ থাকে। প্রতিটি রুমের ভিতরেও এজেন্ট গার্ড কাজ করে।",
+  notifOn: "নোটিফিকেশন চালু",
+  notifPopup: "পপআপ অ্যালার্ট",
+  notifSound: "শব্দ",
+  dataArchived: "এই ডিভাইসে আর্কাইভ করা রুম: {n}",
+  dataRestoreArchived: "আর্কাইভ করা রুম ফিরিয়ে আনুন",
+  dataClearCache: "এই ডিভাইসের ক্যাশ করা ডেটা মুছুন",
+  dataClearConfirm: "এই ডিভাইসের রিড মার্কার, পিন, আর্কাইভ ও পছন্দ মুছে ফেলবেন? আপনার অ্যাকাউন্ট ও মেসেজ থাকবে।",
+  dataCleared: "এই ডিভাইসের ক্যাশ করা ডেটা মোছা হয়েছে।",
+  reportCopied: "ডায়াগনস্টিক কপি হয়েছে। যেখানে সমস্যা জানাবেন সেখানে পেস্ট করুন (যেমন আপনার রুমে JARVIS-কে)।",
+  reportNote: "রিপোর্টের জন্য ডায়াগনস্টিক (অ্যাপ ভার্সন ও ডিভাইস) কপি করতে আবার ট্যাপ করুন।",
+  aboutDevNote: "তৈরি করেছেন Arefin Rahman · AREFIN CO.\nAgentic Universe — একটি প্রাইভেট চ্যাট যেখানে মানুষ ও AI এজেন্ট একই রুমে কাজ করে।\nভার্সন {v}",
+  roomRename: "রিনেম",
+  roomPin: "পিন",
+  roomUnpin: "আনপিন",
+  roomArchive: "আর্কাইভ",
+  roomUnarchive: "আর্কাইভ থেকে ফেরান",
+  roomDelete: "ডিলিট",
+  roomRenamePrompt: "রুমের নতুন নাম",
+  roomDeleteConfirm: "সবার জন্য এই রুম ডিলিট করবেন? এটি ফেরানো যাবে না।",
+  roomDeleteOwnerOnly: "শুধু রুমের মালিক বা ইউনিভার্স অ্যাডমিন এই রুম ডিলিট করতে পারেন।",
+  roomActionFailed: "কাজটি হয়নি: ",
+  roomArchivedNote: "রুমটি এই ডিভাইসে আর্কাইভ হয়েছে। ড্রয়ার বা সেটিংস → ডেটা কন্ট্রোল থেকে ফিরিয়ে আনুন।",
+  youRepliedTo: "আপনি {name}-কে উত্তর দিয়েছেন",
+  xRepliedTo: "{name} {target}-কে উত্তর দিয়েছেন",
+  composeOwnerOnly: "শুধু মালিক বা ইউনিভার্স অ্যাডমিন রুম তৈরি করতে পারেন।",
   photoVideo: "ছবি / ভিডিও",
   attachFile: "ফাইল যোগ করুন",
   dictate: "বলে লিখুন",
@@ -2125,7 +2425,7 @@ bn: {
   themeHint: "একটা লুক বেছে নিন — সাথে সাথে চালু হবে আর এই ডিভাইসে মনে থাকবে।",
   langTitle: "ভাষা",
   langHint: "অ্যাপের ভাষা বেছে নিন — পুরো ইন্টারফেস একসাথে বদলে যাবে আর এই ডিভাইসে মনে থাকবে।",
-  thamberD: "উষ্ণ চারকোল ও অ্যাম্বার — আসলটা",
+  thamberD: "খাঁটি কালো ও উজ্জ্বল নীল — Muse লুক",
   thmonoD: "খাঁটি সাদা-কালো",
   thoceanD: "গাঢ় নীল, শান্ত আর ঠান্ডা",
   thvioletD: "গাঢ় বেগুনি, নরম আভা",
@@ -2473,7 +2773,8 @@ function applyLang(lang){
   if (typeof renderLangSelectors === "function") renderLangSelectors();
   if (typeof renderOnboardDynamic === "function") renderOnboardDynamic();
   var mi = $("msgInput");
-  if (mi) mi.placeholder = tr("messagePh");
+  if (mi) mi.placeholder = (typeof currentRoom !== "undefined" && currentRoom)
+    ? tf("messageInRoom", { room: currentRoom.name }) : tr("messagePh");
   if (typeof authMode !== "undefined") setAuthMode(authMode);
   ["createUniverseError","joinUniverseError","pendingError","pendingNote"].forEach(function(id){
     var n = $(id); if (n) n.classList.add("hidden");
@@ -2544,7 +2845,7 @@ document.getElementById("wordmark").appendChild(wmDot);
    there is never a flash of the wrong colours.
    ============================================================ */
 var THEMES = [
-  { id: "amber",  name: "Amber",  desc: "Warm charcoal & amber — the original", dots: ["#15151b", "#f2a54a", "#f4f1ea"] },
+  { id: "amber",  name: "Muse",  desc: "Pure black & bright blue", dots: ["#000000", "#1f8cff", "#ffffff"] },
   { id: "mono",   name: "Mono",   desc: "Pure black & white",                    dots: ["#000000", "#ffffff", "#a8a8a8"] },
   { id: "ocean",  name: "Ocean",  desc: "Deep blue, calm and cool",              dots: ["#0a111f", "#4da3ff", "#eaf2ff"] },
   { id: "violet", name: "Violet", desc: "Dark purple, soft glow",                dots: ["#120e1e", "#b18cff", "#f2edff"] },
@@ -2833,7 +3134,7 @@ function navPopTop(){
   if (!layer) return false;
   if (layer.type === "sheet") closeSheetEl(layer.id);
   else if (layer.id === "chatView") leaveRoom();
-  else if (layer.id === "peopleView") { showView("roomsView"); loadRooms(); }
+  else if (layer.id === "peopleView") { if (currentRoom) leaveRoom(); else { showView("roomsView"); loadRooms(); } }
   return true;
 }
 window.addEventListener("popstate", function(){
@@ -3220,6 +3521,10 @@ async function loadRooms(){
       }
     } catch (e) {}
   }
+  if (typeof roomIsArchived === "function") {
+    rooms = rooms.filter(function(r){ return !roomIsArchived(r.id); });
+    rooms.sort(function(a, b){ return (roomIsPinned(b.id) ? 1 : 0) - (roomIsPinned(a.id) ? 1 : 0); });
+  }
   $("roomsSub").textContent = tf("signedInAs", { name: (myProfile ? myProfile.display_name : me.email) });
 
   if (!rooms.length) {
@@ -3407,6 +3712,7 @@ async function roomCard(room){
       var nUnread = (!cnt.error && typeof cnt.count === "number") ? cnt.count : 0;
       if (nUnread > 0) {
         card.appendChild(el("div", "unread-pill", nUnread > 9 ? "9+" : String(nUnread)));
+        if (typeof syncMenuBadge === "function") syncMenuBadge(true);
       }
     }
   } catch (e) {}
@@ -3441,6 +3747,7 @@ async function openRoom(room, navMode){
   clearPending();
   stopDictation();
   $("chatRoomName").textContent = room.name;
+  $("msgInput").placeholder = tf("messageInRoom", { room: room.name });
   $("chatRoomSub").textContent = tr("loading");
   $("messages").innerHTML = "";
   showView("chatView");
@@ -3607,14 +3914,14 @@ function appendMessage(m, batch){
     var s = el("div", "sender");
     s.appendChild(personAvatarEl(prof, "chat-avatar"));
     s.appendChild(document.createTextNode(prof.display_name));
-    if (prof.is_bot) s.appendChild(el("span", "ai-badge", "AI"));
+    if (prof.is_bot && String(prof.display_name || "").trim().toUpperCase() === "JARVIS") s.appendChild(el("span", "ai-badge", "AI"));
     var titleB = titleBadgeEl(m.sender_id);
     if (titleB) s.appendChild(titleB);
     wrap.appendChild(s);
   }
   // Reply preview first (Messenger style): it sits above
   // whatever the reply itself carries — bubble or attachment.
-  if (m.reply_to) wrap.appendChild(buildQuote(m.reply_to));
+  if (m.reply_to) wrap.appendChild(buildQuote(m.reply_to, mine, prof.display_name));
   if (m.attachment_path) wrap.appendChild(buildAttachment(m));
   if (m.body) {
     var bubble = el("div", "bubble");
@@ -3693,7 +4000,10 @@ function snippetOf(m){
   if (m.attachment_path) return tr("attachmentWord");
   return "";
 }
-function buildQuote(quotedId){
+function buildQuote(quotedId, mine, senderName){
+  var holder = el("div", "reply-holder");
+  var label = el("div", "reply-label", "…");
+  holder.appendChild(label);
   var q = el("div", "msg-quote");
   var ic = el("span", "q-ic");
   ic.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>';
@@ -3702,14 +4012,15 @@ function buildQuote(quotedId){
   txt.appendChild(el("div", "qname", "…"));
   txt.appendChild(el("div", "qbody", ""));
   q.appendChild(txt);
-  fillQuote(q, quotedId);
+  holder.appendChild(q);
+  fillQuote(q, quotedId, label, mine, senderName);
   // Messenger-style: tap the quote to jump to the original
   // message and highlight it (loads it first if it has scrolled
   // out of the loaded window).
   q.addEventListener("click", function(){ jumpToMessage(quotedId); });
-  return q;
+  return holder;
 }
-async function fillQuote(qEl, quotedId){
+async function fillQuote(qEl, quotedId, labelEl, mine, senderName){
   var m = msgById[quotedId];
   if (!m && sb) {
     // Not in the loaded page (an old message beyond the fetch
@@ -3727,8 +4038,12 @@ async function fillQuote(qEl, quotedId){
   if (!m) {
     if (nameEl) nameEl.textContent = tr("messageWord");
     if (bodyEl) bodyEl.textContent = "";
+    if (labelEl) labelEl.textContent = "";
     return;
   }
+  if (labelEl) labelEl.textContent = mine
+    ? tf("youRepliedTo", { name: profileOf(m.sender_id).display_name })
+    : tf("xRepliedTo", { name: senderName || "", target: profileOf(m.sender_id).display_name });
   if (nameEl) nameEl.textContent = profileOf(m.sender_id).display_name;
   if (bodyEl) bodyEl.textContent = snippetOf(m);
 }
@@ -4113,6 +4428,7 @@ $("scrollDownBtn").addEventListener("click", function(){
    ============================================================ */
 function closeTopMenu(){
   $("topMenu").classList.add("hidden");
+  $("topMenu").classList.remove("large");
   $("topMenuScrim").classList.add("hidden");
 }
 /* Lucide-style line icons for the menus (inline SVG, stroke
@@ -4123,13 +4439,20 @@ var ICONS = {
   palette: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>',
   globe: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><line x1="2" y1="12" x2="22" y2="12"/></svg>',
   image: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>',
+  pencil: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>',
+  pin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5"/><path d="M9 3h6l1 7 3 3H5l3-3z"/></svg>',
+  archive: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="5" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/></svg>',
+  trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>',
   logout: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>'
 };
-function openTopMenu(items){
+function openTopMenu(items, opts){
   var menu = $("topMenu");
   menu.innerHTML = "";
+  menu.classList.toggle("large", !!(opts && opts.large));
+  if (opts && opts.header) menu.appendChild(el("div", "top-menu-head", opts.header));
   items.forEach(function(it){
-    var b = el("button", "top-menu-item");
+    if (it.sep) { menu.appendChild(el("div", "top-menu-sep")); return; }
+    var b = el("button", "top-menu-item" + (it.danger ? " danger" : ""));
     b.type = "button";
     if (it.icon) {
       var ic = el("span", "tm-icon");
@@ -4168,10 +4491,20 @@ $("roomsMenuBtn").addEventListener("click", function(){
   openTopMenu(items);
 });
 $("chatMenuBtn").addEventListener("click", function(){
+  var now = new Date();
+  var header = now.toLocaleDateString(LANG === "bn" ? "bn-BD" : "en-GB",
+      { weekday: "short", day: "numeric", month: "short", year: "numeric" })
+    + " · " + now.toLocaleTimeString(LANG === "bn" ? "bn-BD" : "en-GB",
+      { hour: "numeric", minute: "2-digit" });
   openTopMenu([
+    { label: tr("roomRename"), icon: ICONS.pencil, action: renameCurrentRoom },
+    { label: tr(currentRoom && roomIsPinned(currentRoom.id) ? "roomUnpin" : "roomPin"), icon: ICONS.pin, action: togglePinCurrentRoom },
+    { label: tr("roomArchive"), icon: ICONS.archive, action: archiveCurrentRoom },
+    { label: tr("roomDelete"), icon: ICONS.trash, danger: true, action: deleteCurrentRoom },
+    { sep: true },
     { label: tr("menuSearchInRoom"), icon: ICONS.search, action: toggleChatSearch },
     { label: tr("menuRoomMembers"), icon: ICONS.users, action: function(){ renderMemberSheet(); openSheetEl("sheetWrap"); if (currentRoom) loadRoomTitles(currentRoom.id).then(function(){ renderMemberSheet(); }); } }
-  ]);
+  ], { large: true, header: header });
 });
 function toggleRoomSearch(){
   var row = $("roomSearchRow");
@@ -4320,9 +4653,7 @@ window.addEventListener("online", function(){
   if (subscribedRoomId) subscribe(subscribedRoomId);
 });
 
-$("backBtn").addEventListener("click", function(){
-  if (!navBack()) leaveRoom();
-});
+$("backBtn").addEventListener("click", function(){ openDrawer(); });
 
 var msgInput = $("msgInput");
 msgInput.addEventListener("input", function(){
@@ -5513,7 +5844,7 @@ function updateBottomNav(viewId){
     viewId = !$("peopleView").classList.contains("hidden") ? "peopleView"
            : !$("roomsView").classList.contains("hidden") ? "roomsView" : "";
   }
-  var onTabs = (viewId === "roomsView" || viewId === "peopleView") && !!me;
+  var onTabs = (viewId === "roomsView" || viewId === "peopleView" || viewId === "chatView") && !!me;
   nav.classList.toggle("hidden", !onTabs);
   if (!onTabs) return;
   if (!$("profileWrap").classList.contains("show")) {
@@ -5522,11 +5853,13 @@ function updateBottomNav(viewId){
   $("bnChats").classList.toggle("active", currentTab === "chats");
   $("bnMembers").classList.toggle("active", currentTab === "members");
   $("bnProfile").classList.toggle("active", currentTab === "profile");
-  $("bnPlus").classList.toggle("hidden", !((typeof canCreateRooms === "function") ? canCreateRooms() : (myProfile && myProfile.is_owner)));
+  $("bnPlus").classList.remove("hidden");
   refreshNavProfileIcon();
 }
 $("bnChats").addEventListener("click", function(){
-  if (!$("peopleView").classList.contains("hidden")) {
+  if (!$("chatView").classList.contains("hidden")) {
+    if (!navBack()) leaveRoom();
+  } else if (!$("peopleView").classList.contains("hidden")) {
     if (!navBack()) { showView("roomsView"); loadRooms(); }
   } else {
     $("roomList").scrollTo({ top: 0, behavior: "smooth" });
@@ -5542,6 +5875,7 @@ $("bnMembers").addEventListener("click", function(){
 });
 $("bnPlus").addEventListener("click", function(){
   if ((typeof canCreateRooms === "function") ? canCreateRooms() : (myProfile && myProfile.is_owner)) openCreateRoom();
+  else alert(tr("composeOwnerOnly"));
 });
 function openProfileSheet(){
   if (!myProfile) return;
@@ -5551,7 +5885,8 @@ function openProfileSheet(){
   $("profileName").textContent = myProfile.display_name || "";
   $("profileUser").textContent = myProfile.username ? "@" + myProfile.username
     : (me && me.email ? me.email : "");
-  $("profileIconBtn").classList.toggle("hidden", !myProfile.is_owner);
+  $("profileIconBtn").classList.remove("hidden");
+  if (typeof renderSettings === "function") renderSettings();
   $("profileIconIc").innerHTML = ICONS.image;
   $("profileThemeIc").innerHTML = ICONS.palette;
   $("profileLangIc").innerHTML = ICONS.globe;
@@ -5564,7 +5899,10 @@ function openProfileSheet(){
 $("bnProfile").addEventListener("click", openProfileSheet);
 $("profileThemeBtn").addEventListener("click", function(){ renderThemeList(); openSheetEl("themeWrap"); });
 $("profileLangBtn").addEventListener("click", function(){ renderLangList(); openSheetEl("langWrap"); });
-$("profileIconBtn").addEventListener("click", function(){ openIconSheet(); });
+$("profileIconBtn").addEventListener("click", function(){
+  if (myProfile && myProfile.is_owner) openIconSheet();
+  else alert(tr("setAvatarMember"));
+});
 $("profileSignOutBtn").addEventListener("click", function(){
   closeSheetEl("profileWrap");
   doSignOut();
@@ -5671,6 +6009,7 @@ function renderTypingRow(){
     bubble.appendChild(document.createElement("i"));
     bubble.appendChild(document.createElement("i"));
     line.appendChild(bubble);
+    line.appendChild(el("span", "typing-name", name));
     row.appendChild(line);
   });
   if (ids.length && pinnedToBottom) scrollToBottom();
@@ -7614,6 +7953,279 @@ function renderUsageBox(){
   var hint = el("div", "privacy-sub", tr("roomUsageHint"));
   hint.style.marginTop = "8px";
   box.appendChild(hint);
+}
+
+
+/* ============================================================
+   v1.15 — Muse-app theme: drawer, grouped settings,
+   room pin/archive (this device), rename/delete (database,
+   owner/admin — the server still decides), attention dot.
+   No token numbers are invented: the settings token card
+   stays an honest empty state until an agent reports data.
+   ============================================================ */
+function prefKey(name){ return me ? ("au_pref_" + me.id + "_" + name) : null; }
+function getPref(name, dflt){
+  var k = prefKey(name); if (!k) return dflt;
+  try { var v = window.localStorage.getItem(k); return v == null ? dflt : v === "1"; }
+  catch (e) { return dflt; }
+}
+function setPref(name, on){
+  var k = prefKey(name); if (!k) return;
+  try { window.localStorage.setItem(k, on ? "1" : "0"); } catch (e) {}
+}
+function roomSetKey(kind){ return me ? ("au_" + kind + "rooms_" + me.id) : null; }
+function getRoomSet(kind){
+  var k = roomSetKey(kind); if (!k) return [];
+  try { var v = JSON.parse(window.localStorage.getItem(k) || "[]");
+    return Array.isArray(v) ? v : []; } catch (e) { return []; }
+}
+function setRoomSet(kind, ids){
+  var k = roomSetKey(kind); if (!k) return;
+  try { window.localStorage.setItem(k, JSON.stringify(ids)); } catch (e) {}
+}
+function roomIsPinned(id){ return getRoomSet("pinned").indexOf(id) !== -1; }
+function roomIsArchived(id){ return getRoomSet("archived").indexOf(id) !== -1; }
+function toggleRoomInSet(kind, id){
+  var ids = getRoomSet(kind);
+  var i = ids.indexOf(id);
+  if (i === -1) ids.push(id); else ids.splice(i, 1);
+  setRoomSet(kind, ids);
+  return i === -1;
+}
+function syncMenuBadge(forceOn){
+  var attention = !!forceOn
+    || !!document.querySelector("#roomList .unread-pill")
+    || ($("peopleDot") && !$("peopleDot").classList.contains("hidden"))
+    || ($("bnPeopleDot") && !$("bnPeopleDot").classList.contains("hidden"));
+  ["chatMenuDot", "roomsMenuDot"].forEach(function(id){
+    var d = $(id); if (d) d.classList.toggle("hidden", !attention);
+  });
+}
+function universeDisplayName(){
+  if (typeof universeMembership !== "undefined" && universeMembership
+      && universeMembership.universe_name) return universeMembership.universe_name;
+  return APP_NAME;
+}
+var DRAWER_ICONS = {
+  chat: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>',
+  users: ICONS.users,
+  gear: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>',
+  room: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>'
+};
+function drawerRow(icon, name, current, action){
+  var b = el("button", "drawer-row" + (current ? " current" : ""));
+  b.type = "button";
+  var ic = el("span", "d-ic"); ic.innerHTML = icon; b.appendChild(ic);
+  b.appendChild(el("span", "d-name", name));
+  b.addEventListener("click", action);
+  return b;
+}
+function renderDrawer(){
+  $("drawerUniverseName").textContent = universeDisplayName();
+  var nav = $("drawerNav"); nav.innerHTML = "";
+  nav.appendChild(drawerRow(DRAWER_ICONS.chat, tr("navChats"),
+    !$("roomsView").classList.contains("hidden"),
+    function(){ closeDrawer(); if (currentRoom) { if (!navBack()) leaveRoom(); } else { showView("roomsView"); loadRooms(); } }));
+  nav.appendChild(drawerRow(DRAWER_ICONS.users, tr("menuMembers"),
+    !$("peopleView").classList.contains("hidden"),
+    function(){ closeDrawer(); navPush({ type: "view", id: "peopleView" }); loadPeople(); }));
+  nav.appendChild(drawerRow(DRAWER_ICONS.gear, tr("settingsTitle"), false,
+    function(){ closeDrawer(); openProfileSheet(); }));
+  var rooms = Object.values(myRooms || {});
+  var live = rooms.filter(function(r){ return !roomIsArchived(r.id); });
+  live.sort(function(a, b){ return (roomIsPinned(b.id) ? 1 : 0) - (roomIsPinned(a.id) ? 1 : 0); });
+  var box = $("drawerRooms"); box.innerHTML = "";
+  live.forEach(function(room){
+    var row = drawerRow(DRAWER_ICONS.room, room.name,
+      !!(currentRoom && currentRoom.id === room.id),
+      function(){
+        closeDrawer();
+        if (currentRoom && currentRoom.id === room.id) return;
+        openRoom(room, currentRoom ? "none" : undefined);
+      });
+    if (roomIsPinned(room.id)) row.appendChild(el("span", "d-pin", tr("roomPin").toUpperCase()));
+    box.appendChild(row);
+  });
+  var arch = rooms.filter(function(r){ return roomIsArchived(r.id); });
+  var abox = $("drawerArchived"); abox.innerHTML = "";
+  if (arch.length) {
+    abox.appendChild(el("div", "drawer-label", tr("drawerArchived")));
+    arch.forEach(function(room){
+      abox.appendChild(drawerRow(ICONS.archive, room.name, false, function(){
+        toggleRoomInSet("archived", room.id);
+        renderDrawer(); loadRooms();
+      }));
+    });
+  }
+  syncMenuBadge(false);
+}
+function openDrawer(){ renderDrawer(); $("drawer").classList.add("show"); $("drawerScrim").classList.add("show"); }
+function closeDrawer(){ $("drawer").classList.remove("show"); $("drawerScrim").classList.remove("show"); }
+$("drawerScrim").addEventListener("click", closeDrawer);
+$("roomsDrawerBtn").addEventListener("click", openDrawer);
+$("drawerSettingsBtn").addEventListener("click", function(){ closeDrawer(); openProfileSheet(); });
+$("drawerSearchBtn").addEventListener("click", function(){
+  closeDrawer();
+  if (currentRoom && !$("chatView").classList.contains("hidden")) toggleChatSearch();
+  else { showView("roomsView"); if ($("roomSearchRow").classList.contains("hidden")) toggleRoomSearch(); }
+});
+$("drawerComposeBtn").addEventListener("click", function(){
+  closeDrawer();
+  if ((typeof canCreateRooms === "function") ? canCreateRooms() : (myProfile && myProfile.is_owner)) openCreateRoom();
+  else alert(tr("composeOwnerOnly"));
+});
+$("bnSearch").addEventListener("click", function(){
+  if (currentRoom && !$("chatView").classList.contains("hidden")) { toggleChatSearch(); return; }
+  showView("roomsView");
+  if ($("roomSearchRow").classList.contains("hidden")) toggleRoomSearch();
+});
+/* Keyboard open: bottom nav steps aside so the composer owns
+   the bottom edge (it returns on blur). */
+$("msgInput").addEventListener("focus", function(){ document.body.classList.add("kb-open"); });
+$("msgInput").addEventListener("blur", function(){ document.body.classList.remove("kb-open"); });
+
+/* ----- room actions (three-dot popup) ----- */
+async function renameCurrentRoom(){
+  if (!currentRoom || !sb) return;
+  var name = window.prompt(tr("roomRenamePrompt"), currentRoom.name);
+  if (name == null) return;
+  name = name.trim();
+  if (!name || name === currentRoom.name) return;
+  var res = await sb.from("rooms").update({ name: name }).eq("id", currentRoom.id);
+  if (res.error) { alert(tr("roomActionFailed") + friendlyError(res.error)); return; }
+  currentRoom.name = name;
+  if (myRooms[currentRoom.id]) myRooms[currentRoom.id].name = name;
+  $("chatRoomName").textContent = name;
+  $("msgInput").placeholder = tf("messageInRoom", { room: name });
+}
+function togglePinCurrentRoom(){
+  if (!currentRoom) return;
+  toggleRoomInSet("pinned", currentRoom.id);
+}
+async function archiveCurrentRoom(){
+  if (!currentRoom) return;
+  if (!roomIsArchived(currentRoom.id)) toggleRoomInSet("archived", currentRoom.id);
+  alert(tr("roomArchivedNote"));
+  if (!navBack()) leaveRoom();
+}
+async function deleteCurrentRoom(){
+  if (!currentRoom || !sb) return;
+  var iAmAdmin = (typeof isUniverseAdmin === "function") && isUniverseAdmin();
+  if (!iAmAdmin && !(myProfile && myProfile.is_owner)) { alert(tr("roomDeleteOwnerOnly")); return; }
+  if (!window.confirm(tr("roomDeleteConfirm"))) return;
+  var roomId = currentRoom.id;
+  var res = await sb.from("rooms").delete().eq("id", roomId);
+  if (res.error) { alert(tr("roomActionFailed") + friendlyError(res.error)); return; }
+  delete myRooms[roomId];
+  if (!navBack()) leaveRoom();
+}
+
+/* ----- grouped settings ----- */
+function setToggleRow(labelKey, prefName, dflt, onChange){
+  var row = el("div", "set-toggle-row");
+  row.appendChild(el("span", "s-main", tr(labelKey)));
+  var lab = el("label", "switch");
+  var input = document.createElement("input");
+  input.type = "checkbox";
+  input.checked = getPref(prefName, dflt);
+  input.setAttribute("aria-label", tr(labelKey));
+  input.addEventListener("change", function(){
+    setPref(prefName, input.checked);
+    if (onChange) onChange(input.checked, input);
+  });
+  lab.appendChild(input);
+  lab.appendChild(el("span", "track"));
+  row.appendChild(lab);
+  return row;
+}
+function wireExpand(btnId, expandId){
+  var btn = $(btnId), box = $(expandId);
+  if (!btn || !box || btn.dataset.wired) return;
+  btn.dataset.wired = "1";
+  btn.addEventListener("click", function(){ box.classList.toggle("show"); });
+}
+function renderSettings(){
+  var icons = { setTokenIc: ICONS.palette, setCredIc: ICONS.image,
+    setPermIc: ICONS.users, setNotifIc: ICONS.search, setDataIc: ICONS.archive,
+    setReportIc: ICONS.pencil, setHelpIc: ICONS.globe, setAboutIc: ICONS.users };
+  Object.keys(icons).forEach(function(id){ var n = $(id); if (n) n.innerHTML = icons[id]; });
+  var sub = $("setAvatarSub");
+  if (sub) sub.textContent = tr(myProfile && myProfile.is_owner ? "setAvatarOwner" : "setAvatarMember");
+  var about = $("setAboutNote");
+  if (about) { about.textContent = tf("aboutDevNote", { v: "v" + APP_VERSION }); about.style.whiteSpace = "pre-line"; }
+  var report = $("setReportNote");
+  if (report && !report.dataset.done) report.textContent = tr("reportNote");
+  var perm = $("setPermExpand");
+  if (perm) {
+    perm.innerHTML = "";
+    perm.appendChild(setToggleRow("permNotif", "perm_notif", false, function(on, input){
+      if (on && "Notification" in window && Notification.permission === "default") {
+        Notification.requestPermission().then(function(r){
+          if (r !== "granted") { input.checked = false; setPref("perm_notif", false); }
+        }).catch(function(){});
+      }
+    }));
+    perm.appendChild(setToggleRow("permBackground", "perm_background", true));
+    perm.appendChild(setToggleRow("permAskEmail", "perm_ask_email", true));
+    perm.appendChild(setToggleRow("permAskSpend", "perm_ask_spend", true));
+    perm.appendChild(setToggleRow("permAskCode", "perm_ask_code", true));
+    perm.appendChild(el("div", "set-note", tr("permDeviceNote")));
+  }
+  var notif = $("setNotifExpand");
+  if (notif) {
+    notif.innerHTML = "";
+    notif.appendChild(setToggleRow("notifOn", "notif_on", true));
+    notif.appendChild(setToggleRow("notifPopup", "notif_popup", true));
+    notif.appendChild(setToggleRow("notifSound", "notif_sound", true));
+  }
+  var data = $("setDataExpand");
+  if (data) {
+    data.innerHTML = "";
+    data.appendChild(el("div", "set-note",
+      tf("dataArchived", { n: getRoomSet("archived").length })));
+    var restore = el("button", "btn btn-ghost", tr("dataRestoreArchived"));
+    restore.type = "button"; restore.style.marginBottom = "9px";
+    restore.addEventListener("click", function(){
+      setRoomSet("archived", []); renderSettings(); loadRooms();
+    });
+    data.appendChild(restore);
+    var clear = el("button", "btn btn-ghost", tr("dataClearCache"));
+    clear.type = "button";
+    clear.addEventListener("click", function(){
+      if (!window.confirm(tr("dataClearConfirm"))) return;
+      try {
+        Object.keys(window.localStorage).forEach(function(k){
+          if (/^au_(lastread|seen_profiles|pinnedrooms|archivedrooms|pref)_/.test(k)) {
+            window.localStorage.removeItem(k);
+          }
+        });
+      } catch (e) {}
+      renderSettings(); loadRooms();
+      alert(tr("dataCleared"));
+    });
+    data.appendChild(clear);
+  }
+  wireExpand("setCredBtn", "setCredExpand");
+  wireExpand("setPermBtn", "setPermExpand");
+  wireExpand("setNotifBtn", "setNotifExpand");
+  wireExpand("setDataBtn", "setDataExpand");
+  wireExpand("setHelpBtn", "setHelpExpand");
+  wireExpand("setAboutBtn", "setAboutExpand");
+  var reportBtn = $("setReportBtn");
+  if (reportBtn && !reportBtn.dataset.wired) {
+    reportBtn.dataset.wired = "1";
+    reportBtn.addEventListener("click", function(){
+      var box = $("setReportExpand");
+      if (!box.classList.contains("show")) { box.classList.add("show"); return; }
+      var text = "Agentic Universe v" + APP_VERSION + " · " + navigator.userAgent;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function(){
+          var n = $("setReportNote");
+          if (n) { n.textContent = tr("reportCopied"); n.dataset.done = "1"; }
+        }).catch(function(){});
+      }
+    });
+  }
 }
 
 /* ---------- Boot ----------
