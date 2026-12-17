@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Arefin's Agentic Universe</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230e0e12'/%3E%3Cpath d='M14 16h36v24H28l-9 9v-9h-5z' fill='%23f2a54a'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230e0e12'/%3E%3Cpath d='M14 16h36v24H28l-9 9v-9h-5z' fill='%231f8cff'/%3E%3C/svg%3E">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1246,6 +1246,188 @@ try {
   .set-note{font-size:13.5px;color:var(--muted);line-height:1.5;padding:6px 0}
   #profileSignOutBtn{background:var(--surface);border:none;border-radius:20px;color:#ff5a52;justify-content:center;font-size:16.5px;font-weight:600;padding:16px;margin:22px 0 4px;width:100%}
   #profileSignOutBtn .tm-icon{display:none}
+
+  /* ==========================================================
+     v1.16 — Muse shell restructure (whole app, not just room).
+     Pure black / charcoal / bright blue on EVERY screen:
+     home dashboard, members, drawer, settings + subpages,
+     onboarding/sign-in, sheets/popups, agents. The old
+     dashboard (big wordmark, hidden search, card rows,
+     version/credit footer) is gone; home is now menu circle
+     + room capsule + dots, an always-visible search pill,
+     DIRECT CHATS label and flat Muse rows over the 5-icon
+     bottom nav. Voice messaging returns in the composer.
+     ========================================================== */
+  :root, html[data-theme]{
+    --bg:#000000; --bg-soft:#101014; --surface:#1c1c21; --surface-2:#2a2a31;
+    --line:rgba(255,255,255,.09); --text:#ffffff; --muted:#a7a7b0; --faint:#71717c;
+    --accent:#1f8cff; --accent-2:#57a8ff; --accent-ink:#ffffff; --danger:#ff5a52;
+  }
+  html[data-theme] body, body{background:#000;color:var(--text)}
+  .view{background:#000}
+  .btn{background:var(--accent);color:#fff;border:none;border-radius:999px;box-shadow:none;font-weight:700}
+  .btn-ghost{background:var(--surface);color:var(--text);border:none}
+  .field label{color:var(--muted);text-transform:none;letter-spacing:0;font-size:13.5px}
+  .field input,.agent-textarea{background:var(--surface);border:none;border-radius:16px;color:var(--text);padding:13px 15px}
+  .field input:focus,.agent-textarea:focus{border:none;box-shadow:0 0 0 2px var(--accent)}
+  .error-box{background:rgba(255,90,82,.14);border:none;color:#ff8a84;border-radius:16px}
+  .notice-box{background:var(--surface);border:none;color:var(--muted);border-radius:16px}
+  #connBanner{background:var(--surface);border:none;border-radius:999px;color:var(--text);box-shadow:0 12px 32px rgba(0,0,0,.5)}
+
+  /* splash / sign-in / onboarding: black, left brand, charcoal card */
+  #splashView,#authView,#onboardView{background:#000;padding-left:20px;padding-right:20px}
+  #authView,#onboardView{justify-content:flex-start;padding-top:calc(26px + env(safe-area-inset-top,0px))}
+  .brand{align-items:flex-start;text-align:left;margin-bottom:22px}
+  .brand-mark{background:var(--surface);border:none;border-radius:50%;width:64px;height:64px;box-shadow:none}
+  .brand h1{font-size:27px;font-weight:700;letter-spacing:-.01em;line-height:1.2}
+  .brand p{color:var(--muted);max-width:none}
+  .auth-card{background:var(--surface);border:none;border-radius:26px;padding:18px;box-shadow:none}
+  .auth-card .field input{background:#000}
+  .auth-tabs{background:#000;border-radius:999px;padding:4px}
+  .auth-tabs button{border-radius:999px;padding:9px}
+  .auth-tabs button.active{background:var(--surface-2);color:var(--text);box-shadow:none}
+  .lang-switch{justify-content:flex-start}
+  .lang-switch button{background:var(--surface);border:none;color:var(--muted);padding:8px 16px}
+  .lang-switch button.active{background:var(--accent);color:#fff}
+  .choice-card{background:#000;border:none;border-radius:20px;padding:17px 16px}
+  .choice-card:active{background:var(--surface-2)}
+  .icon-pick-row .avatar,.pending-head .avatar{border-radius:50%}
+  #authView .version-label,#onboardView .version-label{margin-top:auto}
+
+  /* home dashboard */
+  #roomsView .topbar,#peopleView .topbar{padding:8px 12px 4px;padding-top:calc(8px + env(safe-area-inset-top,0px))}
+  #roomsView .topbar .title,#peopleView .topbar .title{flex:1;display:flex;justify-content:center;min-width:0}
+  #roomsView .capsule,#peopleView .capsule{display:inline-flex;align-items:center;max-width:100%;background:var(--surface);border-radius:999px;padding:10px 18px}
+  #roomsView .wordmark{font-size:15.5px;font-weight:700;letter-spacing:0}
+  #roomsView .wordmark .wm-dot{color:var(--accent)}
+  #roomsView .topbar .sub,#peopleView .topbar .sub{display:none}
+  #peopleView .topbar h2{font-size:15.5px;font-weight:700}
+  #ownerBar{display:none !important}
+  #universeChip{background:var(--surface);border:none;border-radius:20px;margin:10px 16px 0;padding:11px 14px}
+  #universeChip .avatar{border-radius:50%}
+  #universeNotice{background:var(--surface);border:none;color:var(--text);border-radius:20px;margin:10px 16px 0;padding:13px 15px}
+  #roomSearchRow{display:flex;align-items:center;gap:10px;margin:12px 16px 2px;padding:0 18px;height:54px;background:var(--surface);border-radius:999px;color:var(--muted)}
+  #roomSearchRow svg{width:21px;height:21px;flex:none}
+  #roomSearchRow input{flex:1;min-width:0;background:transparent;border:none;outline:none;color:var(--text);font-size:16px;padding:0}
+  #roomSearchRow input:focus{border:none}
+  .home-label{font-size:12.5px;font-weight:600;letter-spacing:.08em;color:var(--faint);margin:18px 20px 4px}
+  #roomList{padding:2px 8px calc(18px + var(--safe-b))}
+  .room-card{background:transparent;border:none;border-radius:20px;padding:11px 12px;margin:0;gap:14px;animation:none}
+  .room-card:active{background:var(--surface);transform:none}
+  .room-card .avatar{width:50px;height:50px;border-radius:50%;font-size:17px}
+  .room-card .name{font-size:16.5px;font-weight:600}
+  .room-card .name .time{font-size:12px;color:var(--faint)}
+  .room-card .preview{font-size:13.5px;color:var(--muted);margin-top:3px}
+  .unread-pill{background:var(--accent);color:#fff;border:none}
+  #roomsView .version-label,#roomsView .dev-credit{display:none}
+  .empty{color:var(--muted)}
+  .empty .big{color:var(--muted)}
+
+  /* members / agents */
+  #peopleList{padding:6px 8px calc(18px + var(--safe-b))}
+  .group-label{font-size:12.5px;font-weight:600;letter-spacing:.08em;color:var(--faint);text-transform:uppercase;margin:18px 12px 6px}
+  .group-label.hot{color:var(--accent-2)}
+  .person-row{background:transparent;border:none;border-radius:20px;padding:10px 12px;margin:0;gap:14px;animation:none}
+  .person-row:active{background:var(--surface);transform:none}
+  .person-row .avatar{width:48px;height:48px;border-radius:50%}
+  .person-row .pname{font-size:16px;font-weight:600}
+  .person-row .psub{font-size:13px}
+  .person-row .psub.hot{color:var(--accent-2)}
+  .universe-card{background:var(--surface);border:none;border-radius:22px;padding:16px;margin:14px 8px 4px}
+  .invite-code-box{background:#000;border:none;border-radius:16px;color:var(--text)}
+  .invite-row{border-bottom:1px solid var(--line);padding:12px 2px}
+  .agent-row{background:var(--surface);border:none;border-radius:20px;padding:14px;margin:0 8px 10px}
+  .agent-head .avatar{border-radius:50%}
+  .agent-chip{background:#000;border:none;color:var(--muted)}
+  .agent-chip.active{background:var(--accent);color:#fff}
+  .row-btn{background:var(--surface-2);border:none;color:var(--text);border-radius:999px}
+  .row-btn.approve{background:var(--accent);color:#fff;border:none}
+  .row-btn.danger{background:transparent;border:none;color:var(--danger)}
+  .row-btn.danger.armed{background:var(--danger);color:#fff}
+  .pick-check{accent-color:var(--accent)}
+
+  /* bottom nav: Muse 5-icon bar on black */
+  .bottom-nav{bottom:0;width:min(560px,100%);border-radius:0;border:none;box-shadow:none;background:#000;backdrop-filter:none;-webkit-backdrop-filter:none;padding:6px 10px calc(8px + var(--safe-b));gap:2px}
+  .bn-item{height:52px;border-radius:999px;background:transparent;color:var(--muted)}
+  .bn-item.active{background:var(--surface);color:var(--text);box-shadow:none}
+  .bn-item .bn-ic svg{width:25px;height:25px}
+  .bn-plus{background:transparent;color:var(--text)}
+  #roomsView,#peopleView{padding-bottom:calc(72px + var(--safe-b))}
+  #chatView{padding-bottom:calc(66px + var(--safe-b))}
+
+  /* drawer: universe name one line, TABS serial, current pill */
+  #drawer{background:#000;border-right:none;width:min(340px,88vw);padding-left:20px;padding-right:20px}
+  .drawer-universe{font-size:26px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal;margin:8px 2px 14px}
+  .drawer-label{margin:16px 2px 6px}
+  .drawer-row{padding:11px 12px;font-size:16.5px;gap:16px;border-radius:999px}
+  .drawer-row.current{background:var(--surface)}
+  .drawer-bottom{gap:12px}
+  .drawer-round,.drawer-search{background:var(--surface)}
+
+  /* settings + subpages */
+  #profileWrap .sheet{background:#000;border-radius:0;top:0;bottom:0;left:50%;width:min(560px,100%);padding:calc(14px + env(safe-area-inset-top,0px)) 16px calc(20px + var(--safe-b))}
+  .settings-head{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+  .settings-head .settings-title{flex:1;text-align:center;margin:0;font-size:19px;font-weight:700}
+  .settings-head-spacer{width:40px;flex:none}
+  .set-card{background:var(--surface);border-radius:22px}
+  .set-row{padding:17px 16px;font-size:16.5px;border-bottom:1px solid var(--line)}
+  .set-row .s-ic{color:var(--text)}
+  .set-label{margin:22px 6px 8px}
+  .set-account{padding:16px}
+  #profileSignOutBtn{background:var(--surface);border-radius:22px;color:var(--danger);padding:17px}
+
+  /* sheets / popups / menus everywhere */
+  .sheet{background:#141418;border:none;border-radius:28px;box-shadow:0 24px 60px rgba(0,0,0,.6);padding:20px 18px calc(18px + var(--safe-b))}
+  .sheet h3{font-size:19px;font-weight:700}
+  .sheet .hint{color:var(--muted)}
+  .member-row{padding:10px 4px;border-bottom:1px solid var(--line)}
+  .member-row .avatar{width:44px;height:44px;border-radius:50%}
+  .privacy-box{background:var(--surface);border:none;border-radius:20px;padding:14px 16px}
+  .switch .track{background:var(--surface-2);border:none}
+  .switch input:checked + .track{background:var(--accent)}
+  .switch input:checked + .track::after{background:#fff}
+  .theme-row,.profile-row{background:var(--surface);border:none;border-radius:18px;padding:14px}
+  .theme-row.active{border:none;background:var(--surface-2)}
+  .top-menu{background:#1c1c21;border:none;border-radius:26px;padding:10px;box-shadow:0 24px 60px rgba(0,0,0,.6);min-width:min(300px,calc(100vw - 24px))}
+  .top-menu-item{padding:13px 12px;font-size:16px;border-radius:14px;gap:14px}
+  .top-menu-item .tm-icon{color:var(--text);width:22px;height:22px}
+  .top-menu-item .tm-icon svg{width:22px;height:22px}
+  .attach-panel{background:#1c1c21;border:none;border-radius:24px;box-shadow:0 20px 48px rgba(0,0,0,.55)}
+  .ap-tile{background:transparent;border:none;color:var(--text)}
+  .ap-tile:active{background:var(--surface-2)}
+  .mention-menu{background:#1c1c21;border:none;border-radius:20px;box-shadow:0 20px 48px rgba(0,0,0,.55)}
+  .react-emoji{background:var(--surface);border:none;border-radius:50%}
+  .search-row input{background:var(--surface);border:none;border-radius:999px;color:var(--text)}
+  #chatSearchRow{padding:6px 12px}
+  .search-results{background:#1c1c21;border:none;border-radius:20px}
+  .attach-chip,.reply-bar{background:var(--surface);border:none;border-radius:20px}
+  .chip-icon{background:#000;color:var(--accent-2);border:none;border-radius:12px}
+  .att-file{background:var(--surface);border:none;border-radius:18px}
+  .day-sep{background:transparent;border:none;color:var(--faint)}
+  .agent-activity-bar,#agentActivityBar{background:var(--surface);border:none;border-radius:20px}
+
+  /* voice: composer mic, recording pill, player */
+  #voiceBtn{color:var(--text)}
+  #voiceBtn svg{width:22px;height:22px}
+  .rec-bar{display:flex;align-items:center;gap:10px;margin:6px 12px 0;padding:6px 6px 6px 16px;background:var(--surface);border:none;border-radius:999px;box-shadow:none}
+  .rec-bar.hidden{display:none}
+  .rec-dot{background:var(--danger)}
+  .rec-time{font-size:15px;font-variant-numeric:tabular-nums}
+  .rec-wave{flex:1;display:flex;align-items:center;justify-content:center;gap:3px;height:28px;min-width:0;overflow:hidden}
+  .rec-wave i{width:3px;height:8px;border-radius:2px;background:var(--accent-2);flex:none;transition:height .08s linear}
+  .rec-label{color:var(--muted);font-size:13px;white-space:nowrap}
+  @media(max-width:380px){ .rec-label{display:none} }
+  .voice-player{background:var(--surface);border:none;border-radius:22px;padding:8px 12px 8px 8px;min-width:min(260px,72vw)}
+  .msg.mine .voice-player{background:var(--accent)}
+  .vp-btn{background:#000;color:#fff;border:none;width:38px;height:38px}
+  .msg.mine .vp-btn{background:#fff;color:var(--accent)}
+  .vp-bars{cursor:pointer}
+  .vp-bars i{background:rgba(255,255,255,.28)}
+  .vp-bars i.on{background:var(--accent-2)}
+  .msg.mine .vp-bars i{background:rgba(255,255,255,.4)}
+  .msg.mine .vp-bars i.on{background:#fff}
+  .vp-time{color:var(--muted)}
+  .msg.mine .vp-time{color:#fff}
 </style>
 </head>
 <body>
@@ -1261,7 +1443,7 @@ try {
 <section id="splashView" class="view">
   <div class="brand">
     <div class="brand-mark">
-      <svg width="38" height="38" viewBox="0 0 64 64" aria-hidden="true"><path d="M10 12h44v30H29l-11 11v-11h-8z" fill="#f2a54a"/><circle cx="22" cy="27" r="3.4" fill="#0e0e12"/><circle cx="32" cy="27" r="3.4" fill="#0e0e12"/><circle cx="42" cy="27" r="3.4" fill="#0e0e12"/></svg>
+      <svg width="38" height="38" viewBox="0 0 64 64" aria-hidden="true"><path d="M10 12h44v30H29l-11 11v-11h-8z" fill="#1f8cff"/><circle cx="22" cy="27" r="3.4" fill="#0e0e12"/><circle cx="32" cy="27" r="3.4" fill="#0e0e12"/><circle cx="42" cy="27" r="3.4" fill="#0e0e12"/></svg>
     </div>
     <h1 id="splashName">Arefin's Agentic Universe</h1>
   </div>
@@ -1272,7 +1454,7 @@ try {
 <section id="authView" class="view fade-in hidden">
   <div class="brand">
     <div class="brand-mark">
-      <svg width="38" height="38" viewBox="0 0 64 64" aria-hidden="true"><path d="M10 12h44v30H29l-11 11v-11h-8z" fill="#f2a54a"/><circle cx="22" cy="27" r="3.4" fill="#0e0e12"/><circle cx="32" cy="27" r="3.4" fill="#0e0e12"/><circle cx="42" cy="27" r="3.4" fill="#0e0e12"/></svg>
+      <svg width="38" height="38" viewBox="0 0 64 64" aria-hidden="true"><path d="M10 12h44v30H29l-11 11v-11h-8z" fill="#1f8cff"/><circle cx="22" cy="27" r="3.4" fill="#0e0e12"/><circle cx="32" cy="27" r="3.4" fill="#0e0e12"/><circle cx="42" cy="27" r="3.4" fill="#0e0e12"/></svg>
     </div>
     <h1 id="brandName">Arefin's Agentic Universe</h1>
     <p data-i18n="tagline">A small, private room for your own circle. No social media — just email and the people you invite.</p>
@@ -1325,7 +1507,7 @@ try {
   </div>
   <div class="brand">
     <div class="brand-mark">
-      <svg width="38" height="38" viewBox="0 0 64 64" aria-hidden="true"><path d="M10 12h44v30H29l-11 11v-11h-8z" fill="#f2a54a"/><circle cx="22" cy="27" r="3.4" fill="#0e0e12"/><circle cx="32" cy="27" r="3.4" fill="#0e0e12"/><circle cx="42" cy="27" r="3.4" fill="#0e0e12"/></svg>
+      <svg width="38" height="38" viewBox="0 0 64 64" aria-hidden="true"><path d="M10 12h44v30H29l-11 11v-11h-8z" fill="#1f8cff"/><circle cx="22" cy="27" r="3.4" fill="#0e0e12"/><circle cx="32" cy="27" r="3.4" fill="#0e0e12"/><circle cx="42" cy="27" r="3.4" fill="#0e0e12"/></svg>
     </div>
     <h1 data-i18n="onboardTitle">Welcome</h1>
     <p data-i18n="onboardSub">Create your own universe, or join someone else's with an invite code.</p>
@@ -1405,7 +1587,7 @@ try {
   <header class="topbar">
     <button class="icon-btn" id="roomsDrawerBtn" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><line x1="4" y1="9" x2="20" y2="9"/><line x1="4" y1="15" x2="20" y2="15"/></svg><span class="menu-dot hidden" id="roomsMenuDot"></span></button>
     <div class="title" id="roomsTitle">
-      <div class="wordmark" id="wordmark">Arefin's Agentic Universe<span>.</span></div>
+      <div class="capsule"><div class="wordmark" id="wordmark">Arefin's Agentic Universe<span>.</span></div></div>
       <div class="sub" id="roomsSub" data-i18n="yourRooms">Your rooms</div>
     </div>
     <button class="icon-btn" id="roomsMenuBtn" title="Menu" aria-label="Menu">
@@ -1418,9 +1600,11 @@ try {
   </div>
   <div id="universeChip" class="hidden"></div>
   <div id="universeNotice" class="hidden" role="button" tabindex="0"></div>
-  <div id="roomSearchRow" class="search-row hidden">
-    <input id="roomSearchInput" type="text" placeholder="Search rooms…" data-i18n-ph="searchRooms" autocomplete="off">
+  <div id="roomSearchRow" class="search-row">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+    <input id="roomSearchInput" type="text" placeholder="Search" data-i18n-ph="navSearch" autocomplete="off">
   </div>
+  <div class="home-label" data-i18n="drawerDirectChats">DIRECT CHATS</div>
   <div id="roomList"></div>
   <div class="version-label" id="versionLabelRooms"></div>
   <div class="dev-credit">Developed by Arefin Rahman · AREFIN CO.</div>
@@ -1433,9 +1617,10 @@ try {
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
     </button>
     <div class="title">
-      <h2 data-i18n="membersTitle">Members</h2>
+      <div class="capsule"><h2 data-i18n="membersTitle">Members</h2></div>
       <div class="sub" data-i18n="membersSub">Everyone who has signed up — tap a person to place them in rooms</div>
     </div>
+    <button class="icon-btn" id="peopleDrawerBtn" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><line x1="4" y1="9" x2="20" y2="9"/><line x1="4" y1="15" x2="20" y2="15"/></svg></button>
   </header>
   <div id="peopleList"></div>
 </section>
@@ -1482,13 +1667,13 @@ try {
   <div id="recBar" class="rec-bar hidden">
     <span class="rec-dot"></span>
     <span class="rec-time" id="recTime">0:00</span>
+    <span class="rec-wave" id="recWave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
     <span class="rec-label" data-i18n="recording">Recording…</span>
-    <div style="flex:1"></div>
     <button type="button" class="tool-btn" id="recCancel" aria-label="Cancel recording">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
     </button>
     <button type="button" class="send-btn" id="recSend" aria-label="Send recording">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2" fill="currentColor" stroke="none"/></svg>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
     </button>
   </div>
   <div id="replyBar" class="reply-bar hidden">
@@ -1510,6 +1695,10 @@ try {
       <span class="ap-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg></span>
       <span data-i18n="attachFile">Attach a file</span>
     </button>
+    <button type="button" class="ap-tile" id="apVoice">
+      <span class="ap-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg></span>
+      <span data-i18n="voiceMessage">Voice message</span>
+    </button>
     <button type="button" class="ap-tile hidden" id="apDictate">
       <span class="ap-ic"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="3" y="10" width="2.6" height="4" rx="1.3"/><rect x="8" y="7" width="2.6" height="10" rx="1.3"/><rect x="13" y="4" width="2.6" height="16" rx="1.3"/><rect x="18" y="8" width="2.6" height="8" rx="1.3"/></svg></span>
       <span data-i18n="dictate">Dictate</span>
@@ -1524,7 +1713,10 @@ try {
     <button class="tool-btn hidden" id="dictateBtn" type="button" aria-label="Dictate — speak and see the words appear">
       <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="3" y="10" width="2.6" height="4" rx="1.3"/><rect x="8" y="7" width="2.6" height="10" rx="1.3"/><rect x="13" y="4" width="2.6" height="16" rx="1.3"/><rect x="18" y="8" width="2.6" height="8" rx="1.3"/></svg>
     </button>
-    <button class="send-btn" id="sendBtn" type="submit" aria-label="Send">
+    <button class="tool-btn" id="voiceBtn" type="button" aria-label="Record a voice message">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+    </button>
+    <button class="send-btn hidden" id="sendBtn" type="submit" aria-label="Send">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
     </button>
   </form>
@@ -1584,7 +1776,11 @@ try {
 <div id="profileWrap" class="sheet-wrap">
   <div class="scrim"></div>
   <div class="sheet">
-    <div class="settings-title" data-i18n="settingsTitle">Settings</div>
+    <div class="settings-head">
+      <button class="icon-btn" id="settingsBackBtn" type="button" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg></button>
+      <div class="settings-title" data-i18n="settingsTitle">Settings</div>
+      <span class="settings-head-spacer"></span>
+    </div>
     <div class="set-label" data-i18n="setYourAccount">Your account</div>
     <div class="set-card">
       <div class="set-account">
@@ -1809,7 +2005,7 @@ const APP_NAME = "Arefin's Agentic Universe";
    the first number moves only for a ground-up rewrite. Keep
    this in step with the CACHE_NAME in sw.js and the version
    history in README.md. */
-const APP_VERSION = "1.15.0";
+const APP_VERSION = "1.16.0";
 
 /* ============================================================
    LANGUAGE (v1.8) — English / Bangla for the WHOLE interface.
@@ -1865,6 +2061,11 @@ en: {
   tapToOpen: "Tap to open",
   youPrefix: "You: ",
   voiceMessage: "Voice message",
+  recordVoice: "Record a voice message",
+  cancelRecording: "Cancel recording",
+  sendRecording: "Send recording",
+  playVoice: "Play voice message",
+  pauseVoice: "Pause voice message",
   attachmentWord: "Attachment",
   noRoomsTitle: "You're not in any room yet.",
   noRoomsBody: "{app} is invite-only. Ask the person who invited you to add this account to a room, then reopen the app.",
@@ -2306,6 +2507,11 @@ bn: {
   tapToOpen: "খুলতে ট্যাপ করুন",
   youPrefix: "আপনি: ",
   voiceMessage: "ভয়েস মেসেজ",
+  recordVoice: "ভয়েস মেসেজ রেকর্ড করুন",
+  cancelRecording: "রেকর্ডিং বাতিল করুন",
+  sendRecording: "রেকর্ডিং পাঠান",
+  playVoice: "ভয়েস মেসেজ চালান",
+  pauseVoice: "ভয়েস মেসেজ থামান",
   attachmentWord: "অ্যাটাচমেন্ট",
   noRoomsTitle: "আপনি এখনো কোনো রুমে নেই।",
   noRoomsBody: "{app} শুধু আমন্ত্রণে চলে। যিনি আপনাকে ডেকেছেন তাকে বলুন এই অ্যাকাউন্টটা একটা রুমে যোগ করতে, তারপর অ্যাপটা আবার খুলুন।",
@@ -2771,6 +2977,7 @@ function applyLang(lang){
     n.setAttribute("aria-label", tr(n.getAttribute("data-i18n-aria")));
   });
   if (typeof renderLangSelectors === "function") renderLangSelectors();
+  if (typeof refreshVoiceLabels === "function") refreshVoiceLabels();
   if (typeof renderOnboardDynamic === "function") renderOnboardDynamic();
   var mi = $("msgInput");
   if (mi) mi.placeholder = (typeof currentRoom !== "undefined" && currentRoom)
@@ -4334,7 +4541,7 @@ function buildVoicePlayer(m){
   var box = el("div", "voice-player");
   var btn = el("button", "vp-btn");
   btn.type = "button";
-  btn.setAttribute("aria-label", "Play voice message");
+  btn.setAttribute("aria-label", tr("playVoice"));
   btn.innerHTML = VP_PLAY;
 
   var bars = el("div", "vp-bars");
@@ -4378,14 +4585,24 @@ function buildVoicePlayer(m){
       audio.play().then(function(){
         voiceAudio = audio; voiceBtn = btn;
         btn.innerHTML = VP_PAUSE;
+        btn.setAttribute("aria-label", tr("pauseVoice"));
       }).catch(function(){ /* signed URL may still be loading */ });
     } else {
       audio.pause();
       btn.innerHTML = VP_PLAY;
+      btn.setAttribute("aria-label", tr("playVoice"));
       if (voiceAudio === audio) { voiceAudio = null; voiceBtn = null; }
     }
   });
 
+  bars.addEventListener("click", function(ev){
+    var dur = audio.duration;
+    if (!dur || !isFinite(dur)) return;
+    var r = bars.getBoundingClientRect();
+    var frac = Math.min(1, Math.max(0, (ev.clientX - r.left) / r.width));
+    audio.currentTime = frac * dur;
+    paintProgress();
+  });
   box.appendChild(btn);
   box.appendChild(bars);
   box.appendChild(timeLabel);
@@ -4507,10 +4724,11 @@ $("chatMenuBtn").addEventListener("click", function(){
   ], { large: true, header: header });
 });
 function toggleRoomSearch(){
-  var row = $("roomSearchRow");
-  row.classList.toggle("hidden");
-  if (!row.classList.contains("hidden")) $("roomSearchInput").focus();
-  else { $("roomSearchInput").value = ""; filterRoomCards(""); }
+  /* v1.16: the search pill is part of the home shell, always
+     visible (Muse drawer/home language) — "toggle" now just
+     puts the cursor in it. */
+  $("roomSearchRow").classList.remove("hidden");
+  $("roomSearchInput").focus();
 }
 function filterRoomCards(q){
   document.querySelectorAll("#roomList .room-card").forEach(function(c){
@@ -4656,6 +4874,16 @@ window.addEventListener("online", function(){
 $("backBtn").addEventListener("click", function(){ openDrawer(); });
 
 var msgInput = $("msgInput");
+/* v1.16 composer: mic on the right while the box is empty
+   (Muse position), up-arrow send once there is text or a
+   pending attachment. */
+function syncComposerButtons(){
+  var has = !!(msgInput.value.trim() || pendingFile);
+  var vb = $("voiceBtn"), sb2 = $("sendBtn");
+  if (vb) vb.classList.toggle("hidden", has);
+  if (sb2) sb2.classList.toggle("hidden", !has);
+}
+msgInput.addEventListener("input", syncComposerButtons);
 msgInput.addEventListener("input", function(){
   msgInput.style.height = "auto";
   msgInput.style.height = Math.min(msgInput.scrollHeight + 2, 120) + "px";
@@ -4784,6 +5012,7 @@ $("composer").addEventListener("submit", async function(ev){
   }
   msgInput.value = "";
   msgInput.style.height = "auto";
+  syncComposerButtons();
   try {
     var payload = { room_id: currentRoom.id, sender_id: me.id, body: body || null };
     var msgUid = currentRoom.universe_id
@@ -4819,6 +5048,7 @@ function setPending(att){
   $("chipName").textContent = att.isVoice ? tr("voiceMessage") : f.name;
   $("chipSub").textContent = fmtSize(f.size) + (att.isVoice ? tr("tapSendReady") : "");
   $("attachChip").classList.remove("hidden");
+  if (typeof syncComposerButtons === "function") syncComposerButtons();
 }
 function clearPending(){
   pendingFile = null;
@@ -4827,6 +5057,7 @@ function clearPending(){
   $("chipSub").textContent = "";
   $("fileInput").value = "";
   $("sendBtn").disabled = false;
+  if (typeof syncComposerButtons === "function") syncComposerButtons();
 }
 function setUploadingUI(on){
   uploading = on;
@@ -4932,6 +5163,7 @@ async function uploadAttachment(att){
    type and pick the file extension from it.
    ============================================================ */
 var recorder = null, recChunks = [], recStream = null;
+var recAudioCtx = null, recAnalyser = null, recWaveRaf = 0;
 var recTimer = null, recStartedAt = 0, recMime = "", recSendWanted = false;
 
 function pickRecMime(){
@@ -4972,11 +5204,14 @@ async function startRecording(){
   voiceTypingTimer = setInterval(function(){ notifyTypingWeb("voice"); }, 2500);
   recStartedAt = Date.now();
   $("recTime").textContent = "0:00";
+  startRecWave();
   $("composer").classList.add("hidden");
   clearPending();
   $("recBar").classList.remove("hidden");
   recTimer = setInterval(function(){
-    $("recTime").textContent = fmtClock((Date.now() - recStartedAt) / 1000);
+    var secs = (Date.now() - recStartedAt) / 1000;
+    $("recTime").textContent = fmtClock(secs);
+    if (secs >= 300) finishRecording(true); // 5:00 cap, sends itself
   }, 250);
 }
 
@@ -4986,14 +5221,46 @@ function finishRecording(sendIt){
   try { recorder.stop(); } catch (e) { onRecStop(); }
 }
 
+function startRecWave(){
+  /* Live level bars from the mic stream (Web Audio analyser).
+     Purely visual — if it fails, recording carries on. */
+  try {
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC || !recStream) return;
+    recAudioCtx = new AC();
+    var src = recAudioCtx.createMediaStreamSource(recStream);
+    recAnalyser = recAudioCtx.createAnalyser();
+    recAnalyser.fftSize = 64;
+    src.connect(recAnalyser);
+    var bars = document.querySelectorAll("#recWave i");
+    var data = new Uint8Array(recAnalyser.frequencyBinCount);
+    var tick = function(){
+      if (!recAnalyser) return;
+      recAnalyser.getByteFrequencyData(data);
+      bars.forEach(function(bar, i){
+        var v = data[Math.min(data.length - 1, 2 + i * 2)] / 255;
+        bar.style.height = (4 + Math.round(v * 22)) + "px";
+      });
+      recWaveRaf = requestAnimationFrame(tick);
+    };
+    tick();
+  } catch (e) { recAnalyser = null; }
+}
+function stopRecWave(){
+  if (recWaveRaf) cancelAnimationFrame(recWaveRaf);
+  recWaveRaf = 0; recAnalyser = null;
+  if (recAudioCtx) { try { recAudioCtx.close(); } catch (e) {} recAudioCtx = null; }
+  document.querySelectorAll("#recWave i").forEach(function(b){ b.style.height = ""; });
+}
 function onRecStop(){
+  stopRecWave();
   if (voiceTypingTimer) { clearInterval(voiceTypingTimer); voiceTypingTimer = null; }
   if (recTimer) { clearInterval(recTimer); recTimer = null; }
   if (recStream) { recStream.getTracks().forEach(function(t){ t.stop(); }); recStream = null; }
   recorder = null;
   $("recBar").classList.add("hidden");
   $("composer").classList.remove("hidden");
-  if (!recSendWanted) { recChunks = []; return; }
+  if (!recSendWanted || (Date.now() - recStartedAt) < 400) { recChunks = []; return; }
   var baseMime = (recMime || "audio/webm").split(";")[0];
   var exts = { "audio/webm": "webm", "audio/mp4": "m4a", "audio/ogg": "ogg", "audio/mpeg": "mp3" };
   var blob = new Blob(recChunks, { type: baseMime });
@@ -5017,6 +5284,27 @@ function onRecStop(){
    working for existing voice notes, JARVIS's included. */
 $("recCancel").addEventListener("click", function(){ finishRecording(false); });
 $("recSend").addEventListener("click", function(){ finishRecording(true); });
+/* v1.16: voice messaging is back (Arefin's explicit yes) —
+   mic in the composer + a tile in the + panel. Dictation
+   stays dormant behind VOICE_ENABLED below; this is the
+   record-and-send voice message, uploaded to the same
+   private "attachments" bucket with is_voice set. */
+function refreshVoiceLabels(){
+  var vb = $("voiceBtn"); if (vb) vb.setAttribute("aria-label", tr("recordVoice"));
+  var rc = $("recCancel"); if (rc) rc.setAttribute("aria-label", tr("cancelRecording"));
+  var rs = $("recSend"); if (rs) rs.setAttribute("aria-label", tr("sendRecording"));
+}
+$("voiceBtn").addEventListener("click", function(){
+  if (recorder || uploading) return;
+  hideAttachPanel();
+  startRecording();
+});
+$("apVoice").addEventListener("click", function(){
+  hideAttachPanel();
+  if (!recorder && !uploading) startRecording();
+});
+refreshVoiceLabels();
+syncComposerButtons();
 
 /* ============================================================
    LIVE DICTATION — Web Speech API
@@ -8063,6 +8351,8 @@ function openDrawer(){ renderDrawer(); $("drawer").classList.add("show"); $("dra
 function closeDrawer(){ $("drawer").classList.remove("show"); $("drawerScrim").classList.remove("show"); }
 $("drawerScrim").addEventListener("click", closeDrawer);
 $("roomsDrawerBtn").addEventListener("click", openDrawer);
+var pdb = $("peopleDrawerBtn"); if (pdb) pdb.addEventListener("click", openDrawer);
+var sbb = $("settingsBackBtn"); if (sbb) sbb.addEventListener("click", function(){ navCloseSheet("profileWrap"); });
 $("drawerSettingsBtn").addEventListener("click", function(){ closeDrawer(); openProfileSheet(); });
 $("drawerSearchBtn").addEventListener("click", function(){
   closeDrawer();
