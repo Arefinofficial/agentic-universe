@@ -2005,7 +2005,7 @@ const APP_NAME = "Arefin's Agentic Universe";
    the first number moves only for a ground-up rewrite. Keep
    this in step with the CACHE_NAME in sw.js and the version
    history in README.md. */
-const APP_VERSION = "1.16.0";
+const APP_VERSION = "1.17.0";
 
 /* ============================================================
    LANGUAGE (v1.8) — English / Bangla for the WHOLE interface.
@@ -2153,6 +2153,9 @@ en: {
   roleAdmin: "Admin",
   roleMember: "Member",
   roleAssistant: "Assistant",
+  listeningNow: "Online — listening",
+  notListeningAgo: "Not listening — last check {n}m ago",
+  notListeningYet: "Offline — not listening yet",
   createRoomTitle: "New room",
   createRoomHint: "Only you can create rooms. Pick who is in it — you can change members any time.",
   roomNameLabel: "Room name",
@@ -2599,6 +2602,9 @@ bn: {
   roleAdmin: "অ্যাডমিন",
   roleMember: "সদস্য",
   roleAssistant: "সহকারী",
+  listeningNow: "অনলাইন — শুনছে",
+  notListeningAgo: "শুনছে না — শেষ চেক {n} মিনিট আগে",
+  notListeningYet: "অফলাইন — এখনো শুনছে না",
   createRoomTitle: "নতুন রুম",
   createRoomHint: "শুধু আপনি রুম বানাতে পারেন। কে থাকবে বেছে নিন — সদস্য যেকোনো সময় বদলাতে পারবেন।",
   roomNameLabel: "রুমের নাম",
@@ -5393,7 +5399,29 @@ $("dictateBtn").addEventListener("click", function(){
    For everyone it lists the room's members. For the owner it
    also carries the room's Privacy mode toggle, an Add members
    button, and a remove control on each member. */
+/* Heartbeat watch (v1.17): agent wake-hook heartbeats from the
+   public wake_signals rows. Fresh (<90s) = listening; stale
+   (>3min) shows clearly as not listening. No owner alert. */
+var agentHeartbeats = {};
+async function loadAgentHeartbeats(){
+  try {
+    var res = await sb.from("wake_signals").select("agent_key, heartbeat_at");
+    if (!res.error && res.data) res.data.forEach(function(r){
+      agentHeartbeats[r.agent_key] = Date.parse(r.heartbeat_at) || 0;
+    });
+  } catch(e) {}
+}
+function agentPresenceLabel(p){
+  if (!p || !p.is_bot) return null;
+  var hb = p.username ? agentHeartbeats[String(p.username).toLowerCase()] : null;
+  if (!hb) return { text: tr("notListeningYet"), hot: false };
+  var age = Date.now() - hb;
+  if (age < 90000) return { text: tr("listeningNow"), hot: true };
+  if (age > 180000) return { text: tf("notListeningAgo", { n: Math.floor(age/60000) }), hot: false };
+  return { text: tf("notListeningAgo", { n: Math.max(1, Math.floor(age/60000)) }), hot: false };
+}
 function renderMemberSheet(){
+  loadAgentHeartbeats();
   var list = $("memberList");
   list.innerHTML = "";
   $("sheetTitle").textContent = tf("membersOf", { name: currentRoom ? currentRoom.name : tr("roomWord") });
@@ -5428,6 +5456,8 @@ function renderMemberSheet(){
     meta.appendChild(nm);
     if (p.username) meta.appendChild(el("div", "uname", "@" + p.username));
     meta.appendChild(el("div", "mrole", p.is_bot ? tr("roleAssistant") : (p.role === "admin" ? tr("roleAdmin") : tr("roleMember"))));
+    var pres = agentPresenceLabel(p);
+    if (pres) { var pl = el("div", "mrole", (pres.hot ? "● " : "○ ") + pres.text); if (pres.hot) pl.style.color = "#2ecc71"; meta.appendChild(pl); }
     row.appendChild(meta);
     if (iAmOwner && me && p.id !== me.id) {
       var x = el("button", "row-x");
