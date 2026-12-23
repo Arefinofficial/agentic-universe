@@ -15,14 +15,16 @@
    - Bump CACHE_NAME when the shell files change, so phones
      pick up the new version instead of serving the old one.
    ============================================================ */
-var CACHE_NAME = "agentic-universe-v1.17.0";
+var CACHE_NAME = "chromium-accent-v1.18.0";
 var APP_SHELL = [
   "./",
   "index.html",
   "manifest.webmanifest",
   "icon-192.png",
   "icon-512.png",
-  "icon-512-maskable.png"
+  "icon-512-maskable.png",
+  "logo-black.png",
+  "logo-white.png"
 ];
 
 self.addEventListener("install", function (event) {
