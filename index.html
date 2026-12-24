@@ -1957,6 +1957,113 @@ try {
   .drawer-row{padding:9px 10px;font-size:15px;gap:12px}
   .drawer-round{width:46px;height:46px}
   .drawer-search{height:46px;padding:0 16px;font-size:15px}
+  /* ==========================================================
+     v1.18.2 — mirror of native v2.2.1.28 (2026-12-24).
+     1 reply gap, 2 plus-menu gap, 3 smaller scrollable room
+     three-dot menu, 5 no drawer, 6 slim composer per ref
+     (plus circle / pill / mic circle), 7 focus = one unified
+     bar with plus+mic inside, 8 typing: mic slides aside,
+     up-arrow send in, plus stays, 9 nav raised per ref,
+     10 relaxed liquid nav (bounce only on the indicator,
+     tab content fades), 12 no pin bar — capsule -> pinned
+     window. Usernames + lightning-blue own name unchanged.
+     ========================================================== */
+
+  /* 1+2: floating sections sit clear above the composer */
+  .reply-bar{margin:8px 16px 12px}
+  .attach-chip{margin-bottom:12px}
+  .attach-panel{bottom:calc(100% + 14px)}
+  .mention-menu{margin-bottom:14px}
+
+  /* 3: room three-dot menu — shrunk, capped, scrollable */
+  .top-menu{max-height:min(52vh,calc(var(--app-h) - 120px));overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}
+  .top-menu::-webkit-scrollbar{display:none}
+  .top-menu.large{top:calc(var(--app-top) + 54px);min-width:min(248px,calc(100vw - 24px));max-width:min(272px,calc(100vw - 24px));border-radius:22px;padding:8px 6px 6px}
+  .top-menu-head{font-size:12px;padding:2px 10px 8px;margin-bottom:5px}
+  .top-menu.large .top-menu-item{padding:9px 10px;font-size:14px;border-radius:12px;gap:11px}
+  .top-menu.large .tm-icon{width:19px;height:19px}
+  .top-menu.large .tm-icon svg{width:19px;height:19px}
+  .top-menu-sep{margin:5px 10px}
+
+  /* 5: drawer gone entirely */
+  #drawer,#drawerScrim{display:none !important}
+  #roomsLogoBtn{cursor:default}
+
+  /* 6: composer exact slim ref — 44 circles, 46 pill, 10 gaps,
+     16 side margins, raised off the bottom edge */
+  .composer-anchor{padding:6px 16px calc(16px + var(--safe-b))}
+  .composer{gap:10px;align-items:flex-end;border-radius:26px;
+    transition:background .3s ease,box-shadow .3s ease,padding .3s ease,gap .3s ease}
+  .composer textarea{min-height:46px;border-radius:23px;padding:12px 18px;
+    transition:background .3s ease,box-shadow .3s ease,padding .3s ease}
+  .tool-btn,.send-btn{width:44px;height:44px;flex:none;overflow:hidden;
+    transition:width .34s cubic-bezier(.3,.9,.3,1),opacity .26s ease,
+      transform .34s cubic-bezier(.3,.9,.3,1),background .26s ease,
+      box-shadow .26s ease,color .26s ease,margin .34s cubic-bezier(.3,.9,.3,1)}
+  /* 8: empty — send collapsed away, mic right, plus left */
+  #sendBtn{width:0;opacity:0;transform:translateX(10px) scale(.7);pointer-events:none;margin-left:-10px}
+  #voiceBtn{opacity:1;transform:none}
+  /* 8: typing — mic slides aside, up-arrow send appears, plus stays */
+  .composer.has-text #voiceBtn{width:0;opacity:0;transform:translateX(-10px) scale(.7);pointer-events:none;margin-left:-10px}
+  .composer.has-text #sendBtn{width:40px;height:40px;opacity:1;transform:none;pointer-events:auto;margin-left:0}
+
+  /* 7: tap/focus (or text present) — one unified bar, plus and
+     mic/send inside it, no separate circles */
+  .composer:focus-within,.composer.has-text{
+    background:var(--surface);box-shadow:var(--card-shadow);
+    padding:4px;gap:2px;align-items:flex-end}
+  .composer:focus-within textarea,.composer.has-text textarea{
+    background:transparent;box-shadow:none;border:none;
+    padding:11px 6px;min-height:38px;border-radius:20px}
+  .composer:focus-within textarea:focus{box-shadow:none}
+  .composer:focus-within .tool-btn,.composer.has-text .tool-btn{
+    background:transparent;box-shadow:none;width:40px;height:40px}
+  .composer.has-text #voiceBtn{width:0}
+  .composer:focus-within #sendBtn,.composer.has-text #sendBtn{
+    box-shadow:none}
+  .composer:focus-within #dictateBtn,.composer.has-text #dictateBtn{width:40px;height:40px}
+  #dictateBtn.hidden{display:none}
+
+  /* 9: bottom nav raised to the ref position */
+  .bottom-nav{bottom:calc(26px + var(--safe-b))}
+  #roomsView,#peopleView{padding-bottom:calc(92px + var(--safe-b))}
+  #profileWrap .sheet{padding-bottom:calc(96px + var(--safe-b))}
+
+  /* 10: liquid nav — smoother, relaxed; gentle overshoot on the
+     indicator ONLY, tab content is a plain fade, no bounce */
+  .bottom-nav::before{transition:transform .64s cubic-bezier(.3,1.1,.35,1)}
+  .bn-item{transition:color .3s ease}
+  .bn-item:active{transform:none}
+  .view,.fade-in{animation:caFade .24s ease-out both}
+  .sheet,.top-menu,.attach-panel,.mention-menu,.attach-chip,.reply-bar,
+  .new-msg-pill,.scroll-down-btn,.msg.arrive,.typing-line,.react-chip{
+    animation:caFade .2s ease-out both}
+
+  /* 12: no pin bar; capsule is tappable, pinned = floating window */
+  #pinCapsule{display:none !important}
+  #chatView.has-pin #messages{padding-top:calc(104px + env(safe-area-inset-top,0px))}
+  #roomNameCapsule{cursor:pointer}
+  #roomNameCapsule:active{transform:scale(.97)}
+  .pinned-scrim{position:fixed;inset:0;z-index:62;background:rgba(18,24,52,.38);animation:caFade .18s ease-out both}
+  .pinned-window{position:fixed;z-index:63;left:50%;transform:translateX(-50%);
+    top:calc(var(--app-top) + 96px);width:min(420px,calc(100vw - 32px));
+    max-height:min(58vh,calc(var(--app-h) - 180px));display:flex;flex-direction:column;
+    background:var(--surface);border-radius:24px;box-shadow:0 24px 60px rgba(22,32,84,.24);
+    padding:14px 10px 10px;animation:caFade .2s ease-out both}
+  .pw-head{display:flex;align-items:center;justify-content:space-between;
+    font-size:15px;font-weight:800;color:var(--text);padding:0 8px 10px}
+  .pw-list{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}
+  .pw-list::-webkit-scrollbar{display:none}
+  .pw-row{display:flex;align-items:center;gap:10px;width:100%;text-align:left;
+    padding:10px;border-radius:16px;color:var(--text)}
+  .pw-row:active{background:var(--bg-soft)}
+  .pw-meta{flex:1;min-width:0}
+  .pw-name{font-size:13.5px;font-weight:800;color:var(--navy);
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pw-body{font-size:13.5px;color:var(--muted);margin-top:1px;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .pw-time{flex:none;font-size:11.5px;color:var(--faint)}
+  .pw-empty{padding:18px 10px;font-size:13.5px;color:var(--muted);text-align:center}
 </style>
 </head>
 <body>
@@ -2036,7 +2143,7 @@ try {
     <p class="auth-switch" id="authSwitchText">New here? <button type="button" id="switchMode">Create account →</button></p>
   </div>
   <div class="version-label" id="versionLabelAuth"></div>
-  <div class="dev-credit">Developed by Arefin Rahman · AREFIN CO.</div>
+  <div class="dev-credit">Chromium Accent</div>
 </section>
 
 
@@ -2123,13 +2230,13 @@ try {
     </div>
   </div>
   <div class="version-label" id="versionLabelOnboard"></div>
-  <div class="dev-credit">Developed by Arefin Rahman · AREFIN CO.</div>
+  <div class="dev-credit">Chromium Accent</div>
 </section>
 
 <!-- ===================== ROOM LIST ===================== -->
 <section id="roomsView" class="view hidden">
   <header class="topbar">
-    <button class="icon-btn" id="roomsLogoBtn" aria-label="Chromium Accent — menu"><span class="ca-logo" role="img" aria-label="Chromium Accent logo"></span><span class="menu-dot hidden" id="roomsMenuDot"></span></button>
+    <button class="icon-btn" id="roomsLogoBtn" aria-label="Chromium Accent"><span class="ca-logo" role="img" aria-label="Chromium Accent logo"></span><span class="menu-dot hidden" id="roomsMenuDot"></span></button>
     <div class="title sr-only" id="roomsTitle">
       <div class="capsule"><div class="wordmark" id="wordmark">Chromium Accent</div></div>
       <div class="sub" id="roomsSub" data-i18n="yourRooms">Your rooms</div>
@@ -2152,7 +2259,7 @@ try {
   <div class="home-label" data-i18n="drawerDirectChats">DIRECT CHATS</div>
   <div id="roomList"></div>
   <div class="version-label" id="versionLabelRooms"></div>
-  <div class="dev-credit">Developed by Arefin Rahman · AREFIN CO.</div>
+  <div class="dev-credit">Chromium Accent</div>
 </section>
 
 <!-- ===================== ALL MEMBERS (owner) ===================== -->
@@ -2188,7 +2295,7 @@ try {
     </button>
     <div class="title">
       <div id="chatRoomAvatar" aria-hidden="true">R</div>
-      <div class="capsule"><h2 id="chatRoomName">Room</h2></div>
+      <div class="capsule" id="roomNameCapsule" role="button" tabindex="0" aria-label="Room options"><h2 id="chatRoomName">Room</h2></div>
       <div class="sub" id="chatRoomSub">…</div>
     </div>
     <button class="icon-btn" id="chatMenuBtn" aria-label="Menu">
@@ -2199,11 +2306,6 @@ try {
     <input id="chatSearchInput" type="text" placeholder="Search messages…" data-i18n-ph="searchMessages" autocomplete="off">
     <div id="chatSearchResults" class="search-results hidden"></div>
   </div>
-  <button id="pinCapsule" class="pin-capsule hidden" type="button">
-    <span class="pin-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5"/><path d="M9 3h6l1 7 3 3H5l3-3z"/></svg></span>
-    <span class="pin-meta"><span class="pin-word" data-i18n="pinnedWord">Pinned</span><span class="pin-txt" id="pinText"></span></span>
-    <span class="pin-count hidden" id="pinCount"></span>
-  </button>
   <div id="messages"></div>
   <div id="typingRow" class="hidden" aria-live="polite"></div>
   <div id="agentActivityBar" class="hidden" aria-live="polite"></div>
@@ -2271,7 +2373,7 @@ try {
     <button class="tool-btn" id="voiceBtn" type="button" aria-label="Record a voice message">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
     </button>
-    <button class="send-btn hidden" id="sendBtn" type="submit" aria-label="Send">
+    <button class="send-btn" id="sendBtn" type="submit" aria-label="Send">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
     </button>
   </form>
@@ -2309,31 +2411,12 @@ try {
   </button>
 </nav>
 
-<!-- ===================== DRAWER (v1.15) ===================== -->
-<div id="drawerScrim"></div>
-<aside id="drawer" aria-label="Menu">
-  <div class="drawer-universe" id="drawerUniverseName"></div>
-  <div class="drawer-scroll">
-    <div class="drawer-label" data-i18n="drawerTabs">TABS</div>
-    <div id="drawerNav"></div>
-    <div class="drawer-label" data-i18n="drawerDirectChats">DIRECT CHATS</div>
-    <div id="drawerRooms"></div>
-    <div id="drawerArchived"></div>
-  </div>
-  <div class="drawer-bottom">
-    <button class="drawer-round" id="drawerSettingsBtn" type="button" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
-    <button class="drawer-search" id="drawerSearchBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><span data-i18n="navSearch">Search</span></button>
-    <button class="drawer-round" id="drawerComposeBtn" type="button" aria-label="New room"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg></button>
-  </div>
-</aside>
-
 <!-- ===================== PROFILE / SETTINGS (v1.18 Chromium Accent) ===================== -->
 <div id="profileWrap" class="sheet-wrap">
   <div class="scrim"></div>
   <div class="sheet">
     <div class="settings-head">
       <div class="settings-title" data-i18n="settingsTitle">Settings</div>
-      <button class="icon-btn" id="settingsBackBtn" type="button" aria-label="Close settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><polyline points="10 8 6 12 10 16"/><line x1="6" y1="12" x2="15" y2="12"/></svg></button>
     </div>
     <div class="set-card">
       <button class="set-account" id="profileCardBtn" type="button">
@@ -2361,6 +2444,14 @@ try {
       <button class="set-row" id="profileIconBtn" type="button"><span class="s-ic" id="profileIconIc"></span><span class="s-main"><span data-i18n="setAvatars">Avatars</span><div class="s-sub" id="setAvatarSub"></div></span><span class="s-chev">›</span></button>
     </div>
     <div class="set-card">
+      <button class="set-row" id="setAgentsBtn" type="button"><span class="s-ic" id="setAgentsIc"></span><span class="s-main"><span data-i18n="setAiAgents">AI Agents</span><div class="s-sub" data-i18n="setAiAgentsSub">Agents in your universe</div></span><span class="s-chev">›</span></button>
+      <button class="set-row" id="setMyRoomsBtn" type="button"><span class="s-ic" id="setMyRoomsIc"></span><span class="s-main"><span data-i18n="setMyRooms">My Rooms</span><div class="s-sub" data-i18n="setMyRoomsSub">All your chats</div></span><span class="s-chev">›</span></button>
+      <button class="set-row" id="setTitlesBtn" type="button"><span class="s-ic" id="setTitlesIc"></span><span class="s-main"><span data-i18n="setTitlesActivity">Titles &amp; Activity</span><div class="s-sub" data-i18n="setTitlesActivitySub">Member titles and agent activity</div></span><span class="s-chev">›</span></button>
+      <div class="set-expand" id="setTitlesExpand"><div class="set-note" data-i18n="setTitlesActivityNote">Titles show beside names inside a room (three-dot menu → Room members). Agent activity shows inside the room while an agent is working.</div></div>
+      <button class="set-row" id="setArchivedBtn" type="button"><span class="s-ic" id="setArchivedIc"></span><span class="s-main"><span data-i18n="setArchivedRooms">Archived rooms</span><div class="s-sub" data-i18n="setArchivedRoomsSub">Restore archived rooms</div></span><span class="s-chev">›</span></button>
+      <div class="set-expand" id="setArchivedExpand"></div>
+    </div>
+    <div class="set-card">
       <button class="set-row" id="setDataBtn" type="button"><span class="s-ic" id="setDataIc"></span><span class="s-main"><span data-i18n="setStorage">Storage &amp; Data</span><div class="s-sub" data-i18n="setStorageSub">Manage storage usage</div></span><span class="s-chev">›</span></button>
       <div class="set-expand" id="setDataExpand"></div>
       <button class="set-row" id="setDownloadsBtn" type="button"><span class="s-ic" id="setDownloadsIc"></span><span class="s-main"><span data-i18n="setDownloads">Downloads</span><div class="s-sub" data-i18n="setDownloadsSub">Manage downloaded files</div></span><span class="s-chev">›</span></button>
@@ -2368,7 +2459,7 @@ try {
       <div class="set-row" style="cursor:default"><span class="s-ic" id="setTokenIc"></span><span class="s-main"><span data-i18n="setTokenTitle">Token remaining</span><div class="s-sub" id="setTokenSub" data-i18n="setTokenEmpty">No token data reported yet. When an agent reports its remaining tokens, it will show here.</div></span></div>
     </div>
     <div class="set-card">
-      <button class="set-row" id="setAboutBtn" type="button"><span class="s-ic" id="setAboutIc"></span><span class="s-main"><span data-i18n="setAboutApp">About App</span><div class="s-sub" id="setAboutSub">Version 1.18.1</div></span><span class="s-chev">›</span></button>
+      <button class="set-row" id="setAboutBtn" type="button"><span class="s-ic" id="setAboutIc"></span><span class="s-main"><span data-i18n="setAboutApp">About App</span><div class="s-sub" id="setAboutSub">Version 1.18.2</div></span><span class="s-chev">›</span></button>
       <div class="set-expand" id="setAboutExpand"><div class="set-note" id="setAboutNote"></div></div>
       <button class="set-row" id="setHelpBtn" type="button"><span class="s-ic" id="setHelpIc"></span><span class="s-main"><span data-i18n="setHelpSupport">Help &amp; support</span><div class="s-sub" data-i18n="setHelpSub">Get help or contact us</div></span><span class="s-chev">›</span></button>
       <div class="set-expand" id="setHelpExpand"><div class="set-note" data-i18n="setHelpNote">Use the bottom nav to move between chats, members and settings, the three-dot menu inside a room for rename, pin, archive and delete, and long-press a message to pin or react. For anything else, ask in your room — JARVIS reads mentions there.</div></div>
@@ -2377,13 +2468,23 @@ try {
     </div>
     <button class="profile-row danger" id="profileSignOutBtn" type="button"><span class="tm-icon" id="profileSignOutIc"></span><span data-i18n="menuSignOut">Log Out</span><span class="s-chev">›</span></button>
     <div class="version-label" id="versionLabelProfile"></div>
-    <div class="dev-credit">Developed by Arefin Rahman · AREFIN CO.</div>
+    <div class="dev-credit">Chromium Accent</div>
   </div>
 </div>
 
 <!-- ===================== TOP-CORNER MENU (v1.6) ===================== -->
 <div id="topMenuScrim" class="top-menu-scrim hidden"></div>
 <div id="topMenu" class="top-menu hidden"></div>
+
+<!-- Pinned messages floating window (v1.18.2): opened from the
+     room-name capsule, never a permanent bar. -->
+<div id="pinnedScrim" class="pinned-scrim hidden"></div>
+<div id="pinnedWindow" class="pinned-window hidden" role="dialog" aria-label="Pinned messages">
+  <div class="pw-head"><span data-i18n="pinnedMessages">Pinned messages</span>
+    <button type="button" class="chip-x" id="pinnedClose" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+  </div>
+  <div id="pinnedList" class="pw-list"></div>
+</div>
 
 <!-- ===================== MEMBERS SHEET ===================== -->
 <div id="sheetWrap">
@@ -2561,7 +2662,7 @@ const APP_NAME = "Chromium Accent";
    the first number moves only for a ground-up rewrite. Keep
    this in step with the CACHE_NAME in sw.js and the version
    history in README.md. */
-const APP_VERSION = "1.18.1";
+const APP_VERSION = "1.18.2";
 
 /* ============================================================
    LANGUAGE (v1.8) — English / Bangla for the WHOLE interface.
@@ -2638,6 +2739,19 @@ en: {
   navProfile: "Settings",
   membersSubMember: "Everyone who shares a room with you",
   pinnedWord: "Pinned",
+  pinnedMessages: "Pinned messages",
+  noPinnedMessages: "No pinned messages yet.",
+  setAiAgents: "AI Agents",
+  setAiAgentsSub: "Agents in your universe",
+  setMyRooms: "My Rooms",
+  setMyRoomsSub: "All your chats",
+  setTitlesActivity: "Titles & Activity",
+  setTitlesActivitySub: "Member titles and agent activity",
+  setTitlesActivityNote: "Titles show beside names inside a room (three-dot menu → Room members). Agent activity shows inside the room while an agent is working.",
+  setArchivedRooms: "Archived rooms",
+  setArchivedRoomsSub: "Restore archived rooms",
+  noArchivedRooms: "No archived rooms.",
+  restoreWord: "Restore",
   pinBtn: "Pin message",
   unpinBtn: "Unpin message",
   isTyping: "{name} is typing",
@@ -2702,7 +2816,7 @@ en: {
   setReportIssue: "Report an issue",
   setHelpSupport: "Help & support",
   setHelpNote: "Use the drawer to move between rooms, the three-dot menu inside a room for rename, pin, archive and delete, and long-press a message to pin or react. For anything else, ask in your room — JARVIS reads mentions there.",
-  setAboutDev: "About Developer",
+  setAboutDev: "About",
   permNotif: "Allow notifications on this device",
   permBackground: "Keep working in the background",
   permAskEmail: "Ask me before sending email",
@@ -2719,7 +2833,7 @@ en: {
   dataCleared: "Cached data cleared on this device.",
   reportCopied: "Diagnostics copied. Paste them where you report the issue (for example, to JARVIS in your room).",
   reportNote: "Tap again to copy diagnostics (app version and device) for your report.",
-  aboutDevNote: "Developed by Arefin Rahman · AREFIN CO.\nChromium Accent — a private chat where people and AI agents work in the same rooms.\nVersion {v}",
+  aboutDevNote: "Chromium Accent\nA private chat where people and AI agents work in the same rooms.\nVersion {v}",
   roomRename: "Rename",
   roomPin: "Pin",
   roomUnpin: "Unpin",
@@ -2730,7 +2844,7 @@ en: {
   roomDeleteConfirm: "Delete this room for everyone? This cannot be undone.",
   roomDeleteOwnerOnly: "Only the room owner or universe admin can delete this room.",
   roomActionFailed: "That did not work: ",
-  roomArchivedNote: "Room archived on this device. Restore it from the drawer or Settings → Data controls.",
+  roomArchivedNote: "Room archived on this device. Restore it from Settings → Archived rooms.",
   youRepliedTo: "You replied to {name}",
   xRepliedTo: "{name} replied to {target}",
   composeOwnerOnly: "Only the owner or universe admin can create rooms.",
@@ -3126,6 +3240,19 @@ bn: {
   navProfile: "সেটিংস",
   membersSubMember: "যারা আপনার সাথে কোনো রুমে আছে সবাই",
   pinnedWord: "পিন করা",
+  pinnedMessages: "পিন করা মেসেজ",
+  noPinnedMessages: "এখনো কোনো পিন করা মেসেজ নেই।",
+  setAiAgents: "AI এজেন্ট",
+  setAiAgentsSub: "আপনার ইউনিভার্সের এজেন্ট",
+  setMyRooms: "আমার রুম",
+  setMyRoomsSub: "আপনার সব চ্যাট",
+  setTitlesActivity: "টাইটেল ও অ্যাক্টিভিটি",
+  setTitlesActivitySub: "মেম্বার টাইটেল ও এজেন্ট অ্যাক্টিভিটি",
+  setTitlesActivityNote: "টাইটেল রুমের ভিতরে নামের পাশে দেখা যায় (থ্রি-ডট মেনু → রুমের সদস্যরা)। এজেন্ট কাজ করার সময় অ্যাক্টিভিটি রুমের ভিতরেই দেখা যায়।",
+  setArchivedRooms: "আর্কাইভ করা রুম",
+  setArchivedRoomsSub: "আর্কাইভ করা রুম ফিরিয়ে আনুন",
+  noArchivedRooms: "কোনো আর্কাইভ করা রুম নেই।",
+  restoreWord: "ফিরিয়ে আনুন",
   pinBtn: "মেসেজ পিন করুন",
   unpinBtn: "পিন তুলুন",
   isTyping: "{name} লিখছে",
@@ -3190,7 +3317,7 @@ bn: {
   setReportIssue: "সমস্যা জানান",
   setHelpSupport: "সাহায্য ও সাপোর্ট",
   setHelpNote: "রুম বদলাতে ড্রয়ার ব্যবহার করুন, রুমের ভিতরে তিন-ডট মেনুতে রিনেম, পিন, আর্কাইভ ও ডিলিট আছে, আর মেসেজে লং-প্রেস করলে পিন বা রিঅ্যাক্ট করা যায়। অন্য কিছুর জন্য আপনার রুমে জিজ্ঞেস করুন — JARVIS সেখানে মেনশন পড়ে।",
-  setAboutDev: "ডেভেলপার সম্পর্কে",
+  setAboutDev: "সম্পর্কে",
   permNotif: "এই ডিভাইসে নোটিফিকেশন অনুমতি দিন",
   permBackground: "ব্যাকগ্রাউন্ডে কাজ চলতে থাকুক",
   permAskEmail: "ইমেইল পাঠানোর আগে আমাকে জিজ্ঞেস করো",
@@ -3207,7 +3334,7 @@ bn: {
   dataCleared: "এই ডিভাইসের ক্যাশ করা ডেটা মোছা হয়েছে।",
   reportCopied: "ডায়াগনস্টিক কপি হয়েছে। যেখানে সমস্যা জানাবেন সেখানে পেস্ট করুন (যেমন আপনার রুমে JARVIS-কে)।",
   reportNote: "রিপোর্টের জন্য ডায়াগনস্টিক (অ্যাপ ভার্সন ও ডিভাইস) কপি করতে আবার ট্যাপ করুন।",
-  aboutDevNote: "তৈরি করেছেন Arefin Rahman · AREFIN CO.\nChromium Accent — একটি প্রাইভেট চ্যাট যেখানে মানুষ ও AI এজেন্ট একই রুমে কাজ করে।\nভার্সন {v}",
+  aboutDevNote: "Chromium Accent\nএকটি প্রাইভেট চ্যাট যেখানে মানুষ ও AI এজেন্ট একই রুমে কাজ করে।\nভার্সন {v}",
   roomRename: "রিনেম",
   roomPin: "পিন",
   roomUnpin: "আনপিন",
@@ -5676,10 +5803,13 @@ var msgInput = $("msgInput");
    (Muse position), up-arrow send once there is text or a
    pending attachment. */
 function syncComposerButtons(){
+  /* v1.18.2: empty = plus left, mic right. Typing = mic slides
+     aside (collapses), up-arrow send slides in, plus stays.
+     The .has-text class also keeps the unified bar while text
+     is present even after blur. */
   var has = !!(msgInput.value.trim() || pendingFile);
-  var vb = $("voiceBtn"), sb2 = $("sendBtn");
-  if (vb) vb.classList.toggle("hidden", has);
-  if (sb2) sb2.classList.toggle("hidden", !has);
+  var c = $("composer");
+  if (c) c.classList.toggle("has-text", has);
 }
 msgInput.addEventListener("input", syncComposerButtons);
 msgInput.addEventListener("input", function(){
@@ -7217,46 +7347,73 @@ async function loadPins(roomId){
     renderPinCapsule();
   } catch (e) { /* pins are decoration — never break the room */ }
 }
-async function renderPinCapsule(){
-  var cap = $("pinCapsule");
-  if (!cap) return;
-  if (!pinnedMsgIds.length || !currentRoom) {
-    cap.classList.add("hidden");
-    $("chatView").classList.remove("has-pin");
+function renderPinCapsule(){
+  /* v1.18.2: no floating pin bar. Pins live behind the room
+     name capsule -> "Pinned messages" -> floating window. */
+  var cv = $("chatView");
+  if (cv) cv.classList.remove("has-pin");
+}
+function closePinnedWindow(){
+  $("pinnedWindow").classList.add("hidden");
+  $("pinnedScrim").classList.add("hidden");
+}
+async function openPinnedWindow(){
+  var list = $("pinnedList");
+  list.innerHTML = "";
+  $("pinnedWindow").classList.remove("hidden");
+  $("pinnedScrim").classList.remove("hidden");
+  if (!pinnedMsgIds.length) {
+    list.appendChild(el("div", "pw-empty", tr("noPinnedMessages")));
     return;
   }
-  var mid = pinnedMsgIds[pinCycleIdx] || pinnedMsgIds[0];
-  var m = msgById[mid];
-  if (!m && sb) {
+  var missing = pinnedMsgIds.filter(function(id){ return !msgById[id]; });
+  if (missing.length && sb) {
     try {
       var res = await sb.from("messages")
-        .select("id, sender_id, body, is_voice, attachment_path, file_name")
-        .eq("id", mid).single();
-      if (!res.error && res.data) { m = res.data; msgById[mid] = m; }
+        .select("id, sender_id, body, is_voice, attachment_path, file_name, created_at")
+        .in("id", missing);
+      if (!res.error && res.data) res.data.forEach(function(m){ msgById[m.id] = m; });
     } catch (e) {}
   }
-  if (!pinnedMsgIds.length) {
-    cap.classList.add("hidden");
-    $("chatView").classList.remove("has-pin");
-    return;
-  }
-  var who = m ? labelOf(profileOf(m.sender_id)) : "";
-  $("pinText").textContent = (who ? who + ": " : "") + (m ? snippetOf(m) : "");
-  var cnt = $("pinCount");
-  cnt.textContent = pinnedMsgIds.length > 1 ? (pinCycleIdx + 1) + "/" + pinnedMsgIds.length : "";
-  cnt.classList.toggle("hidden", pinnedMsgIds.length < 2);
-  cap.classList.remove("hidden");
-  $("chatView").classList.add("has-pin");
+  list.innerHTML = "";
+  pinnedMsgIds.forEach(function(mid){
+    var m = msgById[mid];
+    var row = el("button", "pw-row");
+    row.type = "button";
+    var meta = el("div", "pw-meta");
+    meta.appendChild(el("div", "pw-name",
+      m ? labelOf(profileOf(m.sender_id)) : tr("pinnedWord")));
+    meta.appendChild(el("div", "pw-body", m ? snippetOf(m) : ""));
+    row.appendChild(meta);
+    if (m && m.created_at) row.appendChild(el("span", "pw-time", fmtTime(m.created_at)));
+    row.addEventListener("click", function(){
+      closePinnedWindow();
+      jumpToMessage(mid);
+    });
+    list.appendChild(row);
+  });
 }
-$("pinCapsule").addEventListener("click", function(){
-  if (!pinnedMsgIds.length) return;
-  var mid = pinnedMsgIds[pinCycleIdx] || pinnedMsgIds[0];
-  jumpToMessage(mid);
-  if (pinnedMsgIds.length > 1) {
-    pinCycleIdx = (pinCycleIdx + 1) % pinnedMsgIds.length;
-    renderPinCapsule();
+$("pinnedClose").addEventListener("click", closePinnedWindow);
+$("pinnedScrim").addEventListener("click", closePinnedWindow);
+(function(){
+  var cap = $("roomNameCapsule");
+  if (!cap) return;
+  function openCapsuleMenu(){
+    if (!currentRoom) return;
+    var n = pinnedMsgIds.length;
+    openTopMenu([
+      { label: tr("pinnedMessages") + (n ? " (" + n + ")" : ""),
+        icon: ICONS.pin, action: openPinnedWindow },
+      { label: tr("menuRoomMembers"), icon: ICONS.users,
+        action: function(){ renderMemberSheet(); openSheetEl("sheetWrap");
+          if (currentRoom) loadRoomTitles(currentRoom.id).then(function(){ renderMemberSheet(); }); } }
+    ], { header: currentRoom.name });
   }
-});
+  cap.addEventListener("click", openCapsuleMenu);
+  cap.addEventListener("keydown", function(ev){
+    if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); openCapsuleMenu(); }
+  });
+})();
 async function togglePin(m){
   if (!sb || !currentRoom || !me || !m) return;
   try {
@@ -9190,63 +9347,6 @@ function universeDisplayName(){
       && universeMembership.universe_name) return universeMembership.universe_name;
   return APP_NAME;
 }
-var DRAWER_ICONS = {
-  chat: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>',
-  users: ICONS.users,
-  gear: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>',
-  room: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>'
-};
-function drawerRow(icon, name, current, action){
-  var b = el("button", "drawer-row" + (current ? " current" : ""));
-  b.type = "button";
-  var ic = el("span", "d-ic"); ic.innerHTML = icon; b.appendChild(ic);
-  b.appendChild(el("span", "d-name", name));
-  b.addEventListener("click", action);
-  return b;
-}
-function renderDrawer(){
-  $("drawerUniverseName").textContent = universeDisplayName();
-  var nav = $("drawerNav"); nav.innerHTML = "";
-  nav.appendChild(drawerRow(DRAWER_ICONS.chat, tr("navChats"),
-    !$("roomsView").classList.contains("hidden"),
-    function(){ closeDrawer(); if (currentRoom) { if (!navBack()) leaveRoom(); } else { showView("roomsView"); loadRooms(); } }));
-  nav.appendChild(drawerRow(DRAWER_ICONS.users, tr("menuMembers"),
-    !$("peopleView").classList.contains("hidden"),
-    function(){ closeDrawer(); navPush({ type: "view", id: "peopleView" }); loadPeople(); }));
-  nav.appendChild(drawerRow(DRAWER_ICONS.gear, tr("settingsTitle"), false,
-    function(){ closeDrawer(); openProfileSheet(); }));
-  var rooms = Object.values(myRooms || {});
-  var live = rooms.filter(function(r){ return !roomIsArchived(r.id); });
-  live.sort(function(a, b){ return (roomIsPinned(b.id) ? 1 : 0) - (roomIsPinned(a.id) ? 1 : 0); });
-  var box = $("drawerRooms"); box.innerHTML = "";
-  live.forEach(function(room){
-    var row = drawerRow(DRAWER_ICONS.room, room.name,
-      !!(currentRoom && currentRoom.id === room.id),
-      function(){
-        closeDrawer();
-        if (currentRoom && currentRoom.id === room.id) return;
-        openRoom(room, currentRoom ? "none" : undefined);
-      });
-    if (roomIsPinned(room.id)) row.appendChild(el("span", "d-pin", tr("roomPin").toUpperCase()));
-    box.appendChild(row);
-  });
-  var arch = rooms.filter(function(r){ return roomIsArchived(r.id); });
-  var abox = $("drawerArchived"); abox.innerHTML = "";
-  if (arch.length) {
-    abox.appendChild(el("div", "drawer-label", tr("drawerArchived")));
-    arch.forEach(function(room){
-      abox.appendChild(drawerRow(ICONS.archive, room.name, false, function(){
-        toggleRoomInSet("archived", room.id);
-        renderDrawer(); loadRooms();
-      }));
-    });
-  }
-  syncMenuBadge(false);
-}
-function openDrawer(){ renderDrawer(); $("drawer").classList.add("show"); $("drawerScrim").classList.add("show"); }
-function closeDrawer(){ $("drawer").classList.remove("show"); $("drawerScrim").classList.remove("show"); }
-$("drawerScrim").addEventListener("click", closeDrawer);
-$("roomsLogoBtn").addEventListener("click", openDrawer);
 var pdb = $("peopleAddBtn");
 if (pdb) pdb.addEventListener("click", function(){
   var card = document.querySelector("#peopleList .universe-card");
@@ -9265,18 +9365,66 @@ if (psi) psi.addEventListener("input", applyPeopleFilter);
     applyPeopleFilter();
   });
 });
-var sbb = $("settingsBackBtn"); if (sbb) sbb.addEventListener("click", function(){ navCloseSheet("profileWrap"); });
-$("drawerSettingsBtn").addEventListener("click", function(){ closeDrawer(); openProfileSheet(); });
-$("drawerSearchBtn").addEventListener("click", function(){
-  closeDrawer();
-  if (currentRoom && !$("chatView").classList.contains("hidden")) toggleChatSearch();
-  else { showView("roomsView"); if ($("roomSearchRow").classList.contains("hidden")) toggleRoomSearch(); }
+/* v1.18.2: no drawer/sidebar. The chats top-left logo is just
+   the logo (tap scrolls the list to top); AI Agents / My Rooms /
+   Titles & Activity / Archived live as Settings rows. */
+$("roomsLogoBtn").addEventListener("click", function(){
+  var rl = $("roomList");
+  if (rl) rl.scrollTo({ top: 0, behavior: "smooth" });
 });
-$("drawerComposeBtn").addEventListener("click", function(){
-  closeDrawer();
-  if ((typeof canCreateRooms === "function") ? canCreateRooms() : (myProfile && myProfile.is_owner)) openCreateRoom();
-  else alert(tr("composeOwnerOnly"));
-});
+(function(){
+  var agents = $("setAgentsBtn");
+  if (agents) agents.addEventListener("click", function(){
+    closeSheetEl("profileWrap");
+    if ($("peopleView").classList.contains("hidden")) {
+      navReplaceTop({ type: "view", id: "peopleView" });
+    }
+    currentTab = "members";
+    loadPeople().then(function(){
+      updateBottomNav("peopleView");
+      var card = document.querySelector("#peopleList .universe-card .uc-title");
+      var cards = document.querySelectorAll("#peopleList .universe-card");
+      for (var k = 0; k < cards.length; k++) {
+        if (cards[k].textContent.indexOf(tr("agentsTitle")) !== -1) {
+          cards[k].scrollIntoView({ behavior: "smooth", block: "start" });
+          break;
+        }
+      }
+    });
+  });
+  var rooms = $("setMyRoomsBtn");
+  if (rooms) rooms.addEventListener("click", function(){
+    if (!$("peopleView").classList.contains("hidden") && navStack.length >= 2) history.go(-2);
+    else navCloseSheet("profileWrap");
+  });
+  wireExpand("setTitlesBtn", "setTitlesExpand");
+  var archBtn = $("setArchivedBtn");
+  if (archBtn) archBtn.addEventListener("click", function(){
+    var box = $("setArchivedExpand");
+    var opening = !box.classList.contains("show");
+    box.classList.toggle("show");
+    if (!opening) return;
+    box.innerHTML = "";
+    var arch = Object.values(myRooms || {}).filter(function(r){ return roomIsArchived(r.id); });
+    if (!arch.length) { box.appendChild(el("div", "set-note", tr("noArchivedRooms"))); return; }
+    arch.forEach(function(room){
+      var row = el("div", "set-toggle-row");
+      row.appendChild(el("span", "s-main", room.name));
+      var b = el("button", "btn btn-ghost", tr("restoreWord"));
+      b.type = "button";
+      b.addEventListener("click", function(){
+        toggleRoomInSet("archived", room.id);
+        row.remove();
+        loadRooms();
+        if (!box.querySelector(".set-toggle-row")) {
+          box.appendChild(el("div", "set-note", tr("noArchivedRooms")));
+        }
+      });
+      row.appendChild(b);
+      box.appendChild(row);
+    });
+  });
+})();
 $("bnSearch").addEventListener("click", function(){
   if (currentRoom && !$("chatView").classList.contains("hidden")) { toggleChatSearch(); return; }
   showView("roomsView");
@@ -9351,6 +9499,8 @@ function wireExpand(btnId, expandId){
 }
 function renderSettings(){
   var icons = { setTokenIc: ICONS.key, setCredIc: ICONS.key,
+    setAgentsIc: ICONS.users, setMyRoomsIc: ICONS.search,
+    setTitlesIc: ICONS.flag, setArchivedIc: ICONS.archive,
     setPermIc: ICONS.shield, setNotifIc: ICONS.bell, setPrivacyIc: ICONS.shield,
     setDataIc: ICONS.database, setDownloadsIc: ICONS.download,
     setReportIc: ICONS.flag, setHelpIc: ICONS.help, setAboutIc: ICONS.info };

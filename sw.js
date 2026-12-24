@@ -15,7 +15,7 @@
    - Bump CACHE_NAME when the shell files change, so phones
      pick up the new version instead of serving the old one.
    ============================================================ */
-var CACHE_NAME = "chromium-accent-v1.18.1";
+var CACHE_NAME = "chromium-accent-v1.18.2";
 var APP_SHELL = [
   "./",
   "index.html",
