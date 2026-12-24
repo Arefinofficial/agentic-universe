@@ -1764,6 +1764,199 @@ try {
   .target-row .avatar{border-radius:50%}
   .row-x{background:var(--bg-soft);color:var(--danger);border-radius:50%}
   .icon-preview .avatar{border-radius:50%}
+  /* ==========================================================
+     v1.18.1 — slim pass (2026-12-24). v1.18.0 kept every
+     surface big/fat vs Arefin's reference images (~375px CSS
+     width). This block scales fonts/paddings/heights down to
+     the refs: login title 28, screen titles 22, card name
+     15.5, subtitle 13, search/input pills 49-50, room/member
+     cards 66, avatars 48, side margins 16, gaps 10, floating
+     pill nav 52 tall / 260 wide / 22 icons, settings rows 56,
+     room avatar 42 / name 15 / text 14.5, composer 46 with
+     44 circles. No feature removed; usernames and the own
+     lightning-blue name stay exactly as v1.18.
+     Motion: tab/screen switches are a short fade only — no
+     bounce. The ONE overshoot left is the bottom-nav liquid
+     -glass indicator sliding between tabs.
+     ========================================================== */
+  @keyframes caFade{from{opacity:0}to{opacity:1}}
+  .view,.fade-in{animation:caFade .14s ease-out both}
+  .room-card,.person-row{animation:none}
+  #profileWrap{z-index:44} /* settings is a tab: nav stays above it, tappable */
+  #profileWrap .sheet{animation:caFade .14s ease-out both}
+  .sheet-wrap .scrim,#sheetWrap .scrim{animation:caFade .14s ease-out both}
+  /* No other overshoot anywhere: sheets/menus/messages fade in,
+     presses ease — the nav indicator above is the only spring. */
+  .sheet,.top-menu,.attach-panel,.mention-menu,.attach-chip,.reply-bar,.new-msg-pill,.scroll-down-btn,.pin-capsule,.msg.arrive,.typing-line,.react-chip,#connBanner.show{animation:caFade .16s ease-out both}
+  .btn,.icon-btn,.tool-btn,.send-btn,.row-btn,.target-row,.theme-row,.react-chip,.react-emoji,.ap-tile,.top-menu-item,.profile-row,.pin-capsule{transition:transform .14s ease,background .16s ease,color .16s ease,border-color .16s ease,opacity .16s ease}
+  #attachBtn svg{transition:transform .22s ease}
+  #drawer{transition:transform .24s ease}
+
+  /* ---------- auth / splash / onboarding ---------- */
+  #splashView,#authView,#onboardView{padding-left:16px;padding-right:16px}
+  #authView,#onboardView{padding-top:calc(12px + env(safe-area-inset-top,0px))}
+  .brand{margin:14px 0 6px}
+  .brand-mark{width:108px;height:108px;margin-bottom:14px}
+  .brand-mark .ca-logo{width:66px;height:72px}
+  .brand h1{font-size:28px}
+  .brand p{font-size:13.5px;margin-top:5px}
+  .auth-card{padding-top:10px;max-width:420px}
+  .auth-heading{font-size:24px;margin:12px 0 4px}
+  .auth-sub{font-size:13.5px;margin-bottom:16px;max-width:300px}
+  .auth-field{margin-bottom:10px}
+  .auth-field .af-ic{left:16px;width:20px;height:20px}
+  .auth-field .af-ic svg{width:20px;height:20px}
+  .auth-field input{height:50px;padding:0 48px 0 48px;font-size:15px}
+  .auth-field .eye-btn{right:7px;width:36px;height:36px}
+  .auth-field .eye-btn svg{width:20px;height:20px}
+  .auth-row{margin:2px 4px 14px;font-size:13.5px;gap:10px}
+  .auth-check{gap:8px}
+  .auth-check input{width:19px;height:19px}
+  #authSubmit{height:50px;padding:0 24px;font-size:16px}
+  #authSubmit .submit-arrow{right:20px}
+  #authSubmit .submit-arrow svg{width:20px;height:20px}
+  .or-row{margin:16px 4px;font-size:14px;gap:14px}
+  .google-btn{height:50px;padding:0 20px;font-size:15px;gap:10px}
+  .google-btn svg{width:20px;height:20px}
+  .auth-switch{margin:16px 0 4px;font-size:14px;padding:13px 16px}
+  .lang-switch button{padding:6px 12px;font-size:12.5px}
+  #authView .version-label,#onboardView .version-label{margin-top:12px}
+  .btn{padding:12px 18px;font-size:15px}
+  .field{margin-bottom:10px}
+  .field input,.agent-textarea{padding:12px 18px;font-size:15px}
+  .choice-card{border-radius:20px;padding:14px;margin-bottom:10px}
+  .choice-card .c-title{font-size:15px}
+  .choice-card .c-body{font-size:13px}
+  #onboardView .brand-mark{width:88px;height:88px}
+  #onboardView .brand-mark .ca-logo{width:52px;height:57px}
+  .onboard-title{font-size:17px}
+  .pending-head .avatar{width:60px;height:60px;font-size:22px}
+  .splash-loading{font-size:13px;margin-top:18px}
+
+  /* ---------- top bars + chats logo (plain mark, no disc) ---------- */
+  .topbar{padding:8px 16px 4px;padding-top:calc(8px + env(safe-area-inset-top,0px));gap:10px}
+  .icon-btn{width:42px;height:42px}
+  .icon-btn svg{width:20px;height:20px}
+  .screen-title{font-size:22px}
+  #roomsLogoBtn{background:transparent !important;box-shadow:none;border:none;border-radius:0;width:38px;height:42px;padding:0;overflow:visible;justify-content:flex-start}
+  #roomsLogoBtn .ca-logo{display:block;width:35px;height:38px;background-color:transparent;background-size:contain;background-position:left center;background-repeat:no-repeat;border-radius:0;clip-path:none;object-fit:contain}
+  .search-pill,#roomSearchRow{height:49px;margin:10px 16px 2px;padding:0 16px;gap:10px}
+  .search-pill svg,#roomSearchRow svg{width:20px;height:20px}
+  .search-pill input,#roomSearchRow input{font-size:15px}
+  #universeChip{border-radius:20px;margin:10px 16px 0;padding:10px 12px}
+  #universeNotice{border-radius:20px;margin:10px 16px 0;padding:11px 13px;font-size:13px}
+
+  /* ---------- room / member cards ---------- */
+  #roomList,#peopleList{padding:10px 16px calc(14px + var(--safe-b))}
+  .room-card,.person-row{border-radius:24px;padding:9px 14px 9px 10px;margin:0 0 10px;gap:12px;min-height:66px;contain-intrinsic-size:auto 66px}
+  .room-card .avatar,.person-row .avatar{width:48px;height:48px;font-size:16px}
+  .room-card .name,.person-row .pname{font-size:15.5px}
+  .room-card .name .pin-ic,.room-card .name .pin-ic svg{width:14px;height:14px}
+  .room-card .name .time{font-size:12px}
+  .room-card .preview{font-size:13px;margin-top:1px}
+  .person-row .psub{font-size:13px;margin-top:1px}
+  .presence-line{font-size:13px;gap:6px;margin-top:1px}
+  .presence-line .p-dot{width:9px;height:9px}
+  .role-badge{font-size:12.5px;padding:4px 10px}
+  .unread-pill{min-width:20px;height:20px;font-size:11px;margin-bottom:2px}
+  .unread-pill.dot-only{min-width:12px;width:12px;height:12px}
+  .segmented{padding:4px;margin:10px 16px 2px}
+  .segmented button{padding:9px 10px;font-size:14px;gap:7px}
+  .segmented button svg{width:18px;height:18px}
+  .group-label{font-size:11.5px;margin:12px 6px 6px}
+  .universe-card{border-radius:22px;padding:14px;margin:12px 0 4px}
+  .agent-row{border-radius:20px;padding:12px;margin:0 0 10px}
+  .empty{padding:40px 24px;font-size:14px}
+
+  /* ---------- bottom nav: floating pill, liquid-glass slider ---------- */
+  .bottom-nav{--bn-index:0;bottom:calc(12px + var(--safe-b));width:min(260px,calc(100% - 32px));height:52px;padding:3px;gap:0;animation:none;background:rgba(255,255,255,.82);border:1px solid rgba(255,255,255,.65);box-shadow:0 12px 32px rgba(22,32,84,.16),inset 0 1px 0 rgba(255,255,255,.8);-webkit-backdrop-filter:blur(18px) saturate(1.5) !important;backdrop-filter:blur(18px) saturate(1.5) !important}
+  .bottom-nav:has(#bnMembers.active){--bn-index:1}
+  .bottom-nav:has(#bnProfile.active){--bn-index:2}
+  .bottom-nav::before{content:"";position:absolute;top:3px;left:3px;height:44px;width:calc((100% - 6px)/3);border-radius:999px;background:linear-gradient(135deg,rgba(219,230,253,.88),rgba(231,235,245,.62));border:1px solid rgba(255,255,255,.75);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),inset 0 -6px 14px rgba(36,86,230,.10),0 4px 14px rgba(22,32,84,.10);-webkit-backdrop-filter:blur(10px) saturate(1.6) !important;backdrop-filter:blur(10px) saturate(1.6) !important;transform:translateX(calc(var(--bn-index) * 100%));transition:transform .48s cubic-bezier(.34,1.28,.5,1);pointer-events:none;z-index:0}
+  .bn-item{position:relative;z-index:1;flex:1;width:auto;height:44px;background:transparent;color:var(--muted);overflow:visible;transition:color .2s ease}
+  .bn-item.active{flex:1;background:transparent;color:var(--navy);box-shadow:none}
+  .bn-item:active{transform:scale(.96)}
+  .bn-item .bn-ic{width:22px;height:22px}
+  .bn-item .bn-ic svg{width:22px;height:22px}
+  #roomsView,#peopleView{padding-bottom:calc(76px + var(--safe-b))}
+
+  /* ---------- room chat ---------- */
+  #chatView .topbar{padding-bottom:12px}
+  #chatRoomAvatar{width:48px;height:48px;font-size:17px}
+  #chatView .topbar .capsule{padding:6px 16px;margin-top:-10px}
+  #chatView .topbar h2{font-size:15px}
+  #chatView #messages{padding:calc(104px + env(safe-area-inset-top,0px)) 16px 8px}
+  #chatView.has-pin #messages{padding-top:calc(144px + env(safe-area-inset-top,0px))}
+  #chatView #pinCapsule{top:calc(100px + env(safe-area-inset-top,0px));left:16px;right:16px;padding:6px 12px}
+  #chatView #chatSearchRow{top:calc(98px + env(safe-area-inset-top,0px))}
+  .day-sep{padding:4px 12px;font-size:11px}
+  .msg{gap:10px;margin-top:6px}
+  .msg.group-start{margin-top:16px}
+  .msg-ava .avatar{width:42px;height:42px;font-size:15px}
+  .msg .sender{font-size:15px;margin:1px 0 2px;gap:6px}
+  .msg .sender .verified,.msg .sender .verified svg{width:15px;height:15px}
+  .msg .sender .time{font-size:12px}
+  .bubble{font-size:14.5px;line-height:1.42}
+  .reactions,.bubble .reactions{gap:6px;margin:7px 0 1px}
+  .react-chip{padding:6px 11px;font-size:13px}
+  .reply-btn,.share-btn{font-size:12px;padding:3px 8px}
+  .msg-quote{border-radius:12px;padding:7px 11px}
+  .att-img-wrap,.att-video,.att-file{border-radius:16px}
+  .voice-player{padding:6px 12px 6px 6px}
+  .vp-btn{width:34px;height:34px}
+  #typingRow{padding:2px 16px 3px}
+  .typing-line .avatar{width:26px;height:26px}
+  .typing-bubble{height:30px;padding:0 12px}
+  .scroll-down-btn{width:40px;height:40px;bottom:78px}
+  .new-msg-pill{bottom:78px}
+  .composer-anchor{padding:6px 16px calc(10px + var(--safe-b))}
+  .composer{gap:10px}
+  .composer textarea{min-height:46px;border-radius:23px;padding:12px 18px;font-size:15px;line-height:1.35}
+  .tool-btn,.send-btn{width:44px;height:44px}
+  .tool-btn svg,#voiceBtn svg{width:21px;height:21px}
+  .send-btn svg{width:20px;height:20px}
+  .attach-panel{border-radius:22px;left:16px}
+  .mention-menu{border-radius:20px}
+  .attach-chip,.reply-bar{border-radius:18px;margin-left:16px;margin-right:16px}
+  .rec-bar{margin:6px 16px calc(10px + var(--safe-b))}
+
+  /* ---------- settings ---------- */
+  #profileWrap .sheet{padding:calc(12px + env(safe-area-inset-top,0px)) 16px calc(80px + var(--safe-b))}
+  .settings-head{margin-bottom:12px}
+  .settings-head .settings-title{font-size:22px;margin-left:2px}
+  .set-card{border-radius:24px;margin-bottom:12px}
+  .set-row{min-height:56px;padding:9px 16px;font-size:15px;gap:12px}
+  .set-row .s-ic{width:22px;height:22px}
+  .set-row .s-ic svg{width:21px;height:21px}
+  .set-row .s-sub{font-size:12.5px;margin-top:1px}
+  .set-row .s-chev{font-size:18px}
+  .set-account{gap:12px;padding:12px 16px}
+  .set-account .avatar{width:50px;height:50px;font-size:18px}
+  .set-account .p-name{font-size:16px}
+  .set-account .p-user{font-size:12.5px}
+  .profile-active{font-size:13px;gap:6px;margin-top:2px}
+  .profile-active .p-dot{width:9px;height:9px}
+  .set-expand{padding:4px 16px 10px}
+  #profileSignOutBtn{min-height:52px;border-radius:24px;font-size:15px;padding:13px 16px;margin-bottom:12px;gap:12px}
+  #profileSignOutBtn .tm-icon{width:22px;height:22px}
+  #profileSignOutBtn .tm-icon svg{width:21px;height:21px}
+  #profileSignOutBtn .s-chev{font-size:18px}
+
+  /* ---------- sheets / menus / drawer ---------- */
+  .sheet{border-radius:24px;padding:16px 16px calc(14px + var(--safe-b))}
+  .sheet h3{font-size:16.5px}
+  .sheet .hint{font-size:12.5px;margin-bottom:10px}
+  .member-row{padding:8px 4px;gap:10px}
+  .member-row .avatar{width:42px;height:42px}
+  .privacy-box{border-radius:18px;padding:12px 14px}
+  .theme-row,.profile-row{border-radius:18px;padding:12px}
+  .top-menu{border-radius:24px;padding:8px}
+  .top-menu-item{padding:10px 12px;font-size:14.5px;border-radius:14px;gap:12px}
+  #drawer{width:min(308px,88vw);padding-left:16px;padding-right:16px}
+  .drawer-universe{font-size:22px}
+  .drawer-row{padding:9px 10px;font-size:15px;gap:12px}
+  .drawer-round{width:46px;height:46px}
+  .drawer-search{height:46px;padding:0 16px;font-size:15px}
 </style>
 </head>
 <body>
@@ -1936,7 +2129,7 @@ try {
 <!-- ===================== ROOM LIST ===================== -->
 <section id="roomsView" class="view hidden">
   <header class="topbar">
-    <button class="icon-btn" id="roomsLogoBtn" aria-label="Chromium Accent — menu"><span class="ca-logo" style="width:46px;height:50px" role="img" aria-label="Chromium Accent logo"></span><span class="menu-dot hidden" id="roomsMenuDot"></span></button>
+    <button class="icon-btn" id="roomsLogoBtn" aria-label="Chromium Accent — menu"><span class="ca-logo" role="img" aria-label="Chromium Accent logo"></span><span class="menu-dot hidden" id="roomsMenuDot"></span></button>
     <div class="title sr-only" id="roomsTitle">
       <div class="capsule"><div class="wordmark" id="wordmark">Chromium Accent</div></div>
       <div class="sub" id="roomsSub" data-i18n="yourRooms">Your rooms</div>
@@ -2175,7 +2368,7 @@ try {
       <div class="set-row" style="cursor:default"><span class="s-ic" id="setTokenIc"></span><span class="s-main"><span data-i18n="setTokenTitle">Token remaining</span><div class="s-sub" id="setTokenSub" data-i18n="setTokenEmpty">No token data reported yet. When an agent reports its remaining tokens, it will show here.</div></span></div>
     </div>
     <div class="set-card">
-      <button class="set-row" id="setAboutBtn" type="button"><span class="s-ic" id="setAboutIc"></span><span class="s-main"><span data-i18n="setAboutApp">About App</span><div class="s-sub" id="setAboutSub">Version 1.18.0</div></span><span class="s-chev">›</span></button>
+      <button class="set-row" id="setAboutBtn" type="button"><span class="s-ic" id="setAboutIc"></span><span class="s-main"><span data-i18n="setAboutApp">About App</span><div class="s-sub" id="setAboutSub">Version 1.18.1</div></span><span class="s-chev">›</span></button>
       <div class="set-expand" id="setAboutExpand"><div class="set-note" id="setAboutNote"></div></div>
       <button class="set-row" id="setHelpBtn" type="button"><span class="s-ic" id="setHelpIc"></span><span class="s-main"><span data-i18n="setHelpSupport">Help &amp; support</span><div class="s-sub" data-i18n="setHelpSub">Get help or contact us</div></span><span class="s-chev">›</span></button>
       <div class="set-expand" id="setHelpExpand"><div class="set-note" data-i18n="setHelpNote">Use the bottom nav to move between chats, members and settings, the three-dot menu inside a room for rename, pin, archive and delete, and long-press a message to pin or react. For anything else, ask in your room — JARVIS reads mentions there.</div></div>
@@ -2368,7 +2561,7 @@ const APP_NAME = "Chromium Accent";
    the first number moves only for a ground-up rewrite. Keep
    this in step with the CACHE_NAME in sw.js and the version
    history in README.md. */
-const APP_VERSION = "1.18.0";
+const APP_VERSION = "1.18.1";
 
 /* ============================================================
    LANGUAGE (v1.8) — English / Bangla for the WHOLE interface.
@@ -6810,10 +7003,23 @@ function updateBottomNav(viewId){
   $("bnChats").classList.toggle("active", currentTab === "chats");
   $("bnMembers").classList.toggle("active", currentTab === "members");
   $("bnProfile").classList.toggle("active", currentTab === "profile");
+  /* v1.18.1: liquid-glass indicator position (CSS :has() does
+     the same where supported; this keeps it exact everywhere). */
+  nav.dataset.active = currentTab;
+  nav.style.setProperty("--bn-index",
+    currentTab === "members" ? "1" : currentTab === "profile" ? "2" : "0");
   $("bnPlus").classList.remove("hidden");
   refreshNavProfileIcon();
 }
 $("bnChats").addEventListener("click", function(){
+  if ($("profileWrap").classList.contains("show")) {
+    /* Settings is a tab over chats/members: leaving it for
+       Chats pops the settings layer (and the members layer
+       under it, if that is where settings was opened from). */
+    if (!$("peopleView").classList.contains("hidden") && navStack.length >= 2) history.go(-2);
+    else navCloseSheet("profileWrap");
+    return;
+  }
   if (!$("chatView").classList.contains("hidden")) {
     if (!navBack()) leaveRoom();
   } else if (!$("peopleView").classList.contains("hidden")) {
@@ -6823,6 +7029,15 @@ $("bnChats").addEventListener("click", function(){
   }
 });
 $("bnMembers").addEventListener("click", function(){
+  if ($("profileWrap").classList.contains("show")) {
+    if (!$("peopleView").classList.contains("hidden")) { navCloseSheet("profileWrap"); return; }
+    /* Swap the settings layer for the members layer in place,
+       so back from Members lands on Chats, not on Settings. */
+    closeSheetEl("profileWrap");
+    navReplaceTop({ type: "view", id: "peopleView" });
+    loadPeople();
+    return;
+  }
   if ($("peopleView").classList.contains("hidden")) {
     navPush({ type: "view", id: "peopleView" });
     loadPeople();
@@ -6853,7 +7068,10 @@ function openProfileSheet(){
   openSheetEl("profileWrap");
   updateBottomNav();
 }
-$("bnProfile").addEventListener("click", openProfileSheet);
+$("bnProfile").addEventListener("click", function(){
+  if ($("profileWrap").classList.contains("show")) return;
+  openProfileSheet();
+});
 var pcb = $("profileCardBtn");
 if (pcb) pcb.addEventListener("click", function(){
   if (myProfile && myProfile.is_owner) openIconSheet();
